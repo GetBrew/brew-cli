@@ -7,6 +7,12 @@ export const EXPORT_EMAIL_DEFAULT_TIMEOUT_MS =
     ? sdk.EXPORT_EMAIL_DEFAULT_TIMEOUT_MS
     : 800_000
 
+export const ANIMATION_DEFAULT_TIMEOUT_MS =
+  'ANIMATION_DEFAULT_TIMEOUT_MS' in sdk &&
+  typeof sdk.ANIMATION_DEFAULT_TIMEOUT_MS === 'number'
+    ? sdk.ANIMATION_DEFAULT_TIMEOUT_MS
+    : 800_000
+
 export const LONG_RUNNING_ROUTES: ReadonlyArray<{
   readonly method: HttpMethod
   readonly path: string
@@ -56,6 +62,11 @@ export const LONG_RUNNING_ROUTES: ReadonlyArray<{
     method: 'POST',
     path: '/v1/content/gif',
     timeoutMs: sdk.GIF_DEFAULT_TIMEOUT_MS,
+  },
+  {
+    method: 'POST',
+    path: '/v1/content/animation',
+    timeoutMs: ANIMATION_DEFAULT_TIMEOUT_MS,
   },
   {
     method: 'POST',

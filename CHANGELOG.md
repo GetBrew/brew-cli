@@ -14,6 +14,14 @@ commit, which contains both. See the image import SDK gate in `RELEASING.md`.
 
 ### Added
 
+- `content animation` (`POST /v1/content/animation`) renders an Anime.js v5
+  scene into a hosted, on-brand animation: a GIF for `--format email`, an MP4
+  for `square`, `story` and `landscape`. The scene comes from files
+  (`--html`, `--css`, `--script`) or `--input`, with `--title`, `--height`,
+  `--fps`, `--seed` and `--idempotency-key`. It calls the API directly (raw
+  transport) until an SDK release exposes `content.animation`, and waits up
+  to 800 s by default.
+
 - `emails import-image` (`POST /v1/emails/image`) turns a picture of an email
   (a screenshot or an export) into a new editable design, with `--url`,
   `--title`, `--format`, `--subject-line`, `--group-id`, `--group-name` and
@@ -111,6 +119,9 @@ commit, which contains both. See the image import SDK gate in `RELEASING.md`.
 
 ### Fixed
 
+- Raw-transport commands that declare a long-running default deadline give
+  their single attempt that whole deadline, not 30 s, when `--timeout` is
+  not set.
 - `--file` and stdin are decoded as strict UTF-8. A file in another encoding,
   such as Excel's default "CSV" on Western Windows (Windows-1252), used to
   reach Brew with every accented letter replaced by `�` (`José` stored as

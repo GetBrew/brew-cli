@@ -83,6 +83,7 @@ import { contactsUpsertCommand } from './commands/contacts/upsert'
 import { contactsUpsertManyCommand } from './commands/contacts/upsert-many'
 import { contactsValidateCommand } from './commands/contacts/validate'
 import { contentAddImageCommand } from './commands/content/add-image'
+import { contentAnimationCommand } from './commands/content/animation'
 import { contentCreateImageUploadCommand } from './commands/content/create-image-upload'
 import { contentGenerateImageCommand } from './commands/content/generate-image'
 import { contentGifCommand } from './commands/content/gif'
@@ -307,6 +308,7 @@ export const ALL_COMMANDS: readonly CommandSpec[] = [
   domainsUnsubscribesExportCommand,
   contentGenerateImageCommand,
   contentGifCommand,
+  contentAnimationCommand,
   contentTransformCommand,
   contentHtmlToPngCommand,
   contentAddImageCommand,
