@@ -5383,6 +5383,9 @@ components:
             - trial_expired
             - payment_failed
             - automation_pause_window_closed
+            - job_schedule_paused
+            - job_review_requested
+            - job_review_expired
             - send_review_rejected
             - comment_mention
             - comment_reply
@@ -5683,6 +5686,7 @@ components:
         - AUTOMATION_NOT_PUBLISHED
         - AUTOMATION_NOT_READY
         - AUTOMATION_NOT_RUNNABLE
+        - AUTOMATION_PAUSE_CHANGED
         - AUTOMATION_RUN_NOT_FOUND
         - AUTOMATION_VERSION_CONFLICT
         - AUTOMATION_VERSION_NOT_FOUND
@@ -5742,6 +5746,7 @@ components:
         - GATEWAY_DOMAIN_NOT_FOUND
         - GATEWAY_NOT_ENABLED
         - GATEWAY_NOT_READY
+        - GATEWAY_PROVIDER_LIMIT_REACHED
         - GATEWAY_PROVIDER_NOT_AVAILABLE
         - GATEWAY_RECIPIENT_INELIGIBLE
         - GATEWAY_RECIPIENT_SUPPRESSED
@@ -8596,8 +8601,7 @@ components:
               description: The one address that receives this test. It must be a teammate with access to the brand, an address on a verified sending domain of the brand, or, for a signed-in person (not an API key), their own address or one on their company domain.
             replyTo:
               type: string
-              maxLength: 254
-              pattern: ^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$
+              description: Reply-to address. Accepts a bare email (`a@b.com`) or the display-name form (`Name <a@b.com>`).
             domainId:
               type: string
               minLength: 1
@@ -11854,6 +11858,9 @@ components:
         paused:
           type: boolean
           description: Freeze (`true`) / resume (`false`) a LIVE automation without unpublishing; held contacts resume from the same point.
+        expectedPausedAt:
+          type: integer
+          description: "With `paused: false` only — the `pausedAt` of the pause you read. The resume is refused with `AUTOMATION_PAUSE_CHANGED` when the automation was paused again since, so a retried resume cannot lift a newer pause. Already resumed is a no-op."
       additionalProperties: false
     AutomationsDeleteResponse:
       type: object
@@ -14027,6 +14034,7 @@ components:
                   - unexpected_key
                   - required_satisfied_by_fallback
                   - invalid_email
+                  - payload_too_large
               field:
                 type: string
               message:
@@ -14054,6 +14062,7 @@ components:
                   - unexpected_key
                   - required_satisfied_by_fallback
                   - invalid_email
+                  - payload_too_large
               field:
                 type: string
               message:
@@ -15355,7 +15364,7 @@ components:
         search:
           type: string
           minLength: 1
-          description: A whole email address matches only that contact. Other text matches the contacts whose email, first or last name contains any of its words, in `sort` order.
+          description: A whole email address matches only that contact. Other text matches contacts whose email or name has any of its words as a whole word, in `sort` order.
         filters:
           type: array
           items:
@@ -16574,7 +16583,6 @@ components:
                       - not_exists
                       - is_not_empty
                       - exists
-                      - is_set
                       - before
                       - after
                       - on_date
@@ -16957,7 +16965,6 @@ components:
                       - not_exists
                       - is_not_empty
                       - exists
-                      - is_set
                       - before
                       - after
                       - on_date
@@ -19181,6 +19188,119 @@ components:
       required:
         - html
       additionalProperties: false
+    ContentAnimationResponse:
+      type: object
+      properties:
+        gifUrl:
+          type:
+            - string
+            - "null"
+          format: uri
+        stillUrl:
+          type: string
+          format: uri
+        mp4Url:
+          type:
+            - string
+            - "null"
+          format: uri
+        contactSheetUrl:
+          type:
+            - string
+            - "null"
+          format: uri
+        sceneUrl:
+          type: string
+          format: uri
+        format:
+          type: string
+          enum:
+            - email
+            - square
+            - story
+            - landscape
+        width:
+          type: integer
+          exclusiveMinimum: 0
+        height:
+          type: integer
+          exclusiveMinimum: 0
+        displayWidth:
+          type: integer
+          exclusiveMinimum: 0
+        durationMs:
+          type: integer
+          minimum: 0
+        frameCount:
+          type: integer
+          exclusiveMinimum: 0
+        gifBytes:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        notes:
+          type: array
+          items:
+            type: string
+      required:
+        - gifUrl
+        - stillUrl
+        - mp4Url
+        - contactSheetUrl
+        - sceneUrl
+        - format
+        - width
+        - height
+        - displayWidth
+        - durationMs
+        - frameCount
+        - gifBytes
+        - notes
+      additionalProperties: false
+    ContentAnimationRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        format:
+          type: string
+          enum:
+            - email
+            - square
+            - story
+            - landscape
+        height:
+          type: integer
+        html:
+          type: string
+          maxLength: 100000
+        css:
+          type: string
+          maxLength: 50000
+          default: ""
+        script:
+          type: string
+          minLength: 1
+          maxLength: 50000
+        fps:
+          type: integer
+          minimum: 10
+          maximum: 30
+          default: 25
+        seed:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          default: 1
+      required:
+        - title
+        - format
+        - html
+        - script
+      additionalProperties: false
     ContentAddImageResponse:
       type: object
       properties:
@@ -20050,6 +20170,9 @@ components:
                   - trial_expired
                   - payment_failed
                   - automation_pause_window_closed
+                  - job_schedule_paused
+                  - job_review_requested
+                  - job_review_expired
                   - send_review_rejected
                   - comment_mention
                   - comment_reply
@@ -20548,7 +20671,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -20577,8 +20700,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -20967,7 +21090,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -20996,8 +21119,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: |-
@@ -21400,7 +21523,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -21429,8 +21552,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -21797,7 +21920,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -21826,8 +21949,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "413":
           description: "`PAYLOAD_TOO_LARGE`: The request body exceeds the route cap."
@@ -22192,7 +22315,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -22221,8 +22344,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -22569,7 +22692,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -22598,8 +22721,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: |-
@@ -23646,7 +23769,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -23675,8 +23798,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -24090,7 +24213,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -24119,8 +24242,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -24477,7 +24600,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -24506,8 +24629,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: |-
@@ -24932,7 +25055,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -24961,8 +25084,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: |-
@@ -27512,6 +27635,8 @@ paths:
 
         **Input** `content` (the raw source as a string) and `format`: `html` (a document or fragment), `mjml`, `jsx` (a module with a default-exported component or a bare `<Html>` element; static values, `PreviewProps` and local sub-components fold; `new Date()` and `Date.now()` with no arguments read the clock once at import and are saved as fixed text with a `current_time_frozen` warning, and `process.env.X` reads as `undefined`; anything else executable is rejected with the offending line) or `eml` (the HTML body is imported, inline `cid:` images are rehosted, other attachments are dropped, and the Subject becomes the title). HTML, MJML and EML land as source-preserved designs with an editable projection; JSX lands as a native React Email design. Optional `baseUrl` resolves relative image paths; optional `title` and `subjectLine` (the design-default inbox subject; an EML Subject is the default); optional `groupId` (`grp_…` or `ungrouped`) or `groupName` (resolve or create), not both; omit to land Ungrouped. Limits: 5,000,000 UTF-8 bytes, 256 remote resources, 8 concurrent fetches, 10 MB per resource, 50 MB aggregate downloads, 128 distinct inline SVG images and 8 seconds of inline SVG rendering (past either, the rest are dropped with a warning).
 
+        **Liquid** A `{% for %}`, `{% if %}`, `{% unless %}` or `{% case %}` that wraps table rows, cells or list items, or sits in a `style` attribute, cannot stay in place in the editable projection. Such a design lands as its exact source only, and the returned `emailVersionId` sends the tags as written.
+
         **Returns** `201 { emailId, emailVersionId, html, previewImage?, assetReport, group, subjectLine? }`. Each source element with content that a design could not keep is listed once in `assetReport.warnings` as `{ code: "element_dropped", location: "markup", host: "<tag>" }`: inline `svg`, `math` and `canvas`, and `button`, `select`, `textarea` or table `caption` holding text are left out of the editable projection (the original source keeps them); `audio`, `video`, `iframe`, `object` and `embed` are removed from both, with `audio`/`video` fallback content kept. Email clients block SVG images, so an SVG image, hosted or inline (`data:image/svg+xml` in a `src` or `background` attribute or a CSS `url()`), becomes a hosted PNG: twice the pixel box its `<img>` sets (the SVG fitted as its `preserveAspectRatio` says), otherwise its own size so the layout holds. An inline one that will not render is removed (in JSX, its `src`) and listed as `element_dropped` with host `svg`; a hosted one that will not render, or whose URL has a `#` fragment, stays an SVG. Source words the editable design does not carry are named once as `{ code: "text_dropped", location: "markup", host: "<words>" }`; version 1 keeps the exact source. JSX clock reads are named as `{ code: "current_time_frozen", location: "module", host: "Date.now() (line 10)" }` (the first 20).
 
         **Errors** `400 INVALID_REQUEST` (naming the field in `param`) when `title`, `subjectLine` or `content` holds an unpaired surrogate (half of an emoji); `422 EMAIL_IMPORT_FAILED` when the markup cannot be compiled into a design or its editable model is over the size budget, with nothing persisted; `502 EMAIL_IMPORT_PERSISTENCE_FAILED` when the markup converted but the design could not be stored (nothing was created; the message carries the request id to give support); `404 EMAIL_GROUP_NOT_FOUND` for an unknown `groupId`; `413 PAYLOAD_TOO_LARGE` over the byte cap; `422 BRAND_NOT_READY` while the brand is still extracting.
@@ -29597,7 +29722,7 @@ paths:
       tags:
         - Emails
       summary: Restore a historical version
-      description: "Non-destructive restore: clones the numbered version into a NEW `latest` row (demoting the current head) and returns the same generated-email shape as an edit, including the fresh `emailVersionId`. Like a prompt edit, it moves every automation `sendEmail` step pinned to the previous latest version onto the new one, in a new unpublished automation version; the published version keeps its pin until the next publish, and steps pinned to an older version do not move. To keep a step on a design that will change, clone the email and pin the clone, and leave the clone unedited: a prompt edit or restore of the clone moves the step the same way, and a manual canvas edit changes the content of the pinned version in place, published automations included."
+      description: "Non-destructive restore: clones the numbered version into a NEW `latest` row (demoting the current head) and returns the same generated-email shape as an edit, including the fresh `emailVersionId`. Like a prompt edit, it moves every automation `sendEmail` step pinned to the previous latest version onto the new one, in a new unpublished automation version; the published version keeps its pin until the next publish, and steps pinned to an older version do not move. To keep a step on a design that will change, clone the email, pin the clone and leave it unedited: a prompt edit, a restore or a manual canvas edit of the clone moves the step the same way. A manual canvas edit never changes a numbered version; an edit of an older version saves a new `latest` built on it."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -34577,7 +34702,11 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `EMAIL_GROUP_NOT_FOUND`: No email group with that id exists in the brand.
+
+            `EMAIL_NOT_FOUND`: No email design with that id exists in the brand (cross-brand ids surface as 404).
+
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -34600,14 +34729,32 @@ paths:
                       message: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
                       suggestion: List the brands this credential can reach with GET /v1/brands.
                       docs: https://docs.brew.new/api-reference/api/errors
+                emailGroupNotFound:
+                  summary: EMAIL_GROUP_NOT_FOUND
+                  value:
+                    error:
+                      code: EMAIL_GROUP_NOT_FOUND
+                      type: not_found
+                      message: No email group with that id exists in the brand.
+                      suggestion: List groups with GET /v1/email-groups.
+                      docs: https://docs.brew.new/api-reference/api/errors
+                emailNotFound:
+                  summary: EMAIL_NOT_FOUND
+                  value:
+                    error:
+                      code: EMAIL_NOT_FOUND
+                      type: not_found
+                      message: No email design with that id exists in the brand (cross-brand ids surface as 404).
+                      suggestion: List designs with GET /v1/emails.
+                      docs: https://docs.brew.new/api-reference/api/errors
                 notFound:
                   summary: NOT_FOUND
                   value:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -34891,7 +35038,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -34920,8 +35067,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -35202,7 +35349,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -35231,8 +35378,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -35896,7 +36043,7 @@ paths:
 
             `EMAIL_GROUP_NOT_FOUND`: No email group with that id exists in the brand.
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -35934,8 +36081,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: |-
@@ -36638,7 +36785,7 @@ paths:
 
             `EMAIL_GROUP_NOT_FOUND`: No email group with that id exists in the brand.
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -36676,8 +36823,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: "`EMAIL_GROUP_NAME_CONFLICT`: A group with that name already exists in the brand."
@@ -37003,7 +37150,7 @@ paths:
 
             `EMAIL_GROUP_NOT_FOUND`: No email group with that id exists in the brand.
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -37041,8 +37188,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: "`EMAIL_GROUP_NAME_CONFLICT`: A group with that name already exists in the brand."
@@ -40275,7 +40422,7 @@ paths:
       tags:
         - Analytics
       summary: Automation performance
-      description: "Windowed per-automation performance + scoped `totals` + the resolved `range`. Defaults to the last 30 days. Reflects LIVE runs only (test runs never contribute). Totals include every matching automation independently from the displayed row `limit`. Narrow with the `automationId` filter; bound the window with `from` / `to`. Check `truncated`: when true, scan budgets clipped the requested window and the metrics are partial. Requires the `automations` scope."
+      description: "Windowed per-automation performance + scoped `totals` + the resolved `range`. Defaults to the last 30 days. Reflects LIVE runs only (test runs never contribute). Totals include every matching automation independently from the displayed row `limit`. Narrow with `automationId` (one id or a CSV of up to 100, published or draft): rows and `totals` then cover exactly those automations; bound the window with `from` / `to`. Check `truncated`: when true, scan budgets clipped the requested window and the metrics are partial. Requires the `automations` scope."
       parameters:
         - name: from
           in: query
@@ -40292,10 +40439,11 @@ paths:
         - name: automationId
           in: query
           required: false
+          description: CSV of automation ids (max 100) — a single id is still valid. Rows and `totals` cover exactly these automations, published or draft, and `limit` is ignored.
           schema:
             type: string
             minLength: 1
-            maxLength: 64
+            maxLength: 6500
         - name: limit
           in: query
           required: false
@@ -42451,7 +42599,7 @@ paths:
 
         **Returns** the bare automation row, or with `dryRun: true` a `200 AutomationDryRunReport` `{ valid, blockers[], warnings[], blockingIssues[], nodeCounts }`: `blockingIssues[]` lists per-node references the effective trigger or contact catalog cannot provide, and publish refuses every one of them, fallback or not (`fatal` says what the reference would do: `true` for filter or split conditions and triple-brace `{{{ }}}` body tokens would break the run, `false` for subject, previewText, fromName, replyTo and double-brace body tags would render empty); `valid` is false when any blocker or blocking issue is present. Updating a LIVE automation saves a draft and does not go live: the previously published version keeps serving until you republish, `published` describes the returned row, `isLive`, `liveVersion` and `liveAutomationVersionId` describe the automation, and `warnings[]` carries `DRAFT_SAVED_NOT_LIVE`. Publishing an automation whose integration trigger has not received its event on the current connection (a Shopify topic with no webhook) still succeeds, and `warnings[]` carries `TRIGGER_EVENT_NOT_RECEIVED` saying what to set up.
 
-        **Errors** `404 AUTOMATION_NOT_FOUND`, `AUTOMATION_VERSION_NOT_FOUND` (pin `liveAutomationVersionId`, a `versions[]` id, or a run row's `automationVersionId`), `TRIGGER_EVENT_NOT_FOUND`; `400 AUTOMATION_GRAPH_INVALID` (`details.issues[]`); `409 AUTOMATION_VERSION_CONFLICT` (re-read, reapply, retry); `422 PUBLISH_VALIDATION_FAILED` (`details.blockers[]`; a cdn.brew.new image a step would send that does not exist is a blocker, listed in `details.missingImages[]`, and a dead icon whose real file sits elsewhere in its pack is moved there instead when the key has `emails` access), `AUTOMATION_NOT_PUBLISHED` (nothing to unpublish; with `stopInFlight: true` on a draft, also no contacts in flight to stop), `AUTOMATION_NOT_PAUSABLE` (a manual-audience automation pauses through its runs).
+        **Errors** `404 AUTOMATION_NOT_FOUND`, `AUTOMATION_VERSION_NOT_FOUND` (pin `liveAutomationVersionId`, a `versions[]` id, or a run row's `automationVersionId`), `TRIGGER_EVENT_NOT_FOUND`; `400 AUTOMATION_GRAPH_INVALID` (`details.issues[]`); `409 AUTOMATION_VERSION_CONFLICT` (re-read, reapply, retry), `AUTOMATION_PAUSE_CHANGED` (a resume whose `expectedPausedAt` no longer matches because the automation was paused again; do not retry); `422 PUBLISH_VALIDATION_FAILED` (`details.blockers[]`; a cdn.brew.new image a step would send that does not exist is a blocker, listed in `details.missingImages[]`, and a dead icon whose real file sits elsewhere in its pack is moved there instead when the key has `emails` access), `AUTOMATION_NOT_PUBLISHED` (nothing to unpublish; with `stopInFlight: true` on a draft, also no contacts in flight to stop), `AUTOMATION_NOT_PAUSABLE` (a manual-audience automation pauses through its runs).
 
         **See also** `createAutomation`, `testAutomation`, `runAutomation`, `listAutomationRuns`.
       parameters:
@@ -42863,7 +43011,10 @@ paths:
                       suggestion: List triggers with GET /v1/automations/triggers.
                       docs: https://docs.brew.new/api-reference/api/errors
         "409":
-          description: "`AUTOMATION_VERSION_CONFLICT`: The automation changed since the version you edited was read."
+          description: |-
+            `AUTOMATION_PAUSE_CHANGED`: The automation was paused again after the pause the resume named in expectedPausedAt, so it was not resumed.
+
+            `AUTOMATION_VERSION_CONFLICT`: The automation changed since the version you edited was read.
           headers:
             x-request-id:
               schema:
@@ -42877,6 +43028,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiErrorEnvelope"
               examples:
+                automationPauseChanged:
+                  summary: AUTOMATION_PAUSE_CHANGED
+                  value:
+                    error:
+                      code: AUTOMATION_PAUSE_CHANGED
+                      type: conflict
+                      message: The automation was paused again after the pause the resume named in expectedPausedAt, so it was not resumed.
+                      suggestion: Do not retry the resume. Read the automation with GET /v1/automations/{automationId}, and resume with its current pausedAt only once whoever paused it agrees.
+                      docs: https://docs.brew.new/api-reference/api/errors
                 automationVersionConflict:
                   summary: AUTOMATION_VERSION_CONFLICT
                   value:
@@ -43375,7 +43535,7 @@ paths:
       tags:
         - Automations
       summary: Test an automation
-      description: Runs the saved automation END-TO-END through the real workflow in TEST mode — works on drafts and for both event and manual-audience automations; every node executes (filters/splits evaluate against `payload`, and `contact.<name>` conditions read the test recipient’s contact unless `payload` supplies that field — a flat `contact.<name>` key or a `contact` object — and the trigger’s contract keeps extra keys; wait nodes fast-forward). Pass `testRecipient` to DELIVER each send-email node’s email for real to that address (real subject/preview/sender name; verified configured sender domains are preserved, otherwise delivery uses the Brew test domain; customer addresses are never hit; the address must be a teammate with access to the brand, an address on a verified sending domain of the brand, or, for a signed-in person (not an API key), their own address or one on their company domain, else `422 TEST_RECIPIENT_NOT_ALLOWED`) — omit it for a silent dry-run with no mail. Test runs are excluded from live analytics rollups. Test deliveries never count toward the plan’s email sends. Test payloads never update real contact records. Returns `202` with the started run id; follow per-node status via `GET /v1/automations/runs/{automationRunId}?include=logs`. Optional `scenario` controls simulate timed opens/clicks at engagement-filter nodes and force left/right percentage-split choices (waits use a virtual clock; controls stay separate from `payload`, and simulated events never enter live analytics or send quotas); the run row’s `testCoverage` reports visited nodes, traversed connections, evaluated or forced decisions, uncovered paths and simulation limitations. On a Brew-event (unsubscribe) trigger, omit payload to use Brew’s sample event; supplied fields replace the sample’s. The run never creates or edits a contact. `400 INVALID_PAYLOAD` when `payload` does not match the trigger’s payload schema; `422 AUTOMATION_NOT_READY` when generation failed or a step is incomplete or invalid (the message names it); `409 AUTOMATION_IN_PROGRESS` while the agent is still generating the automation.
+      description: Runs the saved automation END-TO-END through the real workflow in TEST mode — works on drafts and for both event and manual-audience automations; every node executes (filters/splits evaluate against `payload`, and `contact.<name>` conditions read the test recipient’s contact unless `payload` supplies that field — a flat `contact.<name>` key or a `contact` object; on a manual-audience automation `customFields.<name>` and core-field conditions read it the same way — and the trigger’s contract keeps extra keys; wait nodes fast-forward). Pass `testRecipient` to DELIVER each send-email node’s email for real to that address (real subject/preview/sender name; verified configured sender domains are preserved, otherwise delivery uses the Brew test domain; customer addresses are never hit; the address must be a teammate with access to the brand, an address on a verified sending domain of the brand, or, for a signed-in person (not an API key), their own address or one on their company domain, else `422 TEST_RECIPIENT_NOT_ALLOWED`) — omit it for a silent dry-run with no mail. Test runs are excluded from live analytics rollups. Test deliveries never count toward the plan’s email sends. Test payloads never update real contact records. Returns `202` with the started run id; follow per-node status via `GET /v1/automations/runs/{automationRunId}?include=logs`. Optional `scenario` controls simulate timed opens/clicks at engagement-filter nodes and force left/right percentage-split choices (waits use a virtual clock; controls stay separate from `payload`, and simulated events never enter live analytics or send quotas); the run row’s `testCoverage` reports visited nodes, traversed connections, evaluated or forced decisions, uncovered paths and simulation limitations. On a Brew-event (unsubscribe) trigger, omit payload to use Brew’s sample event; supplied fields replace the sample’s. The run never creates or edits a contact. `400 INVALID_PAYLOAD` when `payload` does not match the trigger’s payload schema; `422 AUTOMATION_NOT_READY` when generation failed or a step is incomplete or invalid (the message names it); `409 AUTOMATION_IN_PROGRESS` while the agent is still generating the automation.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -48469,7 +48629,7 @@ paths:
 
             `INTEGRATION_EVENT_NOT_FOUND`: No live integration event with that id exists in the brand.
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -48507,8 +48667,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "409":
           description: |-
@@ -54377,7 +54537,7 @@ paths:
 
         **Use when** paging through contacts, running a free-text search, or reading one saved audience’s members. Typed filter clauses and counts are `searchContacts`.
 
-        **Input** `search` (a whole email address matches only that contact, with its `+` encoded as `%2B`; other text matches any of its words in email, first and last name), `audienceId` (only that saved audience’s members), `sort` (any core column or custom field, default `createdAt`) and `order`, `limit` and `cursor`.
+        **Input** `search` (a whole email address matches only that contact, with its `+` encoded as `%2B`; other text matches whole words of the email, first and last name, never part of one), `audienceId` (only that saved audience’s members), `sort` (any core column or custom field, default `createdAt`) and `order`, `limit` and `cursor`.
 
         **Returns** `200` with a page of `Contact` rows.
 
@@ -54388,9 +54548,9 @@ paths:
         - schema:
             type: string
             minLength: 1
-            description: A whole email address matches only that contact. Other text matches the contacts whose email, first or last name contains any of its words, in `sort` order. Encode an address's `+` as `%2B`.
+            description: A whole email address matches only that contact. Other text matches contacts whose email or name has any of its words as a whole word, in `sort` order. Encode an address's `+` as `%2B`.
           required: false
-          description: A whole email address matches only that contact. Other text matches the contacts whose email, first or last name contains any of its words, in `sort` order. Encode an address's `+` as `%2B`.
+          description: A whole email address matches only that contact. Other text matches contacts whose email or name has any of its words as a whole word, in `sort` order. Encode an address's `+` as `%2B`.
           name: search
           in: query
         - schema:
@@ -55943,9 +56103,9 @@ paths:
         - Contacts
       summary: Get contacts
       description: |-
-        The single "Get Contacts" read. Structured search over the brand’s contacts: free-text `search`, `filters` (`{ field, operator, value }` combined with `logic: "and" | "or" | "none"`; the allowed operators depend on the field’s type — see the `operator` schema — and an unsupported pairing is a `400`, never a dropped clause), `sort` + `order`, and cursor pagination. Returns `{ data, pagination }`.
+        The single "Get Contacts" read. Structured search over the brand’s contacts: free-text `search`, `filters` (`{ field, operator, value }` combined with `logic: "and" | "or" | "none"`; the allowed operators depend on the field’s type — see the `operator` schema — and an unsupported pairing is a `400`, never a dropped clause; leading and trailing spaces in a filter value and in each list item are ignored, as saved audiences store it), `sort` + `order`, and cursor pagination. Returns `{ data, pagination }`.
 
-        `search` with a whole email address matches only that contact, like `filters: [{ field: "email", operator: "equals", value: "…" }]` or `GET /v1/contacts/{email}`. Any other `search` text matches the contacts whose email, first or last name contains any of its words, which can include other contacts, in `sort` order, so act on a contact found by its address. Omit every filter to list everything.
+        `search` with a whole email address matches only that contact, like `filters: [{ field: "email", operator: "equals", value: "…" }]` or `GET /v1/contacts/{email}`. Any other `search` text matches the contacts whose email, first or last name has any of its words as a whole word (`Barth` does not find Bartholomew; filter `firstName` or `lastName` with `contains` for part of a name), which can include other contacts, in `sort` order, so act on a contact found by its address. Omit every filter to list everything.
 
         Pass an optional `audienceId` to scope the search to a saved audience’s members — its stored filter set is evaluated as one unit with its own `logicalOperator` (an OR audience stays an OR) and then ANDed with `filters`, so the page is exactly who a send to that audience reaches (an unknown / cross-brand id, or an audience a send would refuse → `400`).
 
@@ -60127,7 +60287,7 @@ paths:
       tags:
         - Audiences
       summary: Create an audience
-      description: 'Creates a saved audience from a name + filter set (`{ filters: [{ field, operator, value? }], logicalOperator: "and" | "or" }`). Returns `201` with the bare audience row. An `email in [...]` clause listing more than 100 addresses is converted automatically: a fresh date custom field is stamped on the listed EXISTING contacts and the stored filter becomes `customFields.<field> is_not_empty` (a snapshot — addresses with no contact record are skipped), reported back as `emailListMaterializations`; 10,000 addresses max per clause.'
+      description: "Creates a saved audience from a name + filter set (`{ filters: [{ field, operator, value? }], logicalOperator: \"and\" | \"or\" }`). Returns `201` with the bare audience row. An `email in [...]` clause listing more than 100 addresses is converted automatically: a fresh date custom field is stamped on the listed EXISTING contacts and the stored filter becomes `customFields.<field> is_not_empty` (a snapshot — addresses with no contact record are skipped), reported back as `emailListMaterializations`; 10,000 addresses max per clause. Each clause's `operator` must be one its field's type allows (string: equals, not_equals, contains, not_contains, contains_any, not_contains_any, starts_with, ends_with, in, not_in, is_empty, is_not_empty; number: equals, not_equals, gt, gte, lt, lte, between, in, not_in, is_empty, is_not_empty; date: on_date, before, after, between, equals, not_equals, gt, gte, lt, lte, is_empty, is_not_empty; bool: is_true, is_false, is_empty, is_not_empty (`equals` / `not_equals` with true/false/1/0 also work); on every type `exists` means `is_not_empty` and `not_exists` means `is_empty`); a field the registry does not know is text. Any other pairing is refused with `400 INVALID_REQUEST`. Text values are saved without leading or trailing spaces, as contact search reads them. A single comparison value that is blank once trimmed is refused (to match a field with no value, use `is_empty`); an empty `in` / `not_in` member stays valid and matches a field that is exactly empty."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -60899,7 +61059,7 @@ paths:
       tags:
         - Audiences
       summary: Update an audience
-      description: "Updates `name` and/or `filters` (at least one required). Pass the latest row’s `updatedAt` as `expectedUpdatedAt` to reject stale read-modify-write edits. Returns the bare updated row. Replacement filters follow the same email-list rule as create: an `email in [...]` clause over 100 addresses is converted into a stamped custom-field snapshot (a fresh field per update), reported as `emailListMaterializations`."
+      description: "Updates `name` and/or `filters` (at least one required). Pass the latest row’s `updatedAt` as `expectedUpdatedAt` to reject stale read-modify-write edits. Returns the bare updated row. Replacement filters follow the same email-list rule as create: an `email in [...]` clause over 100 addresses is converted into a stamped custom-field snapshot (a fresh field per update), reported as `emailListMaterializations`. Each clause's `operator` must be one its field's type allows (string: equals, not_equals, contains, not_contains, contains_any, not_contains_any, starts_with, ends_with, in, not_in, is_empty, is_not_empty; number: equals, not_equals, gt, gte, lt, lte, between, in, not_in, is_empty, is_not_empty; date: on_date, before, after, between, equals, not_equals, gt, gte, lt, lte, is_empty, is_not_empty; bool: is_true, is_false, is_empty, is_not_empty (`equals` / `not_equals` with true/false/1/0 also work); on every type `exists` means `is_not_empty` and `not_exists` means `is_empty`); a field the registry does not know is text. Any other pairing is refused with `400 INVALID_REQUEST`. Text values are saved without leading or trailing spaces, as contact search reads them. A single comparison value that is blank once trimmed is refused (to match a field with no value, use `is_empty`); an empty `in` / `not_in` member stays valid and matches a field that is exactly empty."
       parameters:
         - schema:
             type: string
@@ -65425,7 +65585,7 @@ paths:
       tags:
         - Domains
       summary: Add addresses to a domain's unsubscribe list
-      description: "Suppresses up to 1,000 addresses from THIS marketing domain's mail. An existing contact is suppressed for this host only — sends from OTHER marketing domains still reach it; set `subscribed: false` on the contact for a brand-wide opt-out. An address with no contact is created already globally unsubscribed, so every marketing domain skips it (`summary.created`). Addresses already on the list count under `alreadyUnsubscribed`, never errored (idempotent); malformed ones are reported in `invalid` and skipped."
+      description: "Suppresses up to 1,000 addresses from THIS marketing domain's mail. An existing contact is suppressed for this host only — sends from OTHER marketing domains still reach it; set `subscribed: false` on the contact for a brand-wide opt-out. An address with no contact is added to this list without creating a contact (counted in `added`; `created` stays 0): no marketing send reaches it while it has no contact, and if it later becomes one, only this domain stays blocked. Addresses already on the list count under `alreadyUnsubscribed`, never errored (idempotent); malformed ones are reported in `invalid` and skipped."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -65506,9 +65666,9 @@ paths:
                 domainHost: send.example.com
                 summary:
                   received: 2
-                  added: 1
+                  added: 2
                   alreadyUnsubscribed: 0
-                  created: 1
+                  created: 0
                   invalid: 0
                 invalid: []
         "400":
@@ -66210,7 +66370,7 @@ paths:
       tags:
         - Domains
       summary: Import a CSV into a domain's unsubscribe list
-      description: "Migrates an unsubscribe list (another ESP's export) into THIS marketing domain's list. `csv` is the file text: an `email` header — or any column of addresses, or one headerless column; pass `column` to name the header when detection fails (`400` otherwise). Synchronous and bounded: 10,000 rows per call (`truncated: true` when the file carried more — split it across calls) and 2,000,000 characters (a longer `csv` is rejected as `400 INVALID_REQUEST`). Idempotent per address. An address with no contact row is created already globally unsubscribed, exactly as `POST /v1/domains/{domainId}/unsubscribes` does, so every marketing domain skips it. The contact CSV importer's `subscribed` column is the BRAND-WIDE flag — use this endpoint for per-domain opt-outs."
+      description: "Migrates an unsubscribe list (another ESP's export) into THIS marketing domain's list. `csv` is the file text: an `email` header — or any column of addresses, or one headerless column; pass `column` to name the header when detection fails (`400` otherwise). Synchronous and bounded: 10,000 rows per call (`truncated: true` when the file carried more — split it across calls) and 2,000,000 characters (a longer `csv` is rejected as `400 INVALID_REQUEST`). Idempotent per address. An address with no contact row is held on this list without creating a contact, exactly as `POST /v1/domains/{domainId}/unsubscribes` does. The contact CSV importer's `subscribed` column is the BRAND-WIDE flag — use this endpoint for per-domain opt-outs."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -66292,9 +66452,9 @@ paths:
                 domainHost: send.example.com
                 summary:
                   rows: 2
-                  added: 1
+                  added: 2
                   alreadyUnsubscribed: 0
-                  created: 1
+                  created: 0
                   skipped: 0
                 skippedSample: []
                 truncated: false
@@ -73105,6 +73265,468 @@ paths:
       x-brew-idempotency: replay
       x-brew-credited: true
       x-brew-rate-policy: content.transform
+  /v1/content/animation:
+    post:
+      operationId: createAnimation
+      tags:
+        - Content
+      summary: Create an animation
+      description: |-
+        Renders an Anime.js v5 scene into a hosted, on-brand animation: a GIF for email, plus an MP4 for the social formats. Credit-metered (fixed cost).
+
+        **Input** `html` and `css` for one frame, using the brand CSS variables (`--brand-primary`, `--brand-on-primary`, `--brand-bg`, `--brand-ink`, `--brand-heading-font`, `--brand-body-font`), and a `script` ES module whose default export `build({ root, brand, anime, random })` returns the timeline it built with a finite `loop`. A `poster` label names the frame the GIF opens on.
+
+        **Returns** `gifUrl`, `stillUrl` (the poster frame), `mp4Url`, `contactSheetUrl`, `sceneUrl` (the scene as sent, for edits), the frame size and the timing. The same scene for the same brand returns the same URLs.
+
+        **Errors** `422 CONTENT_OPERATION_FAILED` with `param` `script` when the scene throws, never ends, runs past its format limit or cannot fit an email GIF; the message says what to change. No credits are charged then.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Optional idempotency key for safe retries. Reusing the same key with the same request body returns the original response for 24 hours.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          example: api-request-2026-04-08-001
+        - name: X-Brand-Id
+          in: header
+          required: false
+          description: The brand this request acts on. REQUIRED for organization-scoped credentials (otherwise `400 BRAND_ID_REQUIRED` — there is no default brand); list ids with `GET /v1/brands`. Brand-scoped credentials may omit it, and sending a different brand returns `403 BRAND_SCOPE_MISMATCH`. A brand outside your organization returns `404 BRAND_NOT_FOUND`.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          example: kx7b3s7fapqz8mjm12ekz1kxdx87yceg
+      requestBody:
+        required: true
+        description: "One Anime.js scene: `title`, `format`, `html`, `css`, `script`, and optional `height`, `fps` and `seed`."
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentAnimationRequest"
+      responses:
+        "200":
+          description: The operation result.
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+                description: Requests allowed in the current rolling rate limit window.
+                example: 100
+              required: true
+              description: Requests allowed in the current rolling rate limit window.
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+                description: Requests remaining in the current rolling rate limit window.
+                example: 99
+              required: true
+              description: Requests remaining in the current rolling rate limit window.
+            X-RateLimit-Reset:
+              schema:
+                type: integer
+                description: Unix timestamp in seconds when the oldest recorded request leaves the rolling window.
+                example: 1712592360
+              required: true
+              description: Unix timestamp in seconds when the oldest recorded request leaves the rolling window.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentAnimationResponse"
+        "400":
+          description: |-
+            `BRAND_ID_REQUIRED`: An organization-scoped credential called a brand-scoped operation without naming the brand.
+
+            `INVALID_REQUEST`: The body or query failed validation: an unknown key, a wrong type, or a missing required field. `param` names the first offender; with more than one problem, `details.issues[]` lists each one (`{ param?, message }`, at most 20).
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                brandIdRequired:
+                  summary: BRAND_ID_REQUIRED
+                  value:
+                    error:
+                      code: BRAND_ID_REQUIRED
+                      type: invalid_request
+                      message: An organization-scoped credential called a brand-scoped operation without naming the brand.
+                      suggestion: List brands with GET /v1/brands, then name one with the X-Brand-Id header. There is no default brand.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+                invalidRequest:
+                  summary: INVALID_REQUEST
+                  value:
+                    error:
+                      code: INVALID_REQUEST
+                      type: invalid_request
+                      message: "The body or query failed validation: an unknown key, a wrong type, or a missing required field. `param` names the first offender; with more than one problem, `details.issues[]` lists each one (`{ param?, message }`, at most 20)."
+                      suggestion: Fix the field reported in `param`, and every entry in `details.issues[]` when present, then retry.
+                      docs: https://docs.brew.new/api-reference/api/errors
+        "401":
+          description: |-
+            `API_KEY_REVOKED`: The API key was revoked.
+
+            `AUTHENTICATION_REQUIRED`: No API key or session accompanied the request.
+
+            `INVALID_API_KEY`: The API key is malformed or unknown.
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                apiKeyRevoked:
+                  summary: API_KEY_REVOKED
+                  value:
+                    error:
+                      code: API_KEY_REVOKED
+                      type: authentication_error
+                      message: The API key was revoked.
+                      suggestion: Create a new active API key and retry.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+                authenticationRequired:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    error:
+                      code: AUTHENTICATION_REQUIRED
+                      type: authentication_error
+                      message: No API key or session accompanied the request.
+                      suggestion: Provide a valid API key or sign in with an organization session.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+                invalidApiKey:
+                  summary: INVALID_API_KEY
+                  value:
+                    error:
+                      code: INVALID_API_KEY
+                      type: authentication_error
+                      message: The API key is malformed or unknown.
+                      suggestion: Check the API key format and retry with a valid active key.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+        "402":
+          description: |-
+            `INSUFFICIENT_CREDITS`: The credit balance is below what this operation requires; `details.cost` is the amount needed.
+
+            `NO_ACTIVE_PLAN`: Nothing entitles the organization because the trial ended, the plan was cancelled, or the last charge failed; `details.reason` is `NO_PLAN` or `PAYMENT_BLOCKED`, and no top up fixes it.
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                insufficientCredits:
+                  summary: INSUFFICIENT_CREDITS
+                  value:
+                    error:
+                      code: INSUFFICIENT_CREDITS
+                      type: payment_required
+                      message: The credit balance is below what this operation requires; `details.cost` is the amount needed.
+                      suggestion: Upgrade your plan, turn on or raise on-demand spending at https://brew.new/plan, or wait for the next billing period to reset. Check your balance, including on-demand headroom, up front with GET /v1/usage.
+                      docs: https://docs.brew.new/api-reference/api/credits
+                      details:
+                        cost: 5
+                        remaining: 0
+                        planKey: free
+                noActivePlan:
+                  summary: NO_ACTIVE_PLAN
+                  value:
+                    error:
+                      code: NO_ACTIVE_PLAN
+                      type: payment_required
+                      message: Nothing entitles the organization because the trial ended, the plan was cancelled, or the last charge failed; `details.reason` is `NO_PLAN` or `PAYMENT_BLOCKED`, and no top up fixes it.
+                      suggestion: An organization admin must choose a plan, or update the payment method, at https://brew.new/plan. Check the current state up front with GET /v1/usage.
+                      docs: https://docs.brew.new/api-reference/api/credits
+                      details:
+                        reason: NO_PLAN
+        "403":
+          description: |-
+            `ACCOUNT_SUSPENDED`: The organization behind the credential is suspended.
+
+            `BRAND_SCOPE_MISMATCH`: A brand-scoped credential named a brand other than the one it is bound to.
+
+            `INSUFFICIENT_PERMISSIONS`: The credential lacks the permission scope the operation needs.
+
+            `INSUFFICIENT_ROLE`: The caller lacks the access the operation needs: `param` names `member` (access to the brand) or `org_admin` (the organization role).
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                accountSuspended:
+                  summary: ACCOUNT_SUSPENDED
+                  value:
+                    error:
+                      code: ACCOUNT_SUSPENDED
+                      type: authorization_error
+                      message: The organization behind the credential is suspended.
+                      suggestion: The organization behind this credential is suspended. Contact support@brew.new; do not retry.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+                brandScopeMismatch:
+                  summary: BRAND_SCOPE_MISMATCH
+                  value:
+                    error:
+                      code: BRAND_SCOPE_MISMATCH
+                      type: authorization_error
+                      message: A brand-scoped credential named a brand other than the one it is bound to.
+                      suggestion: Omit the brand to use the one this credential is bound to, or use an organization-scoped credential to reach other brands.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+                insufficientPermissions:
+                  summary: INSUFFICIENT_PERMISSIONS
+                  value:
+                    error:
+                      code: INSUFFICIENT_PERMISSIONS
+                      type: authorization_error
+                      message: The credential lacks the permission scope the operation needs.
+                      suggestion: Use an API key or session with the required permission.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+                insufficientRole:
+                  summary: INSUFFICIENT_ROLE
+                  value:
+                    error:
+                      code: INSUFFICIENT_ROLE
+                      type: authorization_error
+                      message: "The caller lacks the access the operation needs: `param` names `member` (access to the brand) or `org_admin` (the organization role)."
+                      suggestion: Ask an organization admin to run this, to add you to the brand, or to make you an admin.
+                      docs: https://docs.brew.new/api-reference/api/authentication
+        "404":
+          description: "`BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization)."
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                brandNotFound:
+                  summary: BRAND_NOT_FOUND
+                  value:
+                    error:
+                      code: BRAND_NOT_FOUND
+                      type: not_found
+                      message: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
+                      suggestion: List the brands this credential can reach with GET /v1/brands.
+                      docs: https://docs.brew.new/api-reference/api/errors
+        "409":
+          description: |-
+            `IDEMPOTENCY_CONFLICT`: The same Idempotency-Key was reused with a different request body, or, on a fixed-price operation, for a request it already paid for whose stored response is gone.
+
+            `IDEMPOTENCY_IN_PROGRESS`: A request with this Idempotency-Key is still executing.
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                idempotencyConflict:
+                  summary: IDEMPOTENCY_CONFLICT
+                  value:
+                    error:
+                      code: IDEMPOTENCY_CONFLICT
+                      type: conflict
+                      message: The same Idempotency-Key was reused with a different request body, or, on a fixed-price operation, for a request it already paid for whose stored response is gone.
+                      suggestion: Reuse the original payload for a changed body; send a new idempotency key to run a charged request again.
+                      docs: https://docs.brew.new/api-reference/api/idempotency
+                idempotencyInProgress:
+                  summary: IDEMPOTENCY_IN_PROGRESS
+                  value:
+                    error:
+                      code: IDEMPOTENCY_IN_PROGRESS
+                      type: conflict
+                      message: A request with this Idempotency-Key is still executing.
+                      suggestion: Wait for the original request to finish, then retry the same key to replay its response.
+                      docs: https://docs.brew.new/api-reference/api/idempotency
+        "422":
+          description: "`CONTENT_OPERATION_FAILED`: The media operation could not be completed for the given input."
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                contentOperationFailed:
+                  summary: CONTENT_OPERATION_FAILED
+                  value:
+                    error:
+                      code: CONTENT_OPERATION_FAILED
+                      type: invalid_request
+                      message: The media operation could not be completed for the given input.
+                      suggestion: Check the input described in the message and retry.
+                      docs: https://docs.brew.new/api-reference/api/errors
+        "429":
+          description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+                description: Requests allowed in the current rolling rate limit window.
+                example: 20
+              required: true
+              description: Requests allowed in the current rolling rate limit window.
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+                description: Requests remaining in the current rolling rate limit window.
+                example: 0
+              required: true
+              description: Requests remaining in the current rolling rate limit window.
+            X-RateLimit-Reset:
+              schema:
+                type: integer
+                description: Unix timestamp in seconds when the oldest recorded request leaves the rolling window.
+                example: 1712592360
+              required: true
+              description: Unix timestamp in seconds when the oldest recorded request leaves the rolling window.
+            Retry-After:
+              schema:
+                type: integer
+                description: Seconds to wait before retrying the request.
+                example: 42
+              required: true
+              description: Seconds to wait before retrying the request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                rateLimited:
+                  summary: RATE_LIMITED
+                  value:
+                    error:
+                      code: RATE_LIMITED
+                      type: rate_limit
+                      message: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot.
+                      suggestion: Wait the Retry-After time, then retry the same request.
+                      docs: https://docs.brew.new/api-reference/api/rate-limits
+                      retryAfter: 42
+                      details:
+                        scope: credential
+                        limit: 20
+                        remaining: 0
+                        reset: 1712592360
+                        consumed: false
+        "500":
+          description: "`INTERNAL_ERROR`: An unexpected failure; the x-request-id header identifies it."
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                internalError:
+                  summary: INTERNAL_ERROR
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      type: internal_error
+                      message: An unexpected failure; the x-request-id header identifies it.
+                      suggestion: Retry the request. If it keeps failing, contact support with the x-request-id header.
+                      docs: https://docs.brew.new/api-reference/api/errors
+        "503":
+          description: "`SERVICE_UNAVAILABLE`: A dependency the operation must consult (billing, the idempotency store) is temporarily unavailable, so the request was refused rather than run unmetered."
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+            Retry-After:
+              schema:
+                type: integer
+                description: Seconds to wait before retrying the request.
+                example: 42
+              required: true
+              description: Seconds to wait before retrying the request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                serviceUnavailable:
+                  summary: SERVICE_UNAVAILABLE
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      type: service_unavailable
+                      message: A dependency the operation must consult (billing, the idempotency store) is temporarily unavailable, so the request was refused rather than run unmetered.
+                      suggestion: Retry the request after a short delay.
+                      docs: https://docs.brew.new/api-reference/api/errors
+      x-brew-scope: emails
+      x-brew-brand-scope: brand
+      x-brew-idempotency: replay
+      x-brew-credited: true
+      x-brew-rate-policy: content.generate
   /v1/content/add-image:
     post:
       operationId: addImage
@@ -73936,7 +74558,7 @@ paths:
       tags:
         - Usage
       summary: Get usage
-      description: "Returns the org usage snapshot: current plan, AI credit balance (limit/used/remaining — `null` = unlimited), monthly email-send quota (`remaining` = `limit` − `used` − `reserved`, where `reserved` is held by sends still delivering; units already billed on demand count in both `limit` and `used`), on-demand spending (`onDemand`: when `active`, usage may continue past `remaining` by up to `creditsRemaining` credits or `emailSendsRemaining` sends, billed at the end of the billing month; the two share one budget, so spending either lowers both), and the billing-period window. Check it before a credit-metered call. Billing belongs to the ORGANIZATION, so this needs an organization-scoped credential: a key bound to one brand gets `403 ORG_SCOPE_REQUIRED` no matter which scopes it holds."
+      description: "Returns the org usage snapshot: current plan, AI credit balance (limit/used/remaining — `null` = unlimited), monthly email-send quota (`remaining` = `limit` − `used` − `reserved`, where `reserved` is held by sends still delivering; units already billed on demand count in both `limit` and `used`), on-demand spending (`onDemand`: when `active`, usage may continue past `remaining` by up to `creditsRemaining` credits or `emailSendsRemaining` sends, billed at the end of the billing month; the two share one budget, so spending either lowers both), and the billing-period window. Check it before a credit-metered call. Billing belongs to the ORGANIZATION, so every brand sees the same numbers, and every credential of the organization can read them: a key bound to one brand reads the same organization snapshot, because it spends from the same balance."
       responses:
         "200":
           description: Usage snapshot — plan, credits, email-send quota, and on-demand headroom.
@@ -74422,7 +75044,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -74451,8 +75073,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -74815,7 +75437,7 @@ paths:
           description: |-
             `BRAND_NOT_FOUND`: The named or bound brand does not exist in this organization (unknown, deleting, or another organization).
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -74844,8 +75466,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -75175,7 +75797,7 @@ paths:
 
             `INTEGRATION_EVENT_NOT_FOUND`: No live integration event with that id exists in the brand.
 
-            `NOT_FOUND`: No v1 resource lives at this path.
+            `NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
           headers:
             x-request-id:
               schema:
@@ -75213,8 +75835,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -75500,7 +76122,7 @@ paths:
                       suggestion: Ask an organization admin to run this, to add you to the brand, or to make you an admin.
                       docs: https://docs.brew.new/api-reference/api/authentication
         "404":
-          description: "`NOT_FOUND`: No v1 resource lives at this path."
+          description: "`NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization."
           headers:
             x-request-id:
               schema:
@@ -75520,8 +76142,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -75790,7 +76412,7 @@ paths:
                       suggestion: Ask an organization admin to run this, to add you to the brand, or to make you an admin.
                       docs: https://docs.brew.new/api-reference/api/authentication
         "404":
-          description: "`NOT_FOUND`: No v1 resource lives at this path."
+          description: "`NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization."
           headers:
             x-request-id:
               schema:
@@ -75810,8 +76432,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -76080,7 +76702,7 @@ paths:
                       suggestion: Ask an organization admin to run this, to add you to the brand, or to make you an admin.
                       docs: https://docs.brew.new/api-reference/api/authentication
         "404":
-          description: "`NOT_FOUND`: No v1 resource lives at this path."
+          description: "`NOT_FOUND`: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization."
           headers:
             x-request-id:
               schema:
@@ -76100,8 +76722,8 @@ paths:
                     error:
                       code: NOT_FOUND
                       type: not_found
-                      message: No v1 resource lives at this path.
-                      suggestion: Check the request path and HTTP method against the API reference.
+                      message: No v1 resource lives at this path, or a record the request names does not exist in this brand or organization.
+                      suggestion: Check the request path, HTTP method and the ids it names against the API reference.
                       docs: https://docs.brew.new/api-reference/api/api-introduction
         "429":
           description: "`RATE_LIMITED`: The credential exhausted the rolling window for this route policy; Retry-After is when the oldest recorded request leaves, and the refused request does not take a slot."
@@ -77869,10 +78491,10 @@ paths:
         - `domain_status`, `domain_score_run`: `domains` (`emails` implies it).
         - `import_job`, `validation_job`: `contacts`.
         - `automation_pause_window_closed`: `automations`.
-        - `brand_extracted`, `brand_image_import`, `integration_attention` (a connected integration such as Stripe needs a reconnect, moved to another brand, or lost a permission): every credential on the brand.
+        - `brand_extracted`, `brand_image_import`, `job_schedule_paused` (a scheduled job stopped itself after repeated failed or skipped runs), `job_review_expired` (nobody reviewed a job's drafted email before its deadline, so nothing was sent), `integration_attention` (a connected integration such as Stripe needs a reconnect, moved to another brand, or lost a permission): every credential on the brand.
         - `api_key_created`: the `all` scope (a signed-in member, or a key or connection holding `all`).
         - `send_limit_reached`, `trial_ending`, `trial_expired`, `payment_failed`: organization admins only (a signed-in admin, an admin’s organization-wide connection, or an organization-wide key holding `all`); never a brand key.
-        - `comment_mention`, `comment_reply` (`isPersonal: true`): only the person addressed, signed in or on a personal connection; never an API key.
+        - `comment_mention`, `comment_reply`, `job_review_requested` (a job's drafted email waits for this member's review) (`isPersonal: true`): only the person addressed, signed in or on a personal connection; never an API key.
 
         **Use when** checking what finished or failed since you last looked.
 
@@ -77907,6 +78529,9 @@ paths:
               - trial_expired
               - payment_failed
               - automation_pause_window_closed
+              - job_schedule_paused
+              - job_review_requested
+              - job_review_expired
               - send_review_rejected
               - comment_mention
               - comment_reply

@@ -2,7 +2,7 @@
 
 Generated from the command registry with `bun run docs:commands`.
 
-163 commands. Classes: read (always safe), write
+164 commands. Classes: read (always safe), write
 (mutating, retry-safe), destructive (irreversible — the confirmation
 protocol applies: interactive y/N on a TTY, exit 4 + JSON envelope with
 a `confirmCommand` otherwise, `--yes` to proceed).
@@ -161,6 +161,7 @@ a `confirmCommand` otherwise, `--yes` to proceed).
 | `brew-cli domains unsubscribes export` | read | `GET /v1/domains/{domainId}/unsubscribes/export` | A domain's unsubscribe list as CSV (truncated when capped) |
 | `brew-cli content generate-image` | write ($) | `POST /v1/content/generate-image` | Generate or edit an image from a prompt |
 | `brew-cli content gif` | write ($) | `POST /v1/content/gif` | Create an animated GIF from a prompt, image, or video |
+| `brew-cli content animation` | write ($) | `POST /v1/content/animation` | Render an Anime.js scene to a hosted on-brand GIF or MP4 |
 | `brew-cli content transform` | write ($) | `POST /v1/content/transform` | Optimize or resize a hosted image |
 | `brew-cli content html-to-png` | write ($) | `POST /v1/content/html-to-png` | Render HTML to a hosted PNG |
 | `brew-cli content add-image` | write | `POST /v1/content/add-image` | Add an image to the brand library from a public URL, a batch of URLs, or an upload (free); returns its assetId |
@@ -2548,6 +2549,29 @@ Create an animated GIF from a prompt, image, or video
 ```bash
 brew-cli content gif --prompt "steam rising from a coffee cup"
 brew-cli content gif --image-url https://cdn.example.com/mug.png --prompt "steam rises" --frame-count 12 --fps 8
+```
+
+### brew-cli content animation
+
+Render an Anime.js scene to a hosted on-brand GIF or MP4
+
+- Route: `POST /v1/content/animation`
+- Class: write
+- Can consume Brew credits
+- `--title <text>` — Name for the animation
+- `--format <format>` — email (GIF) | square | story | landscape (MP4)
+- `--html <path>` — HTML file for the scene, or - for stdin
+- `--css <path>` — CSS file for the scene
+- `--script <path>` — ES module whose default export builds the timeline
+- `--height <n>` — Frame height in pixels
+- `--fps <n>` — Frames per second, 10-30 (default 25)
+- `--seed <n>` — Seed for random() (default 1)
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli content animation --title "Spring sale" --format email --html scene.html --css scene.css --script scene.mjs
+brew-cli content animation --title "Launch" --format story --html scene.html --script scene.mjs --fps 30
 ```
 
 ### brew-cli content transform

@@ -94,6 +94,48 @@ describe('rawRequest', () => {
     expect(performance.now() - started).toBeLessThan(2000)
   })
 
+  it('gives one attempt the whole default deadline of a long-running command', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(
+        (_url, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(init.signal?.reason)
+            })
+          })
+      )
+      const ctx = makeContext({
+        io: context().io,
+        flags: { json: true, quiet: true },
+        rawArgv: [],
+        traits: {
+          isRead: false,
+          replays: true,
+          declaresOperation: true,
+          defaultTimeoutMs: 120_000,
+        },
+      })
+      let settled: unknown = 'pending'
+      const pending = rawRequest(ctx, {
+        method: 'POST',
+        path: '/v1/content/animation',
+        body: {},
+      }).catch((caught: unknown) => {
+        settled = caught
+      })
+
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(settled).toBe('pending')
+
+      await vi.advanceTimersByTimeAsync(60_000)
+      await pending
+      expect(settled).toBeInstanceOf(CliTimeoutError)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('reports a failed connection as CliConnectionError, cause kept', async () => {
     const cause = new TypeError('fetch failed')
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(cause)

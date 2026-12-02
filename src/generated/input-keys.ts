@@ -380,6 +380,7 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "dryRun",
     "expectedBaseDefinitionSha256",
     "expectedBaseVersionId",
+    "expectedPausedAt",
     "name",
     "nodes",
     "paused",
@@ -572,6 +573,16 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "imageUrl",
     "imageUrls",
     "uploadId"
+  ],
+  "POST /v1/content/animation": [
+    "css",
+    "format",
+    "fps",
+    "height",
+    "html",
+    "script",
+    "seed",
+    "title"
   ],
   "POST /v1/content/generate-image": [
     "adCreative",

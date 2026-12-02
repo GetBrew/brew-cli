@@ -134,7 +134,10 @@ export async function rawRequest<TResponse>(
     url: url.toString(),
     headers,
     ...(hasBody ? { body: JSON.stringify(request.body) } : {}),
-    timeoutMs: ctx.budget.attemptMs ?? DEFAULT_ATTEMPT_TIMEOUT_MS,
+    timeoutMs:
+      ctx.budget.attemptMs ??
+      ctx.budget.deadlineMs ??
+      DEFAULT_ATTEMPT_TIMEOUT_MS,
   })
   const parsed = tryParseJson(text)
   if (!response.ok) {
