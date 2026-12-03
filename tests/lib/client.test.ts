@@ -1,11 +1,17 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import {
   buildSdkClient,
   isOrgLevelPath,
   maskApiKey,
+  resolveAuth,
   type SdkTransport,
 } from '../../src/lib/client'
+import { configPath } from '../../src/lib/config-store'
+import type { GlobalFlags } from '../../src/lib/types'
 import { server } from '../helpers/msw-server'
 
 const AUTH = {
@@ -143,5 +149,67 @@ describe('buildSdkClient transport', () => {
       buildSdkClient(AUTH, transport({ maxRetries: 0 })).usage.get()
     ).rejects.toThrow()
     expect(calls).toBe(1)
+  })
+})
+
+describe('resolveAuth', () => {
+  const baseFlags: GlobalFlags = {
+    json: false,
+    quiet: false,
+    yes: false,
+    apiKey: undefined,
+    brand: undefined,
+    apiUrl: undefined,
+    timeoutMs: undefined,
+    maxRetries: undefined,
+  }
+
+  function configEnv(contents: string) {
+    const env = {
+      BREW_CLI_CONFIG_DIR: mkdtempSync(join(tmpdir(), 'brew-cli-auth-test-')),
+    }
+    writeFileSync(configPath(env), contents)
+    return env
+  }
+
+  it('uses complete flag overrides with malformed stored config', () => {
+    const env = configEnv('not json')
+    const globals = {
+      ...baseFlags,
+      apiKey: AUTH.apiKey,
+      apiUrl: AUTH.apiUrl,
+      brand: AUTH.brandId,
+    }
+    expect(resolveAuth({ globals, env })).toEqual({
+      ...AUTH,
+      apiKeySource: 'flag',
+    })
+  })
+
+  it('uses complete environment overrides with malformed stored config', () => {
+    const env = {
+      ...configEnv('not json'),
+      BREW_API_KEY: AUTH.apiKey,
+      BREW_API_URL: AUTH.apiUrl,
+      BREW_BRAND_ID: AUTH.brandId,
+    }
+    expect(resolveAuth({ globals: baseFlags, env })).toEqual(AUTH)
+  })
+
+  it('fills missing overrides from valid stored config', () => {
+    const env = {
+      ...configEnv(
+        JSON.stringify({ apiUrl: AUTH.apiUrl, brandId: AUTH.brandId })
+      ),
+      BREW_API_KEY: AUTH.apiKey,
+    }
+    expect(resolveAuth({ globals: baseFlags, env })).toEqual(AUTH)
+  })
+
+  it('reports malformed stored config when needed for fallbacks', () => {
+    const env = { ...configEnv('not json'), BREW_API_KEY: AUTH.apiKey }
+    expect(() => resolveAuth({ globals: baseFlags, env })).toThrow(
+      'Invalid CLI configuration'
+    )
   })
 })
