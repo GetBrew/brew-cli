@@ -1,4 +1,11 @@
-import { mkdtempSync, statSync, writeFileSync } from 'node:fs'
+import {
+  lstatSync,
+  mkdtempSync,
+  readFileSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -41,10 +48,33 @@ describe('config store', () => {
     })
   })
 
-  it('returns an empty config for missing or malformed files', () => {
+  it('returns an empty config when the file does not exist', () => {
+    expect(readConfig(tempEnv())).toEqual({})
+  })
+
+  it.each(['not json', '[]', 'null', '{"apiKey":42}'])(
+    'preserves malformed configuration %s',
+    (invalid) => {
+      const env = tempEnv()
+      const path = configPath(env)
+      writeFileSync(path, invalid)
+      expect(() => readConfig(env)).toThrow('Invalid CLI configuration')
+      expect(() => updateConfig(env, { brandId: 'bd_new' })).toThrow(
+        'Invalid CLI configuration'
+      )
+      expect(readFileSync(path, 'utf8')).toBe(invalid)
+    }
+  )
+
+  it('updates the file targeted by a symlink and preserves the link', () => {
     const env = tempEnv()
-    expect(readConfig(env)).toEqual({})
-    writeFileSync(configPath(env), 'not json')
-    expect(readConfig(env)).toEqual({})
+    const path = configPath(env)
+    const target = join(env.BREW_CLI_CONFIG_DIR ?? '', 'shared.json')
+    writeFileSync(target, '{"apiKey":"brew_key"}')
+    symlinkSync(target, path)
+    updateConfig(env, { brandId: 'bd_new' })
+    expect(lstatSync(path).isSymbolicLink()).toBe(true)
+    expect(readConfig(env)).toEqual({ apiKey: 'brew_key', brandId: 'bd_new' })
+    expect(statSync(target).mode & 0o777).toBe(0o600)
   })
 })

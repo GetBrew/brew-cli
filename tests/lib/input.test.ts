@@ -13,6 +13,15 @@ describe('string flag presence', () => {
     }
   )
 
+  it.each([{ value: [] }, { value: ['value'] }])(
+    'rejects array input $value for object requests',
+    ({ value }) => {
+      expect(() => mergeInput(value, {})).toThrow(
+        '--input must be a JSON object'
+      )
+    }
+  )
+
   it('overrides JSON with supplied values and skips only undefined', () => {
     expect(
       mergeInput(

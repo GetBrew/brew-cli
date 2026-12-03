@@ -38,18 +38,19 @@ export function resolveAuth(input: {
   readonly allowAnonymous?: boolean
 }): ResolvedAuth {
   const { globals, env } = input
-  const stored = readConfig(env)
   const keyFromFlag = globals.apiKey
   const keyFromEnv = readEnvValue(env.BREW_API_KEY)
-  const keyFromConfig = stored.apiKey
-  const apiKey = keyFromFlag ?? keyFromEnv ?? keyFromConfig
-  const apiUrl =
-    globals.apiUrl ??
-    readEnvValue(env.BREW_API_URL) ??
-    stored.apiUrl ??
-    DEFAULT_API_URL
-  const brandId =
-    globals.brand ?? readEnvValue(env.BREW_BRAND_ID) ?? stored.brandId
+  const keyOverride = keyFromFlag ?? keyFromEnv
+  const urlOverride = globals.apiUrl ?? readEnvValue(env.BREW_API_URL)
+  const brandOverride = globals.brand ?? readEnvValue(env.BREW_BRAND_ID)
+  const needsStoredConfig =
+    keyOverride === undefined ||
+    urlOverride === undefined ||
+    brandOverride === undefined
+  const stored = needsStoredConfig ? readConfig(env) : undefined
+  const apiKey = keyOverride ?? stored?.apiKey
+  const apiUrl = urlOverride ?? stored?.apiUrl ?? DEFAULT_API_URL
+  const brandId = brandOverride ?? stored?.brandId
   if (!apiKey) {
     if (input.allowAnonymous === true) {
       return {
