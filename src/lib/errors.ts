@@ -192,7 +192,9 @@ export type CliErrorEnvelope = {
   readonly idempotencyKey?: string
   readonly uploadId?: string
   readonly retryCommand?: string
-  readonly progress?: DrainProgress & { readonly restartOriginalForCompleteExport?: true }
+  readonly progress?: DrainProgress & {
+    readonly restartOriginalForCompleteExport?: true
+  }
 }
 
 export type ErrorContext = {
