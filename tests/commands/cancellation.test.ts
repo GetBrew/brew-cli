@@ -135,7 +135,7 @@ describe('Ctrl-C / SIGTERM mid-request', () => {
     expect(error.suggestion).toBe('Nothing was sent.')
   })
 
-  it('stops an --all drain between pages and reports where to resume', async () => {
+  it('stops an --all drain and marks the discarded prefix on interruption', async () => {
     const controller = new AbortController()
     let requests = 0
     server.use(
@@ -165,6 +165,7 @@ describe('Ctrl-C / SIGTERM mid-request', () => {
       rowsFetched: 2,
       pagesFetched: 1,
       resumeCursor: 'c2',
+      restartOriginalForCompleteExport: true,
     })
   })
 
