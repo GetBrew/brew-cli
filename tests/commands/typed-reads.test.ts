@@ -1295,7 +1295,7 @@ describe('chats list', () => {
     expect(second).toMatch(/streaming\s+slack/)
   })
 
-  it('on a TTY, a stopped --all still says to resume with --cursor', async () => {
+  it('on a TTY, a stopped --all reports how to get the complete export', async () => {
     server.use(
       http.get(`${API}/v1/chats`, ({ request }) =>
         new URL(request.url).searchParams.get('cursor') === null
@@ -1310,8 +1310,10 @@ describe('chats list', () => {
     expect(result.code).toBe(1)
     expect(result.stdout).toBe('')
     expect(result.stderr).toContain(
-      'Fetched 1 rows in 1 pages before stopping; resume with --cursor native_1 --all.'
+      'Fetched 1 rows in 1 pages before stopping. No partial export was written.'
     )
+    expect(result.stderr).toContain('Re-run your original command')
+    expect(result.stderr).not.toContain('resume with --cursor native_1')
   })
 
   it('--all drains every page', async () => {

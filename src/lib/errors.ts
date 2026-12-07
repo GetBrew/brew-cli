@@ -192,7 +192,9 @@ export type CliErrorEnvelope = {
   readonly idempotencyKey?: string
   readonly uploadId?: string
   readonly retryCommand?: string
-  readonly progress?: DrainProgress
+  readonly progress?: DrainProgress & {
+    readonly restartOriginalForCompleteExport?: true
+  }
 }
 
 export type ErrorContext = {
@@ -214,8 +216,18 @@ export function toErrorEnvelope(
 ): CliErrorEnvelope {
   const envelope = baseEnvelope(error, context)
   const drain = context.drain
-  const withProgress =
-    drain === undefined ? envelope : { ...envelope, progress: drain }
+  const withProgress: CliErrorEnvelope =
+    drain === undefined
+      ? envelope
+      : {
+          ...envelope,
+          progress:
+            drain.rowsFetched > 0 &&
+            drain.resumeCursor !== undefined &&
+            drain.resumeWith === undefined
+              ? { ...drain, restartOriginalForCompleteExport: true }
+              : drain,
+        }
   return (
     withUploadReplayAdvice(withProgress, error, context) ??
     withReplayAdvice(withProgress, error, context)
@@ -495,8 +507,13 @@ export function printError(
     lines.push(`Re-run: ${envelope.retryCommand}`)
   }
   if (envelope.progress) {
-    const { rowsFetched, pagesFetched, resumeCursor, resumeWith } =
-      envelope.progress
+    const {
+      rowsFetched,
+      pagesFetched,
+      resumeCursor,
+      resumeWith,
+      restartOriginalForCompleteExport,
+    } = envelope.progress
     const resume =
       resumeWith ??
       (resumeCursor === undefined
@@ -504,7 +521,11 @@ export function printError(
         : `--cursor ${resumeCursor} --all`)
     lines.push(
       `Fetched ${rowsFetched} rows in ${pagesFetched} pages before stopping${
-        resume === undefined ? '.' : `; resume with ${resume}.`
+        resume === undefined
+          ? '.'
+          : restartOriginalForCompleteExport
+            ? '. No partial export was written. Re-run your original command from its original cursor (or without a cursor if none was set) for a complete export.'
+            : `; resume with ${resume}.`
       }`
     )
   }
