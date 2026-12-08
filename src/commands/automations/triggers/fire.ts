@@ -32,7 +32,7 @@ export const automationsTriggersFireCommand = defineCommand({
   ],
   confirmSummary: ({ args }) =>
     `Fire trigger ${args.triggerEventId ?? ''} — starts REAL runs on every published automation listening to it.`,
-  run: async ({ ctx, args, flags }) => {
+  prepareInput: async ({ ctx, flags }) => {
     const base = await readJsonFlag(ctx, flags.input, '--input')
     if (base === undefined) {
       throw new CliUsageError('--input is required — the trigger payload JSON.')
@@ -41,9 +41,12 @@ export const automationsTriggersFireCommand = defineCommand({
       typeof base === 'object' && base !== null && 'payload' in base
         ? (base as Record<string, unknown>)
         : { payload: base }
+    return body
+  },
+  run: async ({ ctx, args, flags, input }) => {
     const result = await ctx.client().automations.triggers.fire(
       asSdkInput<FireTriggerInput>({
-        ...body,
+        ...input,
         triggerEventId: args.triggerEventId ?? '',
       }),
       requestOptions(flags)
