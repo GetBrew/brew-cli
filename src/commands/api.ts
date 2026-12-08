@@ -61,12 +61,16 @@ export const apiCommand = defineCommand({
     applyHeaderFlags(new Headers(), flags.header)
     return { method, path, data }
   },
-  confirmSummary: ({ input }) => {
+  confirmSummary: ({ input, flags }) => {
     const method = input?.method
     if (method === 'GET') {
       return
     }
-    return `Send a raw ${method} request to ${input?.path ?? ''}. The CLI cannot assess what this mutates.`
+    const stdinHint =
+      flags.data === '-'
+        ? ' Re-pipe the same JSON to --data - when running the confirmation command.'
+        : ''
+    return `Send a raw ${method} request to ${input?.path ?? ''}. The CLI cannot assess what this mutates.${stdinHint}`
   },
   run: async ({ ctx, flags, input }) => {
     const method = parseMethod(

@@ -158,7 +158,7 @@ describe('input validation before confirmation', () => {
     expect(bodies).toEqual([{ ...body, emailId: 'eml_1' }])
   })
 
-  it('returns a replayable raw stdin body without dispatching before approval', async () => {
+  it('keeps raw stdin private and requires the same body when replaying approval', async () => {
     const bodies: unknown[] = []
     server.use(
       http.post(
@@ -184,7 +184,13 @@ describe('input validation before confirmation', () => {
     expect(pending.code).toBe(4)
     expect(readStdin).toHaveBeenCalledTimes(1)
     expect(bodies).toEqual([])
-    const { confirmCommand } = pending.json as { confirmCommand: string }
+    const { confirmCommand, summary } = pending.json as {
+      confirmCommand: string
+      summary: string
+    }
+    expect(confirmCommand).toContain('--data=-')
+    expect(confirmCommand).not.toContain('limit')
+    expect(summary).toContain('Re-pipe the same JSON')
     const argv = execFileSync(
       'sh',
       ['-c', `set -- ${confirmCommand}; printf '%s\\0' "$@"`],
@@ -194,7 +200,10 @@ describe('input validation before confirmation', () => {
     )
       .split('\0')
       .slice(0, -1)
-    const confirmed = await runCli(argv.slice(1), { env: environment })
+    const confirmed = await runCli(argv.slice(1), {
+      env: environment,
+      stdin: '{"limit":1}',
+    })
     expect(confirmed.code).toBe(0)
     expect(bodies).toEqual([{ limit: 1 }])
   })
