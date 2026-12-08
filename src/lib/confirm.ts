@@ -48,7 +48,14 @@ export async function enforceConfirmation(
     command: ['brew-cli', ...spec.path].join(' '),
     summary,
     confirmCommand: buildConfirmCommand(
-      invocation,
+      {
+        ...invocation,
+        flags:
+          invocation.flags.data === '-' &&
+          typeof invocation.input?.data === 'string'
+            ? { ...invocation.flags, data: invocation.input.data }
+            : invocation.flags,
+      },
       spec,
       options.confirmationInput ??
         (invocation.flags.input === '-' && invocation.input !== undefined

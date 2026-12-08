@@ -51,26 +51,37 @@ export const apiCommand = defineCommand({
     `brew-cli api POST /v1/contacts/search --data '{"limit":5}' --yes`,
     'brew-cli api GET /v1/llms.txt',
   ],
-  confirmSummary: ({ args }) => {
-    const method = (args.method ?? '').toUpperCase()
+  prepareInput: async ({ ctx, args, flags }) => {
+    const method = parseMethod(args.method)
+    const path = parsePath(args.path)
+    const data = await readBody(ctx, flags.data)
+    if (method === 'GET' && data !== undefined) {
+      throw new CliUsageError('GET requests cannot carry --data.')
+    }
+    applyHeaderFlags(new Headers(), flags.header)
+    return { method, path, data }
+  },
+  confirmSummary: ({ input }) => {
+    const method = input?.method
     if (method === 'GET') {
       return
     }
-    return `Send a raw ${method} request to ${args.path ?? ''}. The CLI cannot assess what this mutates.`
+    return `Send a raw ${method} request to ${input?.path ?? ''}. The CLI cannot assess what this mutates.`
   },
-  run: async ({ ctx, args, flags }) => {
-    const method = parseMethod(args.method)
-    const path = parsePath(args.path)
+  run: async ({ ctx, flags, input }) => {
+    const method = parseMethod(
+      typeof input?.method === 'string' ? input.method : undefined
+    )
+    const path = parsePath(
+      typeof input?.path === 'string' ? input.path : undefined
+    )
     const barePath = path.split('?')[0] ?? path
     const auth = resolveAuth({
       globals: ctx.globals,
       env: ctx.io.env,
       allowAnonymous: (ANONYMOUS_PATHS as readonly string[]).includes(barePath),
     })
-    const body = await readBody(ctx, flags.data)
-    if (method === 'GET' && body !== undefined) {
-      throw new CliUsageError('GET requests cannot carry --data.')
-    }
+    const body = typeof input?.data === 'string' ? input.data : undefined
     const headers = buildRawHeaders({
       auth,
       path,
@@ -82,18 +93,7 @@ export const apiCommand = defineCommand({
             ? crypto.randomUUID()
             : undefined,
     })
-    for (const header of readHeaderFlags(flags.header)) {
-      const separator = header.indexOf(':')
-      if (separator === -1) {
-        throw new CliUsageError(
-          `Invalid --header (expected "Name: value"): ${header}`
-        )
-      }
-      headers.set(
-        header.slice(0, separator).trim(),
-        header.slice(separator + 1).trim()
-      )
-    }
+    applyHeaderFlags(headers, flags.header)
     const { response, text } = await rawFetch(ctx, {
       method,
       url: `${auth.apiUrl}${path}`,
@@ -153,4 +153,19 @@ function readHeaderFlags(value: unknown): readonly string[] {
     return value.filter((item): item is string => typeof item === 'string')
   }
   return typeof value === 'string' ? [value] : []
+}
+
+function applyHeaderFlags(headers: Headers, value: unknown): void {
+  for (const header of readHeaderFlags(value)) {
+    const separator = header.indexOf(':')
+    if (separator === -1) {
+      throw new CliUsageError(
+        `Invalid --header (expected "Name: value"): ${header}`
+      )
+    }
+    headers.set(
+      header.slice(0, separator).trim(),
+      header.slice(separator + 1).trim()
+    )
+  }
 }
