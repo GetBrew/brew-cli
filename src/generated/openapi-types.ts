@@ -1928,6 +1928,35 @@ export interface components {
                     timestamp?: string;
                     ipAddress?: string;
                     userAgent?: string;
+                    /** @enum {string} */
+                    observedBy?: "brew_edge" | "provider";
+                    /** @enum {string} */
+                    network?: "residential" | "datacenter" | "mail_proxy" | "unknown";
+                    geo?: {
+                        country?: string;
+                        region?: string;
+                        city?: string;
+                        continent?: string;
+                        latitude?: number;
+                        longitude?: number;
+                        timezone?: string;
+                    };
+                    client?: {
+                        /** @enum {string} */
+                        kind: "human" | "proxy" | "automated" | "unknown";
+                        name?: string;
+                        version?: string;
+                        os?: string;
+                        osVersion?: string;
+                        browser?: string;
+                        browserVersion?: string;
+                        /** @enum {string} */
+                        device: "desktop" | "mobile" | "tablet" | "unknown";
+                        /** @enum {string} */
+                        proxy?: "apple_mpp" | "gmail_image_proxy" | "yahoo_proxy" | "outlook_proxy" | "mail_proxy";
+                        /** @enum {string} */
+                        automatedReason?: "scanner" | "prefetch" | "apple_mpp" | "link_preview" | "bot";
+                    };
                 };
             };
         } | {
@@ -1960,6 +1989,35 @@ export interface components {
                     timestamp?: string;
                     ipAddress?: string;
                     userAgent?: string;
+                    /** @enum {string} */
+                    observedBy?: "brew_edge" | "provider";
+                    /** @enum {string} */
+                    network?: "residential" | "datacenter" | "mail_proxy" | "unknown";
+                    geo?: {
+                        country?: string;
+                        region?: string;
+                        city?: string;
+                        continent?: string;
+                        latitude?: number;
+                        longitude?: number;
+                        timezone?: string;
+                    };
+                    client?: {
+                        /** @enum {string} */
+                        kind: "human" | "proxy" | "automated" | "unknown";
+                        name?: string;
+                        version?: string;
+                        os?: string;
+                        osVersion?: string;
+                        browser?: string;
+                        browserVersion?: string;
+                        /** @enum {string} */
+                        device: "desktop" | "mobile" | "tablet" | "unknown";
+                        /** @enum {string} */
+                        proxy?: "apple_mpp" | "gmail_image_proxy" | "yahoo_proxy" | "outlook_proxy" | "mail_proxy";
+                        /** @enum {string} */
+                        automatedReason?: "scanner" | "prefetch" | "apple_mpp" | "link_preview" | "bot";
+                    };
                 };
             };
         };
@@ -4355,6 +4413,53 @@ export interface components {
                 clickBotReason?: string;
                 openBotReason?: string;
                 openFetchSource?: string;
+                engagement?: {
+                    /** @enum {string} */
+                    observedBy: "brew_edge" | "provider";
+                    ip?: string;
+                    ipVersion?: 4 | 6;
+                    /** @enum {string} */
+                    network?: "residential" | "datacenter" | "mail_proxy" | "unknown";
+                    userAgent?: string;
+                    geo?: {
+                        country?: string;
+                        region?: string;
+                        city?: string;
+                        continent?: string;
+                        latitude?: number;
+                        longitude?: number;
+                        timezone?: string;
+                    };
+                    client?: {
+                        /** @enum {string} */
+                        kind: "human" | "proxy" | "automated" | "unknown";
+                        name?: string;
+                        version?: string;
+                        os?: string;
+                        osVersion?: string;
+                        browser?: string;
+                        browserVersion?: string;
+                        /** @enum {string} */
+                        device: "desktop" | "mobile" | "tablet" | "unknown";
+                        /** @enum {string} */
+                        proxy?: "apple_mpp" | "gmail_image_proxy" | "yahoo_proxy" | "outlook_proxy" | "mail_proxy";
+                        /** @enum {string} */
+                        automatedReason?: "scanner" | "prefetch" | "apple_mpp" | "link_preview" | "bot";
+                    };
+                    link?: {
+                        url: string;
+                        index?: number;
+                        /** @enum {string} */
+                        source?: "anchor" | "vml" | "area" | "text";
+                    };
+                    provider?: {
+                        name: string;
+                        detail?: {
+                            key: string;
+                            value: string | number | boolean;
+                        }[];
+                    };
+                };
                 /** @enum {string} */
                 mode?: "live" | "test";
                 summary?: string;
@@ -5976,8 +6081,8 @@ export interface components {
         ContactsPostRequest: components["schemas"]["ContactsPostSingleRequest"] | components["schemas"]["ContactsPostBatchRequest"];
         ContactsPostSingleRequest: {
             email: string;
-            firstName?: string;
-            lastName?: string;
+            firstName?: string | null;
+            lastName?: string | null;
             subscribed?: boolean;
             customFields?: {
                 [key: string]: unknown;
@@ -5996,8 +6101,8 @@ export interface components {
         ContactsPostBatchRequest: {
             contacts: {
                 email?: string;
-                firstName?: string;
-                lastName?: string;
+                firstName?: string | null;
+                lastName?: string | null;
                 subscribed?: boolean;
                 customFields?: {
                     [key: string]: unknown;
@@ -6387,8 +6492,8 @@ export interface components {
         ContactsImportRequest: {
             contacts: {
                 email?: string;
-                firstName?: string;
-                lastName?: string;
+                firstName?: string | null;
+                lastName?: string | null;
                 subscribed?: boolean;
                 customFields?: {
                     [key: string]: unknown;
@@ -6836,6 +6941,10 @@ export interface components {
                 grade: "excellent" | "good" | "fair" | "poor" | "critical";
                 /** @enum {string} */
                 confidence: "high" | "medium" | "low";
+                /**
+                 * @enum {string}
+                 */
+                workspaceReputation: "included" | "not_needed" | "restricted" | "no_history";
                 components: {
                     placement: {
                         score: number;
@@ -7220,9 +7329,17 @@ export interface components {
             /** @enum {string} */
             mode?: "text-to-image" | "image-editing";
             /** @enum {string} */
-            aspectRatio?: "16:9" | "3:2" | "4:3" | "1:1" | "4:5" | "2:3" | "3:4" | "9:16";
+            aspectRatio?: "16:9" | "3:2" | "4:3" | "1:1" | "4:5" | "2:3" | "3:4" | "9:16" | "5:4" | "21:9" | "4:1" | "1:4" | "8:1" | "1:8";
             image1?: string;
             image2?: string;
+            images?: string[];
+            maskImage?: string;
+            /** @enum {string} */
+            imageSize?: "1K" | "2K" | "4K";
+            /** @enum {string} */
+            background?: "auto" | "opaque" | "transparent";
+            /** @enum {string} */
+            thinkingLevel?: "minimal" | "medium" | "high";
             adCreative?: {
                 brandName: string;
                 headline: string;
@@ -7297,6 +7414,19 @@ export interface components {
             aspectRatio?: string;
             bytes?: number;
             fallbackUsed?: boolean;
+            layers?: {
+                index: number;
+                label: string;
+                /** @enum {string} */
+                role: "background" | "foreground";
+                url: string;
+                width: number;
+                height: number;
+                hasTransparency: boolean;
+            }[];
+            svgUrl?: string;
+            layerIds?: string[];
+            textCount?: number;
         };
         ContentTransformRequest: {
             /** @enum {string} */
@@ -7317,6 +7447,26 @@ export interface components {
             /** @enum {string} */
             operation: "remove_background";
             imageUrl: string;
+            subject?: string;
+        } | {
+            /** @enum {string} */
+            operation: "upscale";
+            imageUrl: string;
+            /** @enum {string} */
+            resolution?: "2K" | "4K";
+        } | {
+            /** @enum {string} */
+            operation: "separate_layers";
+            imageUrl: string;
+            layerCount?: number;
+            layers?: string[];
+            /** @enum {string} */
+            resolution?: "1K" | "2K";
+        } | {
+            /** @enum {string} */
+            operation: "svg_layering";
+            imageUrl: string;
+            prompt?: string;
         };
         ContentPngResponse: {
             url: string;
@@ -8541,6 +8691,35 @@ export interface operations {
                                         timestamp?: string;
                                         ipAddress?: string;
                                         userAgent?: string;
+                                        /** @enum {string} */
+                                        observedBy?: "brew_edge" | "provider";
+                                        /** @enum {string} */
+                                        network?: "residential" | "datacenter" | "mail_proxy" | "unknown";
+                                        geo?: {
+                                            country?: string;
+                                            region?: string;
+                                            city?: string;
+                                            continent?: string;
+                                            latitude?: number;
+                                            longitude?: number;
+                                            timezone?: string;
+                                        };
+                                        client?: {
+                                            /** @enum {string} */
+                                            kind: "human" | "proxy" | "automated" | "unknown";
+                                            name?: string;
+                                            version?: string;
+                                            os?: string;
+                                            osVersion?: string;
+                                            browser?: string;
+                                            browserVersion?: string;
+                                            /** @enum {string} */
+                                            device: "desktop" | "mobile" | "tablet" | "unknown";
+                                            /** @enum {string} */
+                                            proxy?: "apple_mpp" | "gmail_image_proxy" | "yahoo_proxy" | "outlook_proxy" | "mail_proxy";
+                                            /** @enum {string} */
+                                            automatedReason?: "scanner" | "prefetch" | "apple_mpp" | "link_preview" | "bot";
+                                        };
                                     };
                                 };
                             } | {
@@ -8573,6 +8752,35 @@ export interface operations {
                                         timestamp?: string;
                                         ipAddress?: string;
                                         userAgent?: string;
+                                        /** @enum {string} */
+                                        observedBy?: "brew_edge" | "provider";
+                                        /** @enum {string} */
+                                        network?: "residential" | "datacenter" | "mail_proxy" | "unknown";
+                                        geo?: {
+                                            country?: string;
+                                            region?: string;
+                                            city?: string;
+                                            continent?: string;
+                                            latitude?: number;
+                                            longitude?: number;
+                                            timezone?: string;
+                                        };
+                                        client?: {
+                                            /** @enum {string} */
+                                            kind: "human" | "proxy" | "automated" | "unknown";
+                                            name?: string;
+                                            version?: string;
+                                            os?: string;
+                                            osVersion?: string;
+                                            browser?: string;
+                                            browserVersion?: string;
+                                            /** @enum {string} */
+                                            device: "desktop" | "mobile" | "tablet" | "unknown";
+                                            /** @enum {string} */
+                                            proxy?: "apple_mpp" | "gmail_image_proxy" | "yahoo_proxy" | "outlook_proxy" | "mail_proxy";
+                                            /** @enum {string} */
+                                            automatedReason?: "scanner" | "prefetch" | "apple_mpp" | "link_preview" | "bot";
+                                        };
                                     };
                                 };
                             } | null;
@@ -19358,6 +19566,16 @@ export interface operations {
             500: {
                 headers: {
                     "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
                     [name: string]: unknown;
                 };
                 content: {

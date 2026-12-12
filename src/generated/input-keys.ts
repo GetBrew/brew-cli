@@ -587,10 +587,15 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
   "POST /v1/content/generate-image": [
     "adCreative",
     "aspectRatio",
+    "background",
     "image1",
     "image2",
+    "imageSize",
+    "images",
+    "maskImage",
     "mode",
-    "prompt"
+    "prompt",
+    "thinkingLevel"
   ],
   "POST /v1/content/gif": [
     "aspectRatio",
@@ -616,10 +621,13 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
   "POST /v1/content/transform": [
     "height",
     "imageUrl",
+    "layerCount",
+    "layers",
     "operation",
     "outputFormat",
     "prompt",
     "resolution",
+    "subject",
     "width"
   ],
   "POST /v1/domains": [

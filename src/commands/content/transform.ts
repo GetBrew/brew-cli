@@ -14,7 +14,7 @@ import {
 
 export const contentTransformCommand = defineCommand({
   path: ['content', 'transform'],
-  summary: 'Optimize or resize a hosted image',
+  summary: 'Transform a hosted image',
   sdkMethod: 'content.transform',
   route: { method: 'POST', path: '/v1/content/transform' },
   commandClass: 'write',
@@ -23,12 +23,24 @@ export const contentTransformCommand = defineCommand({
     { flag: '--url <url>', summary: 'Image URL to transform' },
     {
       flag: '--operation <op>',
-      summary: 'optimize | resize (default: optimize)',
+      summary:
+        'optimize | resize | remove_background | upscale | separate_layers | svg_layering (default: optimize)',
+    },
+    {
+      flag: '--subject <text>',
+      summary: 'Subject to keep (remove_background)',
+    },
+    {
+      flag: '--layer-count <n>',
+      summary: 'Number of layers, 2-6 (separate_layers)',
     },
     { flag: '--width <n>', summary: 'Target width (resize)' },
     { flag: '--height <n>', summary: 'Target height (resize)' },
-    { flag: '--prompt <text>', summary: 'Guidance for the resize' },
-    { flag: '--resolution <res>', summary: '1K | 2K | 4K (resize)' },
+    { flag: '--prompt <text>', summary: 'Guidance for resize or svg_layering' },
+    {
+      flag: '--resolution <res>',
+      summary: 'Resolution for resize, upscale or separate_layers',
+    },
     {
       flag: '--output-format <format>',
       summary: 'png | jpeg | webp (resize)',
@@ -38,6 +50,7 @@ export const contentTransformCommand = defineCommand({
   ],
   examples: [
     'brew-cli content transform --url https://cdn.example.com/hero.png',
+    'brew-cli content transform --url https://cdn.example.com/hero.png --operation separate_layers --layer-count 3',
     'brew-cli content transform --url https://cdn.example.com/hero.png --operation resize --width 1200 --height 630',
   ],
   run: async ({ ctx, flags }) => {
@@ -45,6 +58,8 @@ export const contentTransformCommand = defineCommand({
     const input = mergeInput(base, {
       operation: flagString(flags.operation),
       imageUrl: flagString(flags.url),
+      subject: flagString(flags.subject),
+      layerCount: flagInt(flags.layerCount, '--layer-count'),
       width: flagInt(flags.width, '--width'),
       height: flagInt(flags.height, '--height'),
       prompt: flagString(flags.prompt),
@@ -53,6 +68,15 @@ export const contentTransformCommand = defineCommand({
     })
     if (typeof input.imageUrl !== 'string' || input.imageUrl === '') {
       throw new CliUsageError('An image URL is required (--url or --input).')
+    }
+    if (
+      input.operation === undefined &&
+      (input.layerCount !== undefined || input.layers !== undefined)
+    ) {
+      input.operation = 'separate_layers'
+    }
+    if (input.operation === undefined && input.subject !== undefined) {
+      input.operation = 'remove_background'
     }
     if (input.operation === undefined) {
       const hasResizeKnobs = [

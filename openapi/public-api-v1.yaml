@@ -574,6 +574,83 @@ components:
                       type: string
                     userAgent:
                       type: string
+                    observedBy:
+                      type: string
+                      enum:
+                        - brew_edge
+                        - provider
+                    network:
+                      type: string
+                      enum:
+                        - residential
+                        - datacenter
+                        - mail_proxy
+                        - unknown
+                    geo:
+                      type: object
+                      properties:
+                        country:
+                          type: string
+                        region:
+                          type: string
+                        city:
+                          type: string
+                        continent:
+                          type: string
+                        latitude:
+                          type: number
+                        longitude:
+                          type: number
+                        timezone:
+                          type: string
+                    client:
+                      type: object
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - human
+                            - proxy
+                            - automated
+                            - unknown
+                        name:
+                          type: string
+                        version:
+                          type: string
+                        os:
+                          type: string
+                        osVersion:
+                          type: string
+                        browser:
+                          type: string
+                        browserVersion:
+                          type: string
+                        device:
+                          type: string
+                          enum:
+                            - desktop
+                            - mobile
+                            - tablet
+                            - unknown
+                        proxy:
+                          type: string
+                          enum:
+                            - apple_mpp
+                            - gmail_image_proxy
+                            - yahoo_proxy
+                            - outlook_proxy
+                            - mail_proxy
+                        automatedReason:
+                          type: string
+                          enum:
+                            - scanner
+                            - prefetch
+                            - apple_mpp
+                            - link_preview
+                            - bot
+                      required:
+                        - kind
+                        - device
               required:
                 - email_id
                 - created_at
@@ -652,6 +729,83 @@ components:
                       type: string
                     userAgent:
                       type: string
+                    observedBy:
+                      type: string
+                      enum:
+                        - brew_edge
+                        - provider
+                    network:
+                      type: string
+                      enum:
+                        - residential
+                        - datacenter
+                        - mail_proxy
+                        - unknown
+                    geo:
+                      type: object
+                      properties:
+                        country:
+                          type: string
+                        region:
+                          type: string
+                        city:
+                          type: string
+                        continent:
+                          type: string
+                        latitude:
+                          type: number
+                        longitude:
+                          type: number
+                        timezone:
+                          type: string
+                    client:
+                      type: object
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - human
+                            - proxy
+                            - automated
+                            - unknown
+                        name:
+                          type: string
+                        version:
+                          type: string
+                        os:
+                          type: string
+                        osVersion:
+                          type: string
+                        browser:
+                          type: string
+                        browserVersion:
+                          type: string
+                        device:
+                          type: string
+                          enum:
+                            - desktop
+                            - mobile
+                            - tablet
+                            - unknown
+                        proxy:
+                          type: string
+                          enum:
+                            - apple_mpp
+                            - gmail_image_proxy
+                            - yahoo_proxy
+                            - outlook_proxy
+                            - mail_proxy
+                        automatedReason:
+                          type: string
+                          enum:
+                            - scanner
+                            - prefetch
+                            - apple_mpp
+                            - link_preview
+                            - bot
+                      required:
+                        - kind
+                        - device
                   required:
                     - link
               required:
@@ -7590,7 +7744,7 @@ components:
             minLength: 1
             maxLength: 80
           minItems: 1
-          maxItems: 12
+          maxItems: 13
           description: "Client ids to render. Omit for popular Gmail, Outlook, Apple Mail and iOS clients. Supported: gmailcom-lm_chrcurrent_win10 = Gmail (Web); gmailcom-dm_chrcurrent_win10 = Gmail (Web, Dark); android16_gmailapp_pixel10_lm = Gmail (Android); android16_gmailapp_pixel10_dm = Gmail (Android, Dark); outlook2021_win11_lm_dt = Outlook 2021 (Windows); outlook2021_win11_dm_dt = Outlook 2021 (Windows, Dark); o365_w10_lm_dt = Outlook 365 (Windows); outlookcom-lm_chrcurrent_win10 = Outlook.com (Web); applemail16 = Apple Mail (macOS); applemail16_dm = Apple Mail (macOS, Dark); iphone16_18 = Apple Mail (iOS); iphone16_18_dm = Apple Mail (iOS, Dark); yahoocom-lm_chrcurrent_win10 = Yahoo Mail (Web)."
       additionalProperties: false
     EmailInboxPlacementTest:
@@ -9256,6 +9410,139 @@ components:
                 type: string
               openFetchSource:
                 type: string
+              engagement:
+                type: object
+                properties:
+                  observedBy:
+                    type: string
+                    enum:
+                      - brew_edge
+                      - provider
+                  ip:
+                    type: string
+                  ipVersion:
+                    anyOf:
+                      - type: number
+                        enum:
+                          - 4
+                      - type: number
+                        enum:
+                          - 6
+                  network:
+                    type: string
+                    enum:
+                      - residential
+                      - datacenter
+                      - mail_proxy
+                      - unknown
+                  userAgent:
+                    type: string
+                  geo:
+                    type: object
+                    properties:
+                      country:
+                        type: string
+                      region:
+                        type: string
+                      city:
+                        type: string
+                      continent:
+                        type: string
+                      latitude:
+                        type: number
+                      longitude:
+                        type: number
+                      timezone:
+                        type: string
+                  client:
+                    type: object
+                    properties:
+                      kind:
+                        type: string
+                        enum:
+                          - human
+                          - proxy
+                          - automated
+                          - unknown
+                      name:
+                        type: string
+                      version:
+                        type: string
+                      os:
+                        type: string
+                      osVersion:
+                        type: string
+                      browser:
+                        type: string
+                      browserVersion:
+                        type: string
+                      device:
+                        type: string
+                        enum:
+                          - desktop
+                          - mobile
+                          - tablet
+                          - unknown
+                      proxy:
+                        type: string
+                        enum:
+                          - apple_mpp
+                          - gmail_image_proxy
+                          - yahoo_proxy
+                          - outlook_proxy
+                          - mail_proxy
+                      automatedReason:
+                        type: string
+                        enum:
+                          - scanner
+                          - prefetch
+                          - apple_mpp
+                          - link_preview
+                          - bot
+                    required:
+                      - kind
+                      - device
+                  link:
+                    type: object
+                    properties:
+                      url:
+                        type: string
+                      index:
+                        type: integer
+                      source:
+                        type: string
+                        enum:
+                          - anchor
+                          - vml
+                          - area
+                          - text
+                    required:
+                      - url
+                  provider:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      detail:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            key:
+                              type: string
+                            value:
+                              anyOf:
+                                - type: string
+                                - type: number
+                                - type: boolean
+                          required:
+                            - key
+                            - value
+                    required:
+                      - name
+                required:
+                  - observedBy
+                additionalProperties: false
               mode:
                 type: string
                 enum:
@@ -14566,9 +14853,13 @@ components:
           type: string
           minLength: 1
         firstName:
-          type: string
+          type:
+            - string
+            - "null"
         lastName:
-          type: string
+          type:
+            - string
+            - "null"
         subscribed:
           type: boolean
         customFields:
@@ -14617,9 +14908,13 @@ components:
               email:
                 type: string
               firstName:
-                type: string
+                type:
+                  - string
+                  - "null"
               lastName:
-                type: string
+                type:
+                  - string
+                  - "null"
               subscribed:
                 type: boolean
               customFields:
@@ -15766,9 +16061,13 @@ components:
               email:
                 type: string
               firstName:
-                type: string
+                type:
+                  - string
+                  - "null"
               lastName:
-                type: string
+                type:
+                  - string
+                  - "null"
               subscribed:
                 type: boolean
               customFields:
@@ -15973,6 +16272,7 @@ components:
         fieldName:
           type: string
           minLength: 1
+          maxLength: 128
         fieldType:
           type: string
           enum:
@@ -17488,6 +17788,14 @@ components:
                 - high
                 - medium
                 - low
+            workspaceReputation:
+              type: string
+              enum:
+                - included
+                - not_needed
+                - restricted
+                - no_history
+              description: "Whether the reputation component used workspace-wide sending history. `included`: this domain has too few recent sends to judge alone, so the workspace's history across every brand was scored. `not_needed`: this domain's own sends were enough. `restricted`: the workspace history exists only for credentials with access to every brand, so this credential's score leaves reputation out and can differ from the score an organization credential sees. `no_history`: there is no sending history to score yet."
             components:
               type: object
               properties:
@@ -17611,10 +17919,12 @@ components:
                 - previousScore
                 - previousComputedAt
               additionalProperties: false
+              description: Change since the latest saved score. `null` when placement is unmeasured, nothing is saved yet, or the saved score was computed from a different set of components (for example with workspace reputation that this credential cannot read).
           required:
             - value
             - grade
             - confidence
+            - workspaceReputation
             - components
             - trend
           additionalProperties: false
@@ -18826,12 +19136,46 @@ components:
             - '2:3'
             - '3:4'
             - '9:16'
+            - '5:4'
+            - '21:9'
+            - '4:1'
+            - '1:4'
+            - '8:1'
+            - '1:8'
         image1:
           type: string
           format: uri
         image2:
           type: string
           format: uri
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+          minItems: 1
+          maxItems: 14
+        maskImage:
+          type: string
+          format: uri
+        imageSize:
+          type: string
+          enum:
+            - 1K
+            - 2K
+            - 4K
+        background:
+          type: string
+          enum:
+            - auto
+            - opaque
+            - transparent
+        thinkingLevel:
+          type: string
+          enum:
+            - minimal
+            - medium
+            - high
         adCreative:
           type: object
           properties:
@@ -19086,6 +19430,51 @@ components:
           minimum: 0
         fallbackUsed:
           type: boolean
+        layers:
+          type: array
+          items:
+            type: object
+            properties:
+              index:
+                type: integer
+                minimum: 0
+              label:
+                type: string
+              role:
+                type: string
+                enum:
+                  - background
+                  - foreground
+              url:
+                type: string
+                format: uri
+              width:
+                type: integer
+                minimum: 0
+              height:
+                type: integer
+                minimum: 0
+              hasTransparency:
+                type: boolean
+            required:
+              - index
+              - label
+              - role
+              - url
+              - width
+              - height
+              - hasTransparency
+            additionalProperties: false
+        svgUrl:
+          type: string
+          format: uri
+        layerIds:
+          type: array
+          items:
+            type: string
+        textCount:
+          type: integer
+          minimum: 0
       required:
         - url
         - width
@@ -19153,6 +19542,75 @@ components:
             imageUrl:
               type: string
               format: uri
+            subject:
+              type: string
+              minLength: 1
+              maxLength: 300
+          required:
+            - operation
+            - imageUrl
+          additionalProperties: false
+        - type: object
+          properties:
+            operation:
+              type: string
+              enum:
+                - upscale
+            imageUrl:
+              type: string
+              format: uri
+            resolution:
+              type: string
+              enum:
+                - 2K
+                - 4K
+          required:
+            - operation
+            - imageUrl
+          additionalProperties: false
+        - type: object
+          properties:
+            operation:
+              type: string
+              enum:
+                - separate_layers
+            imageUrl:
+              type: string
+              format: uri
+            layerCount:
+              type: integer
+              minimum: 2
+              maximum: 6
+            layers:
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 200
+              minItems: 2
+              maxItems: 6
+            resolution:
+              type: string
+              enum:
+                - 1K
+                - 2K
+          required:
+            - operation
+            - imageUrl
+          additionalProperties: false
+        - type: object
+          properties:
+            operation:
+              type: string
+              enum:
+                - svg_layering
+            imageUrl:
+              type: string
+              format: uri
+            prompt:
+              type: string
+              minLength: 1
+              maxLength: 1000
           required:
             - operation
             - imageUrl
@@ -23487,6 +23945,83 @@ paths:
                                           type: string
                                         userAgent:
                                           type: string
+                                        observedBy:
+                                          type: string
+                                          enum:
+                                            - brew_edge
+                                            - provider
+                                        network:
+                                          type: string
+                                          enum:
+                                            - residential
+                                            - datacenter
+                                            - mail_proxy
+                                            - unknown
+                                        geo:
+                                          type: object
+                                          properties:
+                                            country:
+                                              type: string
+                                            region:
+                                              type: string
+                                            city:
+                                              type: string
+                                            continent:
+                                              type: string
+                                            latitude:
+                                              type: number
+                                            longitude:
+                                              type: number
+                                            timezone:
+                                              type: string
+                                        client:
+                                          type: object
+                                          properties:
+                                            kind:
+                                              type: string
+                                              enum:
+                                                - human
+                                                - proxy
+                                                - automated
+                                                - unknown
+                                            name:
+                                              type: string
+                                            version:
+                                              type: string
+                                            os:
+                                              type: string
+                                            osVersion:
+                                              type: string
+                                            browser:
+                                              type: string
+                                            browserVersion:
+                                              type: string
+                                            device:
+                                              type: string
+                                              enum:
+                                                - desktop
+                                                - mobile
+                                                - tablet
+                                                - unknown
+                                            proxy:
+                                              type: string
+                                              enum:
+                                                - apple_mpp
+                                                - gmail_image_proxy
+                                                - yahoo_proxy
+                                                - outlook_proxy
+                                                - mail_proxy
+                                            automatedReason:
+                                              type: string
+                                              enum:
+                                                - scanner
+                                                - prefetch
+                                                - apple_mpp
+                                                - link_preview
+                                                - bot
+                                          required:
+                                            - kind
+                                            - device
                                   required:
                                     - email_id
                                     - created_at
@@ -23565,6 +24100,83 @@ paths:
                                           type: string
                                         userAgent:
                                           type: string
+                                        observedBy:
+                                          type: string
+                                          enum:
+                                            - brew_edge
+                                            - provider
+                                        network:
+                                          type: string
+                                          enum:
+                                            - residential
+                                            - datacenter
+                                            - mail_proxy
+                                            - unknown
+                                        geo:
+                                          type: object
+                                          properties:
+                                            country:
+                                              type: string
+                                            region:
+                                              type: string
+                                            city:
+                                              type: string
+                                            continent:
+                                              type: string
+                                            latitude:
+                                              type: number
+                                            longitude:
+                                              type: number
+                                            timezone:
+                                              type: string
+                                        client:
+                                          type: object
+                                          properties:
+                                            kind:
+                                              type: string
+                                              enum:
+                                                - human
+                                                - proxy
+                                                - automated
+                                                - unknown
+                                            name:
+                                              type: string
+                                            version:
+                                              type: string
+                                            os:
+                                              type: string
+                                            osVersion:
+                                              type: string
+                                            browser:
+                                              type: string
+                                            browserVersion:
+                                              type: string
+                                            device:
+                                              type: string
+                                              enum:
+                                                - desktop
+                                                - mobile
+                                                - tablet
+                                                - unknown
+                                            proxy:
+                                              type: string
+                                              enum:
+                                                - apple_mpp
+                                                - gmail_image_proxy
+                                                - yahoo_proxy
+                                                - outlook_proxy
+                                                - mail_proxy
+                                            automatedReason:
+                                              type: string
+                                              enum:
+                                                - scanner
+                                                - prefetch
+                                                - apple_mpp
+                                                - link_preview
+                                                - bot
+                                          required:
+                                            - kind
+                                            - device
                                       required:
                                         - link
                                   required:
@@ -40827,7 +41439,7 @@ paths:
 
         **Input** Equality filters: `eventType`, `sendId` (not windowed unless `from`/`to` are given), `emailId`, `automationId`, `messageClass` (`marketing` or `transactional`; absent stamps count as marketing). Run scope: `automationRunId` returns one run’s events across every domain (its lifecycle rows and the deliveries it produced), newest first and not windowed unless `from`/`to` are given; only `eventType` combines with it. Recipient rules `recipient` (csv, max 10): a full address matches exactly, `@domain` matches everyone on the domain, other text matches as a substring, a `!` prefix excludes (`recipient=@clay.com,!ceo@clay.com`); includes OR together, excludes always apply. Send facets `source` (csv), `audienceId` (csv, max 20), `domain` (sending domain), `triggerEventId` (csv, max 10, resolved to the automations they wire). Any facet or recipient rule narrows the feed to email events and adds `sendSource`, `sendContext` and `messageClass` to each row (plus `triggerProvider` and `triggerTitle` on triggered rows). Machine-classified opens and clicks (scanner detonation, Apple proxy prefetch) are excluded unless `includeMachineOpens=true` or `includeMachineClicks=true` (audit only).
 
-        **Grouped counts** `groupBy` (one or two csv fields: `eventType`, `emailId`, `automationId`, `sendId`, `source`, `link`, `recipientDomain`, `unsubscribeReason`) and/or `bucket` (`day`, `week` or `month`, UTC, Monday weeks) count the email events the same filters list instead of returning them: `link` with `eventType=clicked` is clicks per link, `unsubscribeReason` counts an unsubscribe once per reason it gave. The count reads the newest 20,000 events; a busier window answers `truncated: true` with `coveredFrom` (narrow `from`/`to` or add `eventType`). `count` counts events, so repeat opens each count; a group of opened, clicked or delivered events (not grouped by `link`) also carries `recipients`, each recipient counted once per message within `range`.
+        **Grouped counts** `groupBy` (one or two csv fields: `eventType`, `emailId`, `automationId`, `sendId`, `source`, `link`, `recipientDomain`, `unsubscribeReason`, `client`, `clientKind`, `device`, `os`, `country`, `timezone`) and/or `bucket` (`day`, `week` or `month`, UTC, Monday weeks) count the email events the same filters list instead of returning them: `link` with `eventType=clicked` is clicks per link, `unsubscribeReason` counts an unsubscribe once per reason it gave. The count reads the newest 20,000 events; a busier window answers `truncated: true` with `coveredFrom` (narrow `from`/`to` or add `eventType`). `count` counts events, so repeat opens each count; a group of opened, clicked or delivered events (not grouped by `link`) also carries `recipients`, each recipient counted once per message within `range`.
 
         **Returns** `200 { data: Event[], pagination: { limit, cursor, hasMore }, range }`; page with `cursor` until it is `null`. Rows carry the run join keys when stamped: `automationRunId`, `triggerInstanceId`, `audienceRunId` (plus `sendId`, `nodeId`). With `groupBy`/`bucket`: `200 { count, groups: [{ key, bucket?, count, recipients? }], otherCount, range, truncated, coveredFrom? }`, the largest 200 groups first. Requires the `emails` scope.
 
@@ -40991,7 +41603,7 @@ paths:
         - name: groupBy
           in: query
           required: false
-          description: "Count the email events these filters list per value of one or two comma-separated fields instead of returning them: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason."
+          description: "Count the email events these filters list per value of one or two comma-separated fields instead of returning them: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason, client, clientKind, device, os, country, timezone."
           schema:
             type: string
             minLength: 1
@@ -41005,6 +41617,12 @@ paths:
               - link
               - recipientDomain
               - unsubscribeReason
+              - client
+              - clientKind
+              - device
+              - os
+              - country
+              - timezone
         - name: bucket
           in: query
           required: false
@@ -53881,6 +54499,8 @@ paths:
         Optional `consent: { source: "api" | "form" | "import", capturedAt?, policyVersion?, evidence? }` records marketing consent provenance on the contact (per row, or once at batch level as the default). It never changes `subscribed`. An inline marketing send later needs the contact to be subscribed, and warns when no record exists.
 
         `subscribed: false` unsubscribes the contact, new or existing. `subscribed: true` only applies to a NEW contact: Brew never re-subscribes a contact who opted out, so a single upsert asking for it is a `422 RESUBSCRIBE_NOT_ALLOWED` (nothing written), and a batch row keeps its other fields and adds a `warnings[]` entry (`code: RESUBSCRIBE_SKIPPED`, `email`).
+
+        `firstName: null` or `lastName: null` clears the stored name, as `PATCH /v1/contacts/{email}` does; an omitted name keeps it. Every upsert of an existing contact moves its `updatedAt`, even when no stored value changes, and counts in `summary.updated`. `PATCH /v1/contacts/{email}` keeps `updatedAt` when nothing changed.
 
         Single: `201` with `{ contact, created, fieldsCreated, warnings }`. Batch: `200` with `{ summary, fieldsCreated, errors, warnings }` — or `207` when some rows failed (per-row errors in `errors[]`).
       parameters:
@@ -67608,7 +68228,7 @@ paths:
       tags:
         - Templates
       summary: List templates
-      description: "Lists public templates under { data, pagination }. The default full representation includes HTML. Set representation=summary for metadata, previewImage, viewUrl, and referenceEmailId without HTML. Supports exact brand and category filters and a group filter (a browse group: every category in it); query matches title text or an exact template identifier. semantic ranks up to 200 matches using vector search; query additionally filters those matches when both are supplied. Browse defaults to 50 full rows or 20 summary rows. Brand and category match case-insensitively. Continue with pagination.cursor, including after an empty filtered page with hasMore=true. Templates are organization-wide references; pass referenceEmailId to POST /v1/emails to remix one. Set count=true for { count }, the number of templates matching brand, category and group (refreshed every 15 minutes), instead of rows; add groupBy=brand, groupBy=category or groupBy=group for per-value counts, largest first, 100 groups a page with the same pagination.cursor (count does not combine with semantic or query)."
+      description: "Lists public templates under { data, pagination }. The default full representation includes HTML. Set representation=summary for metadata, previewImage, viewUrl, and referenceEmailId without HTML. Supports exact brand and category filters and a group filter (a browse group: every category in it); query matches title text or an exact template identifier. semantic ranks up to 200 matches using vector search; query additionally filters those matches when both are supplied. Browse defaults to 50 full rows or 20 summary rows. Brand and category match case-insensitively. Continue with pagination.cursor, including after an empty filtered page with hasMore=true. Templates are organization-wide references; pass referenceEmailId to POST /v1/emails to remix one. Set count=true for { count }, the number of templates matching brand, category and group (refreshed every 15 minutes), instead of rows; add groupBy=brand, groupBy=category or groupBy=group for per-value counts, largest first, 100 groups a page with the same pagination.cursor (count does not combine with semantic or query). Semantic search answers 503 SERVICE_UNAVAILABLE when the embedding provider refuses the query; retry without semantic. A disabled index still returns an empty page."
       parameters:
         - schema:
             type: string
@@ -68070,6 +68690,37 @@ paths:
                       message: An unexpected failure; the x-request-id header identifies it.
                       suggestion: Retry the request. If it keeps failing, contact support with the x-request-id header.
                       docs: https://docs.brew.new/api-reference/api/errors
+        "503":
+          description: "`SERVICE_UNAVAILABLE`: Semantic search over templates cannot run because the embedding provider refused the query, so a `semantic` query is refused rather than answered with an empty page."
+          headers:
+            x-request-id:
+              schema:
+                type: string
+                description: Unique request identifier. Share this with support when debugging a request.
+                example: req_8cac13fd94e6420cacdd75a1aa403a28
+              required: true
+              description: Unique request identifier. Share this with support when debugging a request.
+            Retry-After:
+              schema:
+                type: integer
+                description: Seconds to wait before retrying the request.
+                example: 42
+              required: true
+              description: Seconds to wait before retrying the request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorEnvelope"
+              examples:
+                serviceUnavailable:
+                  summary: SERVICE_UNAVAILABLE
+                  value:
+                    error:
+                      code: SERVICE_UNAVAILABLE
+                      type: service_unavailable
+                      message: Semantic search over templates cannot run because the embedding provider refused the query, so a `semantic` query is refused rather than answered with an empty page.
+                      suggestion: "Retry without `semantic`: `brand`, `category`, `group` and `query` still narrow the list."
+                      docs: https://docs.brew.new/api-reference/api/errors
       x-brew-scope: none
       x-brew-brand-scope: org
       x-brew-idempotency: none
@@ -68417,7 +69068,7 @@ paths:
 
         **Returns** `200` with flow cards and `total`, the number of flows the query matches across every page (filters narrow it; `semantic` only orders it), so one `limit=1` call counts them. `isTotalExact` is false when the read was cut at 500 flows (the newest, or the 500 nearest a `semantic` query; filters apply after it), and `total` is then a floor. A card never carries `anchor` or `steps`; every card carries the `slug` that `getFlow` takes. A flow holds at most 12 steps: capture keeps the first 12 and cuts the tail, so `emailCount: 12` means twelve **or more** were sent.
 
-        **Errors** `400 INVALID_REQUEST` for an unknown query key or value; `503 SERVICE_UNAVAILABLE` when `semantic` search cannot run (no index, or its kill switch); retry without `semantic`.
+        **Errors** `400 INVALID_REQUEST` for an unknown query key or value; `503 SERVICE_UNAVAILABLE` when `semantic` search cannot run (no index, its kill switch, or the embedding provider); retry without `semantic`.
 
         **See also** `getFlow`, `listTemplates`.
       parameters:
@@ -68749,7 +69400,7 @@ paths:
                       suggestion: Retry the request. If it keeps failing, contact support with the x-request-id header.
                       docs: https://docs.brew.new/api-reference/api/errors
         "503":
-          description: "`SERVICE_UNAVAILABLE`: Semantic search over flows cannot run right now (no search index, or its kill switch), so a `semantic` query is refused rather than answered with an empty page."
+          description: "`SERVICE_UNAVAILABLE`: Semantic search over flows cannot run right now (no search index, its kill switch, or the embedding provider), so a `semantic` query is refused rather than answered with an empty page."
           headers:
             x-request-id:
               schema:
@@ -68776,7 +69427,7 @@ paths:
                     error:
                       code: SERVICE_UNAVAILABLE
                       type: service_unavailable
-                      message: Semantic search over flows cannot run right now (no search index, or its kill switch), so a `semantic` query is refused rather than answered with an empty page.
+                      message: Semantic search over flows cannot run right now (no search index, its kill switch, or the embedding provider), so a `semantic` query is refused rather than answered with an empty page.
                       suggestion: "Retry without `semantic`: `brand`, `category`, `type` and `sort` still narrow and order the list."
                       docs: https://docs.brew.new/api-reference/api/errors
       x-brew-scope: none
@@ -71451,7 +72102,7 @@ paths:
       tags:
         - Content
       summary: Generate an image
-      description: "Generates an image via the Brew AI image pipeline. `text-to-image` (default) creates from a prompt; `image-editing` edits `image1` (required) guided by the prompt. Returns a CDN-hosted URL, and saves the image to the brand’s generated images (`GET /v1/brand/images?kind=generated`). Usage-metered: charges the actual image gateway cost (no fixed price)."
+      description: "Generates or edits an image via Gemini Nano Banana 3. `text-to-image` (default) creates from a prompt (with optional reference `images`); `image-editing` edits `image1` or `images` (up to 14 total, with optional `maskImage`) guided by the prompt. Supports 14 aspect ratios, `imageSize` (`1K`, `2K`, `4K`), `background` (`opaque`, `transparent`), and `thinkingLevel`. Returns a CDN-hosted URL and saves the image to the brand’s generated images (`GET /v1/brand/images?kind=generated`). Usage-metered: charges the actual image gateway cost (no fixed price)."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -72361,7 +73012,7 @@ paths:
       tags:
         - Content
       summary: Transform an image
-      description: "Deterministic image transform routed by the `operation` discriminator: `optimize` rehosts a palette PNG (resize ≤1200px), `resize` produces exact dimensions via the vision-guided fal pipeline (Sharp cover-crop fallback), `remove_background` returns a transparent PNG cutout. Returns the CDN-hosted `url` + dimensions. Credit-metered (fixed cost: optimize 1, resize 2, remove_background 1)."
+      description: "Image transform routed by the `operation` discriminator: `optimize` rehosts a palette PNG (resize ≤1200px), `resize` produces exact dimensions via Gemini Nano Banana 3 smart resize (Sharp cover-crop fallback), `remove_background` returns a transparent PNG cutout (optionally isolating a named `subject`), and `upscale` enlarges the image to `2K` or `4K`. Returns the CDN-hosted `url` + dimensions. Credit-metered (fixed cost: optimize 1, resize 2, remove_background 1, upscale 5)."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -72383,7 +73034,7 @@ paths:
           example: kx7b3s7fapqz8mjm12ekz1kxdx87yceg
       requestBody:
         required: true
-        description: 'An `operation` discriminator: `{ operation:"optimize", imageUrl }`, `{ operation:"resize", imageUrl, width, height, … }`, or `{ operation:"remove_background", imageUrl }`.'
+        description: 'An `operation` discriminator: `{ operation:"optimize", imageUrl }`, `{ operation:"resize", imageUrl, width, height, … }`, `{ operation:"remove_background", imageUrl, subject? }`, or `{ operation:"upscale", imageUrl, resolution? }`.'
         content:
           application/json:
             schema:

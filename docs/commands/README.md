@@ -162,7 +162,7 @@ a `confirmCommand` otherwise, `--yes` to proceed).
 | `brew-cli content generate-image` | write ($) | `POST /v1/content/generate-image` | Generate or edit an image from a prompt |
 | `brew-cli content gif` | write ($) | `POST /v1/content/gif` | Create an animated GIF from a prompt, image, or video |
 | `brew-cli content animation` | write ($) | `POST /v1/content/animation` | Render an Anime.js scene to a hosted on-brand GIF or MP4 |
-| `brew-cli content transform` | write ($) | `POST /v1/content/transform` | Optimize or resize a hosted image |
+| `brew-cli content transform` | write ($) | `POST /v1/content/transform` | Transform a hosted image |
 | `brew-cli content html-to-png` | write ($) | `POST /v1/content/html-to-png` | Render HTML to a hosted PNG |
 | `brew-cli content add-image` | write | `POST /v1/content/add-image` | Add an image to the brand library from a public URL, a batch of URLs, or an upload (free); returns its assetId |
 | `brew-cli content create-image-upload` | write | `POST /v1/content/image-uploads` | Open a single-use upload for one local image file (free): POST its bytes to uploadUrl, then `content add-image --upload-id` |
@@ -2050,7 +2050,7 @@ Count email events per field and/or period (clicks per link, events per day, uns
 - Route: `GET /v1/analytics/events`
 - Class: read
 - SDK: `brew.analytics.eventCounts(...)`
-- `--group-by <fields>` — One or two comma-separated fields: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason
+- `--group-by <fields>` — One or two comma-separated fields: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason, client, clientKind, device, os, country, timezone
 - `--bucket <period>` — Count per UTC day, week (Monday start) or month
 - `--since <datetime>` — Window start (ISO-8601); default 7 days ago, or the whole send with --send-id
 - `--until <datetime>` — Window end (ISO-8601)
@@ -2576,24 +2576,27 @@ brew-cli content animation --title "Launch" --format story --html scene.html --s
 
 ### brew-cli content transform
 
-Optimize or resize a hosted image
+Transform a hosted image
 
 - Route: `POST /v1/content/transform`
 - Class: write
 - Can consume Brew credits
 - SDK: `brew.content.transform(...)`
 - `--url <url>` — Image URL to transform
-- `--operation <op>` — optimize | resize (default: optimize)
+- `--operation <op>` — optimize | resize | remove_background | upscale | separate_layers | svg_layering (default: optimize)
+- `--subject <text>` — Subject to keep (remove_background)
+- `--layer-count <n>` — Number of layers, 2-6 (separate_layers)
 - `--width <n>` — Target width (resize)
 - `--height <n>` — Target height (resize)
-- `--prompt <text>` — Guidance for the resize
-- `--resolution <res>` — 1K | 2K | 4K (resize)
+- `--prompt <text>` — Guidance for resize or svg_layering
+- `--resolution <res>` — Resolution for resize, upscale or separate_layers
 - `--output-format <format>` — png | jpeg | webp (resize)
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
 ```bash
 brew-cli content transform --url https://cdn.example.com/hero.png
+brew-cli content transform --url https://cdn.example.com/hero.png --operation separate_layers --layer-count 3
 brew-cli content transform --url https://cdn.example.com/hero.png --operation resize --width 1200 --height 630
 ```
 
