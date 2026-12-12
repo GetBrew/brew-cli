@@ -34,7 +34,7 @@ installed SDK dependency is declared in `package.json`.
 
 ### SDK Source Dependency Gate
 
-Integration events, webhooks, image import and animation depend on SDK methods
+Integration events, image import and animation depend on SDK methods
 in the immutable source dependency declared by `package.json`. That manifest
 and `bun.lock` own the current pin; do not copy it into release instructions.
 
