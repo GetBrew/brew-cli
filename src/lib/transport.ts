@@ -18,8 +18,7 @@ export type RecordedRequest = {
 export type DrainProgress = {
   readonly rowsFetched: number
   readonly pagesFetched: number
-  readonly resumeCursor?: string
-  readonly resumeWith?: string
+  readonly restartOriginal?: true
 }
 
 export type TransportState = {

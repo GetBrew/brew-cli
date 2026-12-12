@@ -28,7 +28,7 @@ export async function collectAll<T>(
         ctx.transport.setDrain({
           rowsFetched: rows.length,
           pagesFetched: pageCount,
-          ...(cursor === undefined ? {} : { resumeCursor: cursor }),
+          restartOriginal: true,
         })
       }
       throw error
