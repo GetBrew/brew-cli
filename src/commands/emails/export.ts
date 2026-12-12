@@ -1,4 +1,4 @@
-import { type BrewClient, EXPORT_EMAIL_DEFAULT_TIMEOUT_MS } from '@brew.new/sdk'
+import type { BrewClient } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
@@ -7,6 +7,7 @@ import {
   IDEMPOTENCY_FLAG,
   requestOptions,
 } from '../../lib/input'
+import { EXPORT_EMAIL_DEFAULT_TIMEOUT_MS } from '../../lib/long-running'
 
 type ExportEmailInput = Parameters<BrewClient['emails']['export']>[0]
 
