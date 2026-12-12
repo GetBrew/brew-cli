@@ -1092,3 +1092,72 @@ describe('contacts count-by', () => {
     expect(result.stderr).toContain('--group-by')
   })
 })
+
+describe('contacts list --all --ndjson', () => {
+  it('streams contacts across empty pages with the original search and cursor', async () => {
+    const cursors: Array<string | null> = []
+    server.use(
+      http.get('https://brew.new/api/v1/contacts', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        expect(params.get('search')).toBe('team')
+        const cursor = params.get('cursor')
+        cursors.push(cursor)
+        const next =
+          cursor === 'start' ? 'empty' : cursor === 'empty' ? 'last' : null
+        return HttpResponse.json({
+          data: cursor === 'empty' ? [] : [{ id: cursor }],
+          pagination: { cursor: next, hasMore: next !== null },
+        })
+      })
+    )
+    const result = await runCli(
+      [
+        'contacts',
+        'list',
+        '--all',
+        '--ndjson',
+        '--search',
+        'team',
+        '--cursor',
+        'start',
+      ],
+      { env: env() }
+    )
+    expect(result.code).toBe(0)
+    expect(cursors).toEqual(['start', 'empty', 'last'])
+    expect(result.stdout).toBe('{"id":"start"}\n{"id":"last"}\n')
+  })
+
+  it('preserves complete rows and reports an error when the next request fails', async () => {
+    server.use(
+      http.get('https://brew.new/api/v1/contacts', ({ request }) =>
+        new URL(request.url).searchParams.has('cursor')
+          ? HttpResponse.json(
+              { error: { message: 'stopped', code: 'INVALID_REQUEST' } },
+              { status: 400 }
+            )
+          : HttpResponse.json({
+              data: [{ id: 1 }],
+              pagination: { cursor: 'next', hasMore: true },
+            })
+      )
+    )
+    const result = await runCli(['contacts', 'list', '--all', '--ndjson'], {
+      env: env(),
+    })
+    expect(result.code).toBe(1)
+    expect(result.stdout).toBe('{"id":1}\n')
+    expect(result.stderr).toContain('stopped')
+  })
+
+  it.each([[], ['--all', '--json']])(
+    'rejects incompatible flags',
+    async (...args) => {
+      const result = await runCli(['contacts', 'list', '--ndjson', ...args], {
+        env: env(),
+      })
+      expect(result.code).toBe(2)
+      expect(result.stdout).toBe('')
+    }
+  )
+})

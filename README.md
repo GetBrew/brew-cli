@@ -122,6 +122,12 @@ include the fetched page and item counts; a cyclic cursor is not offered as a
 resume point. This also covers resumed lists and a comment thread's older
 message slices. Empty pages with an advancing cursor continue normally.
 
+For large contact exports, `brew-cli contacts list --all --ndjson` writes one
+JSON object per line as each page arrives. It waits for stdout before reading
+the next page. Omit `--json` in this mode. A failed stream may leave partial
+output, so check the exit code before using the file. Restart with a fresh
+output file and the original flags after a failure.
+
 ## Command reference
 
 The full generated reference lives in
