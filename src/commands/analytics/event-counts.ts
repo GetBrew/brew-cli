@@ -28,7 +28,7 @@ export const analyticsEventCountsCommand = defineCommand({
     {
       flag: '--group-by <fields>',
       summary:
-        'One or two comma-separated fields: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason',
+        'One or two comma-separated fields: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason, client, clientKind, device, os, country, timezone',
     },
     {
       flag: '--bucket <period>',

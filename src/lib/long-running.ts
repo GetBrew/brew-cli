@@ -13,6 +13,12 @@ export const ANIMATION_DEFAULT_TIMEOUT_MS =
     ? sdk.ANIMATION_DEFAULT_TIMEOUT_MS
     : 800_000
 
+export const TRANSFORM_DEFAULT_TIMEOUT_MS =
+  'TRANSFORM_DEFAULT_TIMEOUT_MS' in sdk &&
+  typeof sdk.TRANSFORM_DEFAULT_TIMEOUT_MS === 'number'
+    ? sdk.TRANSFORM_DEFAULT_TIMEOUT_MS
+    : 300_000
+
 export const LONG_RUNNING_ROUTES: ReadonlyArray<{
   readonly method: HttpMethod
   readonly path: string
@@ -57,6 +63,11 @@ export const LONG_RUNNING_ROUTES: ReadonlyArray<{
     method: 'POST',
     path: '/v1/emails/image',
     timeoutMs: sdk.IMPORT_IMAGE_DEFAULT_TIMEOUT_MS,
+  },
+  {
+    method: 'POST',
+    path: '/v1/content/transform',
+    timeoutMs: TRANSFORM_DEFAULT_TIMEOUT_MS,
   },
   {
     method: 'POST',

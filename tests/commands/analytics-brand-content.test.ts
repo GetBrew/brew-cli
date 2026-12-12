@@ -575,6 +575,75 @@ describe('content gif', () => {
 })
 
 describe('content transform', () => {
+  it.each([
+    {
+      args: ['--input', JSON.stringify({ layers: ['sky', 'bird'] })],
+      expected: { operation: 'separate_layers', layers: ['sky', 'bird'] },
+    },
+    {
+      args: ['--subject', 'bird'],
+      expected: { operation: 'remove_background', subject: 'bird' },
+    },
+    {
+      args: ['--operation', 'svg_layering', '--prompt', 'isolate text'],
+      expected: { operation: 'svg_layering', prompt: 'isolate text' },
+    },
+    {
+      args: ['--operation', 'upscale', '--resolution', '4K'],
+      expected: { operation: 'upscale', resolution: '4K' },
+    },
+  ])('selects the transform for $args', async ({ args, expected }) => {
+    let body: unknown
+    server.use(
+      http.post(`${API}/v1/content/transform`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({
+          url: 'https://cdn.example.com/out.png',
+          width: 128,
+          height: 128,
+        })
+      })
+    )
+    const imageUrl = 'https://cdn.example.com/hero.png'
+    const result = await cli([
+      'content',
+      'transform',
+      '--url',
+      imageUrl,
+      ...args,
+    ])
+    expect(result.code).toBe(0)
+    expect(body).toEqual({ imageUrl, ...expected })
+  })
+
+  it.each([
+    ['--input', JSON.stringify({ layerCount: 3 })],
+    ['--layer-count', '3'],
+  ])('forwards layerCount from %s', async (key, value) => {
+    let body: unknown
+    server.use(
+      http.post(`${API}/v1/content/transform`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ layers: [] })
+      })
+    )
+    const imageUrl = 'https://cdn.example.com/hero.png'
+    const result = await cli([
+      'content',
+      'transform',
+      '--url',
+      imageUrl,
+      key,
+      value,
+    ])
+    expect(result.code).toBe(0)
+    expect(body).toEqual({
+      operation: 'separate_layers',
+      imageUrl,
+      layerCount: 3,
+    })
+  })
+
   it('defaults to the optimize operation', async () => {
     let body: unknown
     server.use(
