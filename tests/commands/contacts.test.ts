@@ -49,6 +49,58 @@ describe('contacts search', () => {
     }
   )
 
+  it.each(['search', 'count', 'count-by'])(
+    'sends a string value for unary filters on %s',
+    async (command) => {
+      let body: unknown
+      server.use(
+        http.post(SEARCH_URL, async ({ request }) => {
+          body = await request.json()
+          return HttpResponse.json({
+            count: 0,
+            data: [],
+            groups: [],
+            otherCount: 0,
+            pagination: { cursor: null, hasMore: false },
+          })
+        })
+      )
+      const result = await runCli(
+        [
+          'contacts',
+          command,
+          ...(command === 'count-by' ? ['--group-by', 'emailDomain'] : []),
+          '--filter',
+          'subscribed:is_true',
+          'firstName:is_empty',
+          'website:equals:https://example.com',
+        ],
+        { env: env() }
+      )
+      expect(result.code).toBe(0)
+      expect(body).toMatchObject({
+        filters: [
+          { field: 'subscribed', operator: 'is_true', value: '' },
+          { field: 'firstName', operator: 'is_empty', value: '' },
+          {
+            field: 'website',
+            operator: 'equals',
+            value: 'https://example.com',
+          },
+        ],
+      })
+    }
+  )
+
+  it('does not turn a missing comparison value into an empty match', async () => {
+    const result = await runCli(
+      ['contacts', 'search', '--filter', 'firstName:equals'],
+      { env: env() }
+    )
+    expect(result.code).toBe(2)
+    expect(result.stderr).toContain('--filter')
+  })
+
   it('builds the filter body from --filter flags', async () => {
     let body: unknown
     server.use(

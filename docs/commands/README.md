@@ -442,9 +442,9 @@ Search contacts with structured filters (the contacts read)
 - Class: read
 - SDK: `brew.contacts.search(...)`
 - `--search <text>` — Free-text search
-- `--filter <filters...>` — Structured filter field:operator[:value], repeatable
+- `--filter <filters...>` — Repeat field:operator:value. Omit the value for unary operators (e.g. firstName:is_empty)
+- `--logic <logic>` — Filter combinator: and | or | none
 - `--audience <audienceId>` — Scope to one audience
-- `--logic <logic>` — Filter combinator: and | or
 - `--sort <field>` — Sort field
 - `--order <order>` — Sort order: asc | desc
 - `--include <tokens>` — Comma-separated expansions: openProfile (each row's smart-send open-time profile; a page then holds at most 10 rows; needs the emails scope too)
@@ -483,9 +483,9 @@ Count contacts matching a filter
 - Class: read
 - SDK: `brew.contacts.count(...)`
 - `--search <text>` — Free-text search
-- `--filter <filters...>` — Structured filter field:operator[:value], repeatable
+- `--filter <filters...>` — Repeat field:operator:value. Omit the value for unary operators (e.g. firstName:is_empty)
+- `--logic <logic>` — Filter combinator: and | or | none
 - `--audience <audienceId>` — Scope to one audience
-- `--logic <logic>` — Filter combinator: and | or
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
@@ -503,9 +503,9 @@ Count contacts per field value, email domain, or signup period (largest group fi
 - `--group-by <fields>` — One or two comma-separated fields: a contact field, a custom field, or emailDomain
 - `--bucket <period>` — Count per UTC day, week or month of createdAt
 - `--search <text>` — Free-text search
-- `--filter <filters...>` — Structured filter field:operator[:value], repeatable
+- `--filter <filters...>` — Repeat field:operator:value. Omit the value for unary operators (e.g. firstName:is_empty)
+- `--logic <logic>` — Filter combinator: and | or | none
 - `--audience <audienceId>` — Scope to one audience
-- `--logic <logic>` — Filter combinator: and | or
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
