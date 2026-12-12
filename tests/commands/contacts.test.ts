@@ -1,6 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Writable } from 'node:stream'
 import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { server } from '../helpers/msw-server'
@@ -1091,4 +1092,110 @@ describe('contacts count-by', () => {
     expect(result.code).toBe(2)
     expect(result.stderr).toContain('--group-by')
   })
+})
+
+describe('contacts list --all --ndjson', () => {
+  it('waits for stdout before fetching the next page', async () => {
+    const cursors: Array<string | null> = []
+    server.use(
+      http.get('https://brew.new/api/v1/contacts', ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor')
+        cursors.push(cursor)
+        return HttpResponse.json({
+          data: [{ id: cursor }],
+          pagination: { cursor: cursor ? null : 'next', hasMore: !cursor },
+        })
+      })
+    )
+    let first = true
+    let notify!: (release: () => void) => void
+    const blocked = new Promise<() => void>((resolve) => {
+      notify = resolve
+    })
+    const stdout = new Writable({
+      write(_chunk, _encoding, done) {
+        if (!first) return done()
+        first = false
+        notify(done)
+      },
+    })
+    const result = runCli(['contacts', 'list', '--all', '--ndjson'], {
+      env: env(),
+      stdout,
+    })
+    const release = await blocked
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    const beforeRelease = [...cursors]
+    release()
+    expect((await result).code).toBe(0)
+    expect(beforeRelease).toEqual([null])
+    expect(cursors).toEqual([null, 'next'])
+  })
+
+  it('streams contacts across empty pages with the original search and cursor', async () => {
+    const cursors: Array<string | null> = []
+    server.use(
+      http.get('https://brew.new/api/v1/contacts', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        expect(params.get('search')).toBe('team')
+        const cursor = params.get('cursor')
+        cursors.push(cursor)
+        const next =
+          cursor === 'start' ? 'empty' : cursor === 'empty' ? 'last' : null
+        return HttpResponse.json({
+          data: cursor === 'empty' ? [] : [{ id: cursor }],
+          pagination: { cursor: next, hasMore: next !== null },
+        })
+      })
+    )
+    const result = await runCli(
+      [
+        'contacts',
+        'list',
+        '--all',
+        '--ndjson',
+        '--search',
+        'team',
+        '--cursor',
+        'start',
+      ],
+      { env: env() }
+    )
+    expect(result.code).toBe(0)
+    expect(cursors).toEqual(['start', 'empty', 'last'])
+    expect(result.stdout).toBe('{"id":"start"}\n{"id":"last"}\n')
+  })
+
+  it('preserves complete rows and reports an error when the next request fails', async () => {
+    server.use(
+      http.get('https://brew.new/api/v1/contacts', ({ request }) =>
+        new URL(request.url).searchParams.has('cursor')
+          ? HttpResponse.json(
+              { error: { message: 'stopped', code: 'INVALID_REQUEST' } },
+              { status: 400 }
+            )
+          : HttpResponse.json({
+              data: [{ id: 1 }],
+              pagination: { cursor: 'next', hasMore: true },
+            })
+      )
+    )
+    const result = await runCli(['contacts', 'list', '--all', '--ndjson'], {
+      env: env(),
+    })
+    expect(result.code).toBe(1)
+    expect(result.stdout).toBe('{"id":1}\n')
+    expect(result.stderr).toContain('stopped')
+  })
+
+  it.each([[], ['--all', '--json']])(
+    'rejects incompatible flags',
+    async (...args) => {
+      const result = await runCli(['contacts', 'list', '--ndjson', ...args], {
+        env: env(),
+      })
+      expect(result.code).toBe(2)
+      expect(result.stdout).toBe('')
+    }
+  )
 })

@@ -424,10 +424,12 @@ List contacts, newest first — free-text search and one audience; typed clauses
 - `--limit <n>` — Page size, 1-100 (default 100)
 - `--cursor <cursor>` — Opaque pagination cursor from a previous page
 - `--all` — Follow the cursor and return every page as one result
+- `--ndjson` — With --all, stream one contact per line. A failed export may leave partial output.
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
 brew-cli contacts list --limit 20
+brew-cli contacts list --all --ndjson
 brew-cli contacts list --audience aud_3k9sQ --all --json
 brew-cli contacts list --search acme --sort email --order asc
 ```

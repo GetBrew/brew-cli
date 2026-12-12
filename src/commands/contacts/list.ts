@@ -1,5 +1,6 @@
 import type { ListContactsInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
+import { CliUsageError } from '../../lib/errors'
 import {
   asSdkInput,
   flagInt,
@@ -8,6 +9,7 @@ import {
   mergeInput,
   readJsonFlag,
 } from '../../lib/input'
+import { streamNdjson } from '../../lib/ndjson'
 import { renderTable } from '../../lib/output'
 import {
   ALL_FLAG,
@@ -37,10 +39,16 @@ export const contactsListCommand = defineCommand({
     LIMIT_FLAG,
     CURSOR_FLAG,
     ALL_FLAG,
+    {
+      flag: '--ndjson',
+      summary:
+        'With --all, stream one contact per line. A failed export may leave partial output.',
+    },
     INPUT_FLAG,
   ],
   examples: [
     'brew-cli contacts list --limit 20',
+    'brew-cli contacts list --all --ndjson',
     'brew-cli contacts list --audience aud_3k9sQ --all --json',
     'brew-cli contacts list --search acme --sort email --order asc',
   ],
@@ -54,19 +62,24 @@ export const contactsListCommand = defineCommand({
       limit: flagInt(flags.limit, '--limit'),
       cursor: flagString(flags.cursor),
     })
+    if (flags.ndjson === true && (flags.all !== true || ctx.globals.json)) {
+      throw new CliUsageError('Use --ndjson with --all and without --json.')
+    }
     const contacts = ctx.client().contacts
     if (flags.all === true) {
-      const rows = await collectAll(
-        ctx,
-        (cursor) =>
-          contacts.list(
-            asSdkInput<ListContactsInput>({
-              ...input,
-              ...(cursor === undefined ? {} : { cursor }),
-            })
-          ),
-        { cursor: flagString(input.cursor) }
-      )
+      const fetchPage = (cursor: string | undefined) =>
+        contacts.list(
+          asSdkInput<ListContactsInput>({
+            ...input,
+            ...(cursor === undefined ? {} : { cursor }),
+          })
+        )
+      const cursor = flagString(input.cursor)
+      if (flags.ndjson === true) {
+        await streamNdjson(ctx, fetchPage, cursor)
+        return undefined
+      }
+      const rows = await collectAll(ctx, fetchPage, { cursor })
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
         human: () => renderContacts(rows),
