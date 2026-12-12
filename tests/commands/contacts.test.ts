@@ -1,6 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Writable } from 'node:stream'
 import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { server } from '../helpers/msw-server'
@@ -1094,6 +1095,43 @@ describe('contacts count-by', () => {
 })
 
 describe('contacts list --all --ndjson', () => {
+  it('waits for stdout before fetching the next page', async () => {
+    const cursors: Array<string | null> = []
+    server.use(
+      http.get('https://brew.new/api/v1/contacts', ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor')
+        cursors.push(cursor)
+        return HttpResponse.json({
+          data: [{ id: cursor }],
+          pagination: { cursor: cursor ? null : 'next', hasMore: !cursor },
+        })
+      })
+    )
+    let first = true
+    let notify!: (release: () => void) => void
+    const blocked = new Promise<() => void>((resolve) => {
+      notify = resolve
+    })
+    const stdout = new Writable({
+      write(_chunk, _encoding, done) {
+        if (!first) return done()
+        first = false
+        notify(done)
+      },
+    })
+    const result = runCli(['contacts', 'list', '--all', '--ndjson'], {
+      env: env(),
+      stdout,
+    })
+    const release = await blocked
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    const beforeRelease = [...cursors]
+    release()
+    expect((await result).code).toBe(0)
+    expect(beforeRelease).toEqual([null])
+    expect(cursors).toEqual([null, 'next'])
+  })
+
   it('streams contacts across empty pages with the original search and cursor', async () => {
     const cursors: Array<string | null> = []
     server.use(

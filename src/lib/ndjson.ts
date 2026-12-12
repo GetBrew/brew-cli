@@ -6,7 +6,7 @@ async function writePage(
   rows: readonly unknown[]
 ): Promise<void> {
   if (rows.length === 0) return
-  const chunk = rows.map((row) => JSON.stringify(row)).join('\n') + '\n'
+  const chunk = `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`
   const { stdout } = ctx.io
   const { signal } = ctx
   await new Promise<void>((resolve, reject) => {

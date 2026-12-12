@@ -7,6 +7,7 @@ import { ALL_COMMANDS } from '../../src/registry'
 
 export type RunCliOptions = {
   readonly env?: Readonly<Record<string, string | undefined>>
+  readonly stdout?: CliIo['stdout']
   readonly stdin?: string | Uint8Array
   readonly readStdin?: CliIo['readStdin']
   readonly promptAnswer?: string
@@ -38,7 +39,7 @@ export async function runCli(
     stderr += chunk.toString()
   })
   const io: CliIo = {
-    stdout: out,
+    stdout: options.stdout ?? out,
     stderr: err,
     isTtyOut: options.ttyOut ?? false,
     isTtyIn: options.ttyIn ?? false,

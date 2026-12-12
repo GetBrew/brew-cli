@@ -42,6 +42,10 @@ const code = await run(process.argv.slice(2), realIo(interrupter))
 interrupter.settle()
 process.exitCode = code
 
+if (code !== 0 && process.stdout.writableLength > 0) {
+  setTimeout(() => process.exit(code), 1000).unref()
+}
+
 const received = interrupter.received()
 if (
   received !== undefined &&

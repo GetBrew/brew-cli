@@ -50,7 +50,7 @@
     "docs:commands:check": "bun run scripts/generate-command-docs.ts --check",
     "generate:types": "node scripts/generate-types.mjs",
     "prepublishOnly": "bun run clean && bun run tsc && bun run lint && bun run test && bun run build",
-    "smoke:signals": "bun run scripts/signal-smoke.ts",
+    "smoke:signals": "bun run scripts/signal-smoke.ts && node scripts/blocked-output-smoke.mjs",
     "smoke:regressions": "bun run scripts/regression-smoke.ts",
     "comments:check": "node --test scripts/source-comments.test.mjs scripts/comments-check.test.mjs && node scripts/check-comments.mjs",
     "comments:setup": "python3 -m pip install --require-hashes --only-binary=:all: --no-deps --upgrade --target node_modules/.comment-parsers -r scripts/comment-parsers.txt"
