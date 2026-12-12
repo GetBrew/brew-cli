@@ -108,8 +108,10 @@ describe('content animation', () => {
 
   it('takes the whole scene from --input, flags overriding it', async () => {
     let body: unknown
+    let key: string | null = null
     server.use(
       http.post(`${API}/v1/content/animation`, async ({ request }) => {
+        key = request.headers.get('idempotency-key')
         body = await request.json()
         return HttpResponse.json(RENDERED)
       })
@@ -118,6 +120,8 @@ describe('content animation', () => {
     const result = await cli([
       'content',
       'animation',
+      '--idempotency-key',
+      'scene-001',
       '--input',
       JSON.stringify({
         title: 'From JSON',
@@ -130,6 +134,7 @@ describe('content animation', () => {
     ])
 
     expect(result.code).toBe(0)
+    expect(key).toBe('scene-001')
     expect(body).toEqual({
       title: 'From JSON',
       format: 'story',
