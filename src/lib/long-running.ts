@@ -1,24 +1,6 @@
 import * as sdk from '@brew.new/sdk'
 import type { HttpMethod } from './define-command'
 
-export const EXPORT_EMAIL_DEFAULT_TIMEOUT_MS =
-  'EXPORT_EMAIL_DEFAULT_TIMEOUT_MS' in sdk &&
-  typeof sdk.EXPORT_EMAIL_DEFAULT_TIMEOUT_MS === 'number'
-    ? sdk.EXPORT_EMAIL_DEFAULT_TIMEOUT_MS
-    : 800_000
-
-export const ANIMATION_DEFAULT_TIMEOUT_MS =
-  'ANIMATION_DEFAULT_TIMEOUT_MS' in sdk &&
-  typeof sdk.ANIMATION_DEFAULT_TIMEOUT_MS === 'number'
-    ? sdk.ANIMATION_DEFAULT_TIMEOUT_MS
-    : 800_000
-
-export const TRANSFORM_DEFAULT_TIMEOUT_MS =
-  'TRANSFORM_DEFAULT_TIMEOUT_MS' in sdk &&
-  typeof sdk.TRANSFORM_DEFAULT_TIMEOUT_MS === 'number'
-    ? sdk.TRANSFORM_DEFAULT_TIMEOUT_MS
-    : 300_000
-
 export const LONG_RUNNING_ROUTES: ReadonlyArray<{
   readonly method: HttpMethod
   readonly path: string
@@ -27,7 +9,7 @@ export const LONG_RUNNING_ROUTES: ReadonlyArray<{
   {
     method: 'POST',
     path: '/v1/emails/{emailId}/export',
-    timeoutMs: EXPORT_EMAIL_DEFAULT_TIMEOUT_MS,
+    timeoutMs: sdk.EXPORT_EMAIL_DEFAULT_TIMEOUT_MS,
   },
   {
     method: 'POST',
@@ -67,7 +49,7 @@ export const LONG_RUNNING_ROUTES: ReadonlyArray<{
   {
     method: 'POST',
     path: '/v1/content/transform',
-    timeoutMs: TRANSFORM_DEFAULT_TIMEOUT_MS,
+    timeoutMs: sdk.TRANSFORM_DEFAULT_TIMEOUT_MS,
   },
   {
     method: 'POST',
@@ -77,7 +59,7 @@ export const LONG_RUNNING_ROUTES: ReadonlyArray<{
   {
     method: 'POST',
     path: '/v1/content/animation',
-    timeoutMs: ANIMATION_DEFAULT_TIMEOUT_MS,
+    timeoutMs: sdk.ANIMATION_DEFAULT_TIMEOUT_MS,
   },
   {
     method: 'POST',

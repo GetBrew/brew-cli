@@ -1,4 +1,7 @@
-import type { ContentTransformRequest } from '@brew.new/sdk'
+import {
+  type ContentTransformRequest,
+  TRANSFORM_DEFAULT_TIMEOUT_MS,
+} from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
@@ -11,7 +14,6 @@ import {
   readJsonFlag,
   requestOptions,
 } from '../../lib/input'
-import { TRANSFORM_DEFAULT_TIMEOUT_MS } from '../../lib/long-running'
 
 export const contentTransformCommand = defineCommand({
   path: ['content', 'transform'],
@@ -91,13 +93,12 @@ export const contentTransformCommand = defineCommand({
       input.operation = hasResizeKnobs ? 'resize' : 'optimize'
     }
     const options = requestOptions(flags)
+    const timeoutMs = ctx.budget.attemptMs
     const result = await ctx
       .client()
       .content.transform(
         asSdkInput<ContentTransformRequest>(input),
-        input.operation === 'optimize' || ctx.budget.attemptMs !== undefined
-          ? options
-          : { ...options, timeoutMs: TRANSFORM_DEFAULT_TIMEOUT_MS }
+        timeoutMs === undefined ? options : { ...options, timeoutMs }
       )
     return { data: result }
   },

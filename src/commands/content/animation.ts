@@ -1,4 +1,7 @@
-import type { ContentAnimationRequest } from '@brew.new/sdk'
+import {
+  ANIMATION_DEFAULT_TIMEOUT_MS,
+  type ContentAnimationRequest,
+} from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
@@ -12,7 +15,6 @@ import {
   readTextFlag,
   requestOptions,
 } from '../../lib/input'
-import { ANIMATION_DEFAULT_TIMEOUT_MS } from '../../lib/long-running'
 
 export const contentAnimationCommand = defineCommand({
   path: ['content', 'animation'],

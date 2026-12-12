@@ -56,7 +56,7 @@
     "comments:setup": "python3 -m pip install --require-hashes --only-binary=:all: --no-deps --upgrade --target node_modules/.comment-parsers -r scripts/comment-parsers.txt"
   },
   "dependencies": {
-    "@brew.new/sdk": "git+https://github.com/GetBrew/typescript-sdk.git#6a541c80d3c412d55256bdfe72f4525e82dac377",
+    "@brew.new/sdk": "git+https://github.com/GetBrew/typescript-sdk.git#6b7e86874957179e44f1b6928a095c8494dd7f7e",
     "commander": "^14.0.0"
   },
   "devDependencies": {
