@@ -495,18 +495,15 @@ export function printError(
     lines.push(`Re-run: ${envelope.retryCommand}`)
   }
   if (envelope.progress) {
-    const { rowsFetched, pagesFetched, resumeCursor, resumeWith } =
-      envelope.progress
-    const resume =
-      resumeWith ??
-      (resumeCursor === undefined
-        ? undefined
-        : `--cursor ${resumeCursor} --all`)
+    const { rowsFetched, pagesFetched, restartOriginal } = envelope.progress
     lines.push(
-      `Fetched ${rowsFetched} rows in ${pagesFetched} pages before stopping${
-        resume === undefined ? '.' : `; resume with ${resume}.`
-      }`
+      `Fetched ${rowsFetched} rows in ${pagesFetched} pages before stopping.`
     )
+    if (restartOriginal) {
+      lines.push(
+        'No partial output was written. Re-run the original command with the same filters and starting cursor, if any.'
+      )
+    }
   }
   if (envelope.docs) {
     lines.push(`Docs: ${envelope.docs}`)

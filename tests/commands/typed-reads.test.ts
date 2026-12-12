@@ -1190,12 +1190,11 @@ describe('emails comments list', () => {
     expect(envelope.error.progress).toEqual({
       rowsFetched: 1,
       pagesFetched: 1,
-      resumeCursor: 'mc_a',
-      resumeWith: '--comment-id cmt_1 --messages-cursor mc_a --all',
+      restartOriginal: true,
     })
   })
 
-  it('on a TTY, a stopped thread walk says to resume with --comment-id and --messages-cursor, never --cursor', async () => {
+  it('on a TTY, a stopped thread walk recommends the original invocation', async () => {
     server.use(
       http.get(`${API}/v1/emails/:emailId/comments`, ({ request }) => {
         if (new URL(request.url).searchParams.get('messagesCursor') === null) {
@@ -1224,7 +1223,7 @@ describe('emails comments list', () => {
     expect(result.code).toBe(1)
     expect(result.stdout).toBe('')
     expect(result.stderr).toContain(
-      'Fetched 1 rows in 1 pages before stopping; resume with --comment-id cmt_1 --messages-cursor mc_a --all.'
+      'No partial output was written. Re-run the original command'
     )
     expect(result.stderr).not.toContain('--cursor mc_a')
   })
@@ -1295,7 +1294,7 @@ describe('chats list', () => {
     expect(second).toMatch(/streaming\s+slack/)
   })
 
-  it('on a TTY, a stopped --all still says to resume with --cursor', async () => {
+  it('on a TTY, a stopped --all recommends the original invocation', async () => {
     server.use(
       http.get(`${API}/v1/chats`, ({ request }) =>
         new URL(request.url).searchParams.get('cursor') === null
@@ -1310,7 +1309,7 @@ describe('chats list', () => {
     expect(result.code).toBe(1)
     expect(result.stdout).toBe('')
     expect(result.stderr).toContain(
-      'Fetched 1 rows in 1 pages before stopping; resume with --cursor native_1 --all.'
+      'No partial output was written. Re-run the original command'
     )
   })
 
