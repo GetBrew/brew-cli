@@ -11,6 +11,7 @@ import {
   readJsonFlag,
   requestOptions,
 } from '../../lib/input'
+import { TRANSFORM_DEFAULT_TIMEOUT_MS } from '../../lib/long-running'
 
 export const contentTransformCommand = defineCommand({
   path: ['content', 'transform'],
@@ -18,6 +19,7 @@ export const contentTransformCommand = defineCommand({
   sdkMethod: 'content.transform',
   route: { method: 'POST', path: '/v1/content/transform' },
   commandClass: 'write',
+  defaultTimeoutMs: TRANSFORM_DEFAULT_TIMEOUT_MS,
   isCredited: true,
   flags: [
     { flag: '--url <url>', summary: 'Image URL to transform' },
@@ -88,11 +90,14 @@ export const contentTransformCommand = defineCommand({
       ].some((value) => value !== undefined)
       input.operation = hasResizeKnobs ? 'resize' : 'optimize'
     }
+    const options = requestOptions(flags)
     const result = await ctx
       .client()
       .content.transform(
         asSdkInput<ContentTransformRequest>(input),
-        requestOptions(flags)
+        input.operation === 'optimize' || ctx.budget.attemptMs !== undefined
+          ? options
+          : { ...options, timeoutMs: TRANSFORM_DEFAULT_TIMEOUT_MS }
       )
     return { data: result }
   },

@@ -73012,7 +73012,7 @@ paths:
       tags:
         - Content
       summary: Transform an image
-      description: "Image transform routed by the `operation` discriminator: `optimize` rehosts a palette PNG (resize ≤1200px), `resize` produces exact dimensions via Gemini Nano Banana 3 smart resize (Sharp cover-crop fallback), `remove_background` returns a transparent PNG cutout (optionally isolating a named `subject`), and `upscale` enlarges the image to `2K` or `4K`. Returns the CDN-hosted `url` + dimensions. Credit-metered (fixed cost: optimize 1, resize 2, remove_background 1, upscale 5)."
+      description: "Image transform routed by the `operation` discriminator: `optimize` rehosts a palette PNG (resize ≤1200px), `resize` produces exact dimensions via Gemini Nano Banana 3 smart resize (Sharp cover-crop fallback), `remove_background` returns a transparent PNG cutout (optionally isolating a named `subject`), `upscale` enlarges the image to `2K` or `4K`, `separate_layers` returns 2 to 6 aligned PNG layers in `layers`, and `svg_layering` returns an editable SVG at `svgUrl` with a PNG preview, `layerIds` and `textCount`. All operations return a hosted `url`, `width` and `height`. Optimize and remove_background cost 1 credit each, resize costs 2, upscale costs 5 and each layering operation costs 12."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -73034,7 +73034,7 @@ paths:
           example: kx7b3s7fapqz8mjm12ekz1kxdx87yceg
       requestBody:
         required: true
-        description: 'An `operation` discriminator: `{ operation:"optimize", imageUrl }`, `{ operation:"resize", imageUrl, width, height, … }`, `{ operation:"remove_background", imageUrl, subject? }`, or `{ operation:"upscale", imageUrl, resolution? }`.'
+        description: 'An `operation` discriminator: `{ operation:"optimize", imageUrl }`, `{ operation:"resize", imageUrl, width, height, … }`, `{ operation:"remove_background", imageUrl, subject? }`, `{ operation:"upscale", imageUrl, resolution? }`, `{ operation:"separate_layers", imageUrl, layerCount?, layers?, resolution? }`, or `{ operation:"svg_layering", imageUrl, prompt? }`.'
         content:
           application/json:
             schema:

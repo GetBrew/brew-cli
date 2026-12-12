@@ -7,6 +7,12 @@ import {
 import { ALL_COMMANDS } from '../src/registry'
 
 describe('long-running command deadlines', () => {
+  it('allows a full transform attempt by default', () => {
+    expect(
+      longRunningTimeoutMs({ method: 'POST', path: '/v1/content/transform' })
+    ).toBe(300_000)
+  })
+
   it('every command on a long-running route declares its SDK default', () => {
     const mismatches = ALL_COMMANDS.flatMap((spec) => {
       const expected =
