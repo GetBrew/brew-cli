@@ -1,4 +1,4 @@
-import type { operations } from '../../generated/openapi-types'
+import type { ContentAnimationRequest } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
@@ -13,19 +13,11 @@ import {
   requestOptions,
 } from '../../lib/input'
 import { ANIMATION_DEFAULT_TIMEOUT_MS } from '../../lib/long-running'
-import { rawRequest } from '../../lib/raw-request'
-
-type Input = NonNullable<
-  operations['createAnimation']['requestBody']
->['content']['application/json']
-type Output =
-  operations['createAnimation']['responses'][200]['content']['application/json']
 
 export const contentAnimationCommand = defineCommand({
   path: ['content', 'animation'],
   summary: 'Render an Anime.js scene to a hosted on-brand GIF or MP4',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'content.animation',
   route: { method: 'POST', path: '/v1/content/animation' },
   commandClass: 'write',
   defaultTimeoutMs: ANIMATION_DEFAULT_TIMEOUT_MS,
@@ -88,12 +80,12 @@ export const contentAnimationCommand = defineCommand({
         'A scene script is required (--script <path> or --input).'
       )
     }
-    const data = await rawRequest<Output>(ctx, {
-      method: 'POST',
-      path: '/v1/content/animation',
-      body: asSdkInput<Input>(input),
-      ...requestOptions(flags),
-    })
+    const data = await ctx
+      .client()
+      .content.animation(
+        asSdkInput<ContentAnimationRequest>(input),
+        requestOptions(flags)
+      )
     return { data }
   },
 })

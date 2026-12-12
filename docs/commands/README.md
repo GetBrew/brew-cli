@@ -2560,6 +2560,7 @@ Render an Anime.js scene to a hosted on-brand GIF or MP4
 - Route: `POST /v1/content/animation`
 - Class: write
 - Can consume Brew credits
+- SDK: `brew.content.animation(...)`
 - `--title <text>` — Name for the animation
 - `--format <format>` — email (GIF) | square | story | landscape (MP4)
 - `--html <path>` — HTML file for the scene, or - for stdin
