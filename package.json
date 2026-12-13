@@ -49,21 +49,24 @@
     "docs:commands": "bun run scripts/generate-command-docs.ts",
     "docs:commands:check": "bun run scripts/generate-command-docs.ts --check",
     "generate:types": "node scripts/generate-types.mjs",
-    "prepublishOnly": "bun run clean && bun run tsc && bun run lint && bun run test && bun run build",
+    "release:check-sdk": "bun run scripts/check-release-sdk.ts",
+    "prepublishOnly": "bun run release:check-sdk && bun run clean && bun run tsc && bun run lint && bun run test && bun run build",
     "smoke:signals": "bun run scripts/signal-smoke.ts && node scripts/blocked-output-smoke.mjs",
     "smoke:regressions": "bun run scripts/regression-smoke.ts",
     "comments:check": "node --test scripts/source-comments.test.mjs scripts/comments-check.test.mjs && node scripts/check-comments.mjs",
     "comments:setup": "python3 -m pip install --require-hashes --only-binary=:all: --no-deps --upgrade --target node_modules/.comment-parsers -r scripts/comment-parsers.txt"
   },
   "dependencies": {
-    "@brew.new/sdk": "git+https://github.com/GetBrew/typescript-sdk.git#6a541c80d3c412d55256bdfe72f4525e82dac377",
+    "@brew.new/sdk": "git+https://github.com/GetBrew/typescript-sdk.git#6b7e86874957179e44f1b6928a095c8494dd7f7e",
     "commander": "^14.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.6",
     "@types/node": "^25.5.0",
+    "@types/semver": "^7",
     "msw": "^2.13.2",
     "openapi-typescript": "7.13.0",
+    "semver": "^7",
     "tsup": "^8.5.0",
     "typescript": "~6.0.2",
     "vitest": "^4.1.2",

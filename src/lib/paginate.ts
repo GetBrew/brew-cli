@@ -15,40 +15,54 @@ export async function collectAll<T>(
   options?: { readonly cursor?: string | undefined }
 ): Promise<ReadonlyArray<T>> {
   const rows: T[] = []
-  let cursor = options?.cursor
-  let pageCount = 0
-  const fetched = new Set<string>()
+  for await (const page of walkPages(ctx, fetchPage, options?.cursor)) {
+    rows.push(...page.data)
+    if (page.hasNext) {
+      progress(ctx, `Fetched ${rows.length} rows (page ${page.pagesFetched})…`)
+    }
+  }
+  return rows
+}
+
+export async function* walkPages<T>(
+  ctx: CliContext,
+  fetchPage: (cursor: string | undefined) => Promise<Page<T>>,
+  start: string | undefined
+) {
+  let cursor = start
+  let pagesFetched = 0
+  let rowsFetched = 0
+  const fetchedCursors = new Set<string>()
   for (;;) {
     let page: Page<T>
     try {
       ctx.signal.throwIfAborted()
       page = await fetchPage(cursor)
+      pagesFetched++
+      rowsFetched += page.data.length
+      ctx.signal.throwIfAborted()
     } catch (error) {
-      if (pageCount > 0) {
+      if (pagesFetched > 0) {
         ctx.transport.setDrain({
-          rowsFetched: rows.length,
-          pagesFetched: pageCount,
+          rowsFetched,
+          pagesFetched,
           restartOriginal: true,
         })
       }
       throw error
     }
-    rows.push(...page.data)
-    pageCount += 1
     const next = page.pagination?.cursor ?? null
     assertPaginationProgress({
       ctx,
-      fetchedCursors: fetched,
+      fetchedCursors,
       cursor,
       next,
-      rowsFetched: rows.length,
-      pagesFetched: pageCount,
+      rowsFetched,
+      pagesFetched,
     })
-    if (next === null) {
-      return rows
-    }
+    yield { data: page.data, pagesFetched, rowsFetched, hasNext: next !== null }
+    if (next === null) return
     cursor = next
-    progress(ctx, `Fetched ${rows.length} rows (page ${pageCount})…`)
   }
 }
 

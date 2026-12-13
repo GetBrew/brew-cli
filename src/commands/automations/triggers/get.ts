@@ -10,7 +10,8 @@ export const automationsTriggersGetCommand = defineCommand({
   args: [
     {
       name: 'triggerEventId',
-      summary: 'Trigger id (tri_…, or an integration composite id)',
+      summary:
+        'Exact triggerEventId returned by triggers create or list, including composite IDs',
       isRequired: true,
     },
   ],
@@ -21,8 +22,8 @@ export const automationsTriggersGetCommand = defineCommand({
     },
   ],
   examples: [
-    'brew-cli automations triggers get tri_signup',
-    'brew-cli automations triggers get tri_signup --include skill',
+    'brew-cli automations triggers get "$TRIGGER_EVENT_ID"',
+    'brew-cli automations triggers get "$TRIGGER_EVENT_ID" --include skill',
   ],
   run: async ({ ctx, args, flags }) => {
     const include = flagString(flags.include)

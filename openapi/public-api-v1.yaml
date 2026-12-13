@@ -50451,10 +50451,10 @@ paths:
             type: string
             minLength: 1
             maxLength: 256
-            description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+            description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
             example: user_signed_up
           required: true
-          description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+          description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
           name: triggerEventId
           in: path
         - schema:
@@ -50803,10 +50803,10 @@ paths:
             type: string
             minLength: 1
             maxLength: 256
-            description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+            description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
             example: user_signed_up
           required: true
-          description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+          description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
           name: triggerEventId
           in: path
         - name: X-Brand-Id
@@ -51202,10 +51202,10 @@ paths:
             type: string
             minLength: 1
             maxLength: 256
-            description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+            description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
             example: user_signed_up
           required: true
-          description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+          description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
           name: triggerEventId
           in: path
         - name: X-Brand-Id
@@ -51573,10 +51573,10 @@ paths:
             type: string
             minLength: 1
             maxLength: 256
-            description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+            description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
             example: user_signed_up
           required: true
-          description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+          description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
           name: triggerEventId
           in: path
         - name: X-Brand-Id
@@ -51969,10 +51969,10 @@ paths:
             type: string
             minLength: 1
             maxLength: 256
-            description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+            description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
             example: user_signed_up
           required: true
-          description: Trigger id returned by `POST /v1/automations/triggers`. Custom triggers use `tri_…` ids; integration triggers use composite ids (e.g. `clerk:org_…:brand_…:user.created`, URL-encode the colons).
+          description: Use the exact `triggerEventId` returned by creating or listing triggers. Custom trigger IDs have no required prefix. URL-encode the ID as a path segment, including colons in composite integration IDs.
           name: triggerEventId
           in: path
         - name: X-Brand-Id

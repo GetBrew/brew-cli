@@ -1,4 +1,4 @@
-import type { EventCountsInput } from '@brew.new/sdk'
+import { EVENTS_GROUP_BY_TOKENS, type EventCountsInput } from '@brew.new/sdk'
 import type { components } from '../../generated/openapi-types'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
@@ -27,8 +27,7 @@ export const analyticsEventCountsCommand = defineCommand({
   flags: [
     {
       flag: '--group-by <fields>',
-      summary:
-        'One or two comma-separated fields: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason, client, clientKind, device, os, country, timezone',
+      summary: `One or two comma-separated fields: ${EVENTS_GROUP_BY_TOKENS.join(', ')}`,
     },
     {
       flag: '--bucket <period>',
@@ -107,7 +106,11 @@ function toFieldList(value: unknown): unknown {
 type EventCounts = components['schemas']['EventsBreakdownResponse']
 
 function renderCounts(body: EventCounts): string {
+  const coverage = body.truncated
+    ? `Partial results${body.coveredFrom ? ` (counted from ${body.coveredFrom})` : ''}. Narrow the window with --since and --until.`
+    : ''
   if (body.groups.length === 0) {
+    if (coverage) return `${coverage} No groups in the scanned range.`
     return `No events counted (total ${body.count}).`
   }
   const rows = body.groups.map((group) => ({
@@ -133,7 +136,7 @@ function renderCounts(body: EventCounts): string {
   const footer = [
     `total ${body.count}`,
     body.otherCount > 0 ? `${body.otherCount} in unlisted groups` : '',
-    body.truncated ? `truncated (counted from ${body.coveredFrom ?? '?'})` : '',
+    coverage,
   ]
     .filter(Boolean)
     .join(' · ')

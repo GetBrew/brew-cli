@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { analyticsAutomationsCommand } from '../../src/commands/analytics/automations'
 import { analyticsCampaignsCommand } from '../../src/commands/analytics/campaigns'
 import { analyticsEventsCommand } from '../../src/commands/analytics/events'
@@ -575,6 +575,29 @@ describe('content gif', () => {
 })
 
 describe('content transform', () => {
+  it.each([
+    { args: [], timeoutMs: 30_000 },
+    { args: ['--subject', 'bird'], timeoutMs: 300_000 },
+    { args: ['--width', '400', '--timeout', '2s'], timeoutMs: 2000 },
+    { args: ['--timeout', '10m'], timeoutMs: 600_000 },
+  ])('uses a $timeoutMs ms attempt for $args', async ({ args, timeoutMs }) => {
+    const attempt = vi.spyOn(AbortSignal, 'timeout')
+    server.use(
+      http.post(`${API}/v1/content/transform`, () =>
+        HttpResponse.json({ url: 'https://cdn.example.com/out.png' })
+      )
+    )
+    const result = await cli([
+      'content',
+      'transform',
+      '--url',
+      'https://cdn.example.com/in.png',
+      ...args,
+    ])
+    expect(result.code).toBe(0)
+    expect(attempt).toHaveBeenCalledWith(timeoutMs)
+  })
+
   it.each([
     {
       args: ['--input', JSON.stringify({ layers: ['sky', 'bird'] })],

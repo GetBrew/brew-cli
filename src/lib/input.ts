@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import type { ContactsFilter } from '@brew.new/sdk'
 import { CliUsageError } from './errors'
 import { assertKnownInputKeys } from './input-keys'
 import type { CliContext } from './types'
@@ -73,24 +74,47 @@ export function parseKeyValues(
   return record
 }
 
+const UNARY_FILTERS = new Set([
+  'is_empty',
+  'is_not_empty',
+  'is_true',
+  'is_false',
+  'exists',
+  'not_exists',
+])
+
+export const CONTACT_FILTER_FLAGS = [
+  {
+    flag: '--filter <filters...>',
+    summary:
+      'Repeat field:operator:value. Omit the value for unary operators (e.g. firstName:is_empty)',
+  },
+  { flag: '--logic <logic>', summary: 'Filter combinator: and | or | none' },
+] as const
+
 export function parseFilterFlags(
   value: unknown
-): ReadonlyArray<Record<string, string>> | undefined {
+): ReadonlyArray<ContactsFilter> | undefined {
   const items = toStringArray(value)
   if (items === undefined) {
     return
   }
   return items.map((item) => {
     const [field, operator, ...rest] = item.split(':')
-    if (!field || !operator) {
+    const operand = rest.join(':')
+    if (
+      !field?.trim() ||
+      !operator?.trim() ||
+      (!UNARY_FILTERS.has(operator) && !operand.trim())
+    ) {
       throw new CliUsageError(
-        `--filter: expected field:operator[:value], received "${item}"`
+        `--filter: expected field:operator:value (omit the value only for unary operators), received "${item}"`
       )
     }
     return {
       field,
       operator,
-      ...(rest.length === 0 ? {} : { value: rest.join(':') }),
+      value: operand,
     }
   })
 }

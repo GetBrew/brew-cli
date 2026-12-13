@@ -91,13 +91,12 @@ export const contentTransformCommand = defineCommand({
       input.operation = hasResizeKnobs ? 'resize' : 'optimize'
     }
     const options = requestOptions(flags)
+    const timeoutMs = ctx.budget.attemptMs
     const result = await ctx
       .client()
       .content.transform(
         asSdkInput<ContentTransformRequest>(input),
-        input.operation === 'optimize' || ctx.budget.attemptMs !== undefined
-          ? options
-          : { ...options, timeoutMs: TRANSFORM_DEFAULT_TIMEOUT_MS }
+        timeoutMs === undefined ? options : { ...options, timeoutMs }
       )
     return { data: result }
   },

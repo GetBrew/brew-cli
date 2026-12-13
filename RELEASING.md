@@ -34,7 +34,7 @@ installed SDK dependency is declared in `package.json`.
 
 ### SDK Source Dependency Gate
 
-The integration-event commands and `emails import-image` depend on SDK methods
+Integration events, image import and animation depend on SDK methods
 in the immutable source dependency declared by `package.json`. That manifest
 and `bun.lock` own the current pin; do not copy it into release instructions.
 
@@ -43,6 +43,13 @@ packed SDK. Before publishing the CLI, publish an SDK version containing those
 methods, replace the source dependency with the actual registry version and
 regenerate `bun.lock`. Run the parity suites, full release checks and generated
 command-reference freshness check against that installed artifact.
+
+After the frozen install, run `bun run release:check-sdk` before tagging.
+Pin `@brew.new/sdk` to the exact registry version tested in the frozen install.
+A range can let a consumer keep an older SDK that lacks required exports.
+The tag workflow checks the pin before creating public artifacts
+and `prepublishOnly` repeats it for a direct npm publish. Development and
+pull request builds can use an immutable Git revision.
 
 ```bash
 npm version <patch|minor|major> --no-git-tag-version
@@ -54,14 +61,14 @@ git push origin vX.Y.Z
 
 The workflow then:
 
-1. Asserts `package.json#version` matches the tag.
+1. Checks the SDK dependency and asserts `package.json#version` matches the tag.
 2. Runs tsc + lint + tests (incl. both parity suites) + docs freshness +
    build.
-3. `npm publish --provenance --access public` (`NPM_TOKEN` secret).
-4. Compiles standalone binaries via `bun build --compile` for
+3. Compiles standalone binaries via `bun build --compile` for
    darwin-arm64/x64, linux-x64/arm64, windows-x64
    (`scripts/build-binaries.ts`) and attaches them + `checksums.txt` to an
    auto-generated GitHub Release.
+4. Runs `npm publish --provenance --access public` when `NPM_TOKEN` is configured.
 5. Rewrites `Formula/brew-cli.rb` in `GetBrew/homebrew-tap`
    (`scripts/update-tap.ts`; skipped with a notice when
    `TAP_GITHUB_TOKEN` is absent).

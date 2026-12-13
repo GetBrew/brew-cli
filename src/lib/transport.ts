@@ -18,6 +18,8 @@ export type RecordedRequest = {
 export type DrainProgress = {
   readonly rowsFetched: number
   readonly pagesFetched: number
+  readonly rowsWritten?: number
+  readonly pagesWritten?: number
   readonly restartOriginal?: true
 }
 

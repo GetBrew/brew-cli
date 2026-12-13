@@ -110,7 +110,7 @@ a `confirmCommand` otherwise, `--yes` to proceed).
 | `brew-cli automations triggers contract put` | write | `PUT /v1/automations/triggers/{triggerEventId}/contract` | Declare (or replace) the stored payload contract for a trigger — tree-validated before any write; omitting --enforcement leaves the stored setting unchanged |
 | `brew-cli automations triggers contract validate` | read | `POST /v1/automations/triggers/{triggerEventId}/contract/validate` | Dry-run a payload against a trigger's contract (the fire path's validator) — never fires; invalid payloads still exit 0 |
 | `brew-cli contracts infer` | read | `POST /v1/payload-contracts/infer` | Draft a payload contract from a real example payload — nothing is saved; PUT the draft on a trigger |
-| `brew-cli automations triggers create` | write | `POST /v1/automations/triggers` | Create a trigger event (title + typed payload schema) |
+| `brew-cli automations triggers create` | write | `POST /v1/automations/triggers` | Create a trigger event (title + typed payload schema). Use the returned triggerEventId as TRIGGER_EVENT_ID |
 | `brew-cli automations triggers ensure-brew-event` | write | `POST /v1/automations/triggers/brew-events` | Get or create the brand's trigger for a contact unsubscribing (one domain's list, or all emails) |
 | `brew-cli automations triggers ensure-integration-event` | write | `POST /v1/automations/triggers/integration-events` | Get or create the trigger for one live integration event (an eventId from `integrations events list`) |
 | `brew-cli automations triggers update` | write | `PATCH /v1/automations/triggers/{triggerEventId}` | Update a trigger event (title, description, payload schema) |
@@ -442,9 +442,9 @@ Search contacts with structured filters (the contacts read)
 - Class: read
 - SDK: `brew.contacts.search(...)`
 - `--search <text>` — Free-text search
-- `--filter <filters...>` — Structured filter field:operator[:value], repeatable
+- `--filter <filters...>` — Repeat field:operator:value. Omit the value for unary operators (e.g. firstName:is_empty)
+- `--logic <logic>` — Filter combinator: and | or | none
 - `--audience <audienceId>` — Scope to one audience
-- `--logic <logic>` — Filter combinator: and | or
 - `--sort <field>` — Sort field
 - `--order <order>` — Sort order: asc | desc
 - `--include <tokens>` — Comma-separated expansions: openProfile (each row's smart-send open-time profile; a page then holds at most 10 rows; needs the emails scope too)
@@ -483,9 +483,9 @@ Count contacts matching a filter
 - Class: read
 - SDK: `brew.contacts.count(...)`
 - `--search <text>` — Free-text search
-- `--filter <filters...>` — Structured filter field:operator[:value], repeatable
+- `--filter <filters...>` — Repeat field:operator:value. Omit the value for unary operators (e.g. firstName:is_empty)
+- `--logic <logic>` — Filter combinator: and | or | none
 - `--audience <audienceId>` — Scope to one audience
-- `--logic <logic>` — Filter combinator: and | or
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
@@ -503,9 +503,9 @@ Count contacts per field value, email domain, or signup period (largest group fi
 - `--group-by <fields>` — One or two comma-separated fields: a contact field, a custom field, or emailDomain
 - `--bucket <period>` — Count per UTC day, week or month of createdAt
 - `--search <text>` — Free-text search
-- `--filter <filters...>` — Structured filter field:operator[:value], repeatable
+- `--filter <filters...>` — Repeat field:operator:value. Omit the value for unary operators (e.g. firstName:is_empty)
+- `--logic <logic>` — Filter combinator: and | or | none
 - `--audience <audienceId>` — Scope to one audience
-- `--logic <logic>` — Filter combinator: and | or
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
@@ -1611,12 +1611,12 @@ Fetch one trigger by id — the bare row with its payload schema
 - Route: `GET /v1/automations/triggers/{triggerEventId}`
 - Class: read
 - SDK: `brew.automations.triggers.get(...)`
-- Argument `triggerEventId` — Trigger id (tri_…, or an integration composite id)
+- Argument `triggerEventId` — Exact triggerEventId returned by triggers create or list, including composite IDs
 - `--include <tokens>` — Expansions: skill (a SKILL.md-shaped wiring brief)
 
 ```bash
-brew-cli automations triggers get tri_signup
-brew-cli automations triggers get tri_signup --include skill
+brew-cli automations triggers get "$TRIGGER_EVENT_ID"
+brew-cli automations triggers get "$TRIGGER_EVENT_ID" --include skill
 ```
 
 ### brew-cli automations triggers ready
@@ -1626,10 +1626,10 @@ Preflight a trigger without firing: key + scope + permissions pass/fail, the pay
 - Route: `GET /v1/automations/triggers/{triggerEventId}/readiness`
 - Class: read
 - SDK: `brew.automations.triggers.readiness(...)`
-- Argument `triggerEventId` — Trigger id (tri_…, or an integration composite id)
+- Argument `triggerEventId` — Exact triggerEventId returned by triggers create or list, including composite IDs
 
 ```bash
-brew-cli automations triggers ready tri_signup
+brew-cli automations triggers ready "$TRIGGER_EVENT_ID"
 brew-cli automations triggers ready shopify:customers/update --json
 ```
 
@@ -1640,13 +1640,13 @@ Read a trigger payload contract: stored when declared, derived otherwise; --form
 - Route: `GET /v1/automations/triggers/{triggerEventId}/contract`
 - Class: read
 - SDK: `brew.automations.triggers.getContract(...)`
-- Argument `triggerEventId` — Trigger id (tri_…, or an integration composite id)
+- Argument `triggerEventId` — Exact triggerEventId returned by triggers create or list, including composite IDs
 - `--format <format>` — Rendering: json (default, the contract object) or ts | zod | jsonschema | skill ({format, content})
 
 ```bash
-brew-cli automations triggers contract get tri_signup
-brew-cli automations triggers contract get tri_signup --format ts
-brew-cli automations triggers contract get tri_signup --format skill --json | jq -r .content
+brew-cli automations triggers contract get "$TRIGGER_EVENT_ID"
+brew-cli automations triggers contract get "$TRIGGER_EVENT_ID" --format ts
+brew-cli automations triggers contract get "$TRIGGER_EVENT_ID" --format skill --json | jq -r .content
 ```
 
 ### brew-cli automations triggers contract put
@@ -1656,13 +1656,13 @@ Declare (or replace) the stored payload contract for a trigger — tree-validate
 - Route: `PUT /v1/automations/triggers/{triggerEventId}/contract`
 - Class: write
 - SDK: `brew.automations.triggers.putContract(...)`
-- Argument `triggerEventId` — Trigger id (tri_…)
+- Argument `triggerEventId` — Exact custom triggerEventId returned by triggers create or list
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--enforcement <mode>` — off (advisory, the default) | prune (drop fields not on the list) | strict (reject a payload carrying them)
 
 ```bash
-brew-cli automations triggers contract put tri_signup --input '{"fields":[{"key":"email","type":"string","required":true}]}'
-brew-cli automations triggers contract put tri_signup --enforcement strict
+brew-cli automations triggers contract put "$TRIGGER_EVENT_ID" --input '{"fields":[{"key":"email","type":"string","required":true}]}'
+brew-cli automations triggers contract put "$TRIGGER_EVENT_ID" --enforcement strict
 ```
 
 ### brew-cli automations triggers contract validate
@@ -1672,14 +1672,14 @@ Dry-run a payload against a trigger's contract (the fire path's validator) — n
 - Route: `POST /v1/automations/triggers/{triggerEventId}/contract/validate`
 - Class: read
 - SDK: `brew.automations.triggers.validatePayload(...)`
-- Argument `triggerEventId` — Trigger id (tri_…)
+- Argument `triggerEventId` — Exact custom triggerEventId returned by triggers create or list
 - `--input <json>` — JSON payload or {payload, enforcement?} request (or - for stdin); nest reserved-key data in payload
 - `--enforcement <mode>` — Preview a mode other than the stored one: prune | strict
 
 ```bash
-brew-cli automations triggers contract validate tri_signup --input '{"payload":{"email":"jane@example.com"}}'
-brew-cli automations triggers contract validate tri_signup --input '{"payload":{"email":"jane@example.com"},"enforcement":"strict"}'
-brew-cli automations triggers contract validate tri_signup --input '{"payload":{"payload":{"email":"jane@example.com"}}}'
+brew-cli automations triggers contract validate "$TRIGGER_EVENT_ID" --input '{"payload":{"email":"jane@example.com"}}'
+brew-cli automations triggers contract validate "$TRIGGER_EVENT_ID" --input '{"payload":{"email":"jane@example.com"},"enforcement":"strict"}'
+brew-cli automations triggers contract validate "$TRIGGER_EVENT_ID" --input '{"payload":{"payload":{"email":"jane@example.com"}}}'
 ```
 
 ### brew-cli contracts infer
@@ -1699,7 +1699,7 @@ brew-cli contracts infer --input '{"example":{"example":{"label":"Demo"}}}'
 
 ### brew-cli automations triggers create
 
-Create a trigger event (title + typed payload schema)
+Create a trigger event (title + typed payload schema). Use the returned triggerEventId as TRIGGER_EVENT_ID
 
 - Route: `POST /v1/automations/triggers`
 - Class: write
@@ -1710,7 +1710,7 @@ Create a trigger event (title + typed payload schema)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
 ```bash
-brew-cli automations triggers create --title user.signup --input '{"payloadSchema":{"type":"object","fields":[{"key":"userId","type":"string","required":true}]}}'
+brew-cli automations triggers create --title user.signup --input '{"payloadSchema":{"type":"object","fields":[{"key":"email","type":"string","required":true}]}}'
 ```
 
 ### brew-cli automations triggers ensure-brew-event
@@ -1781,12 +1781,12 @@ Fire a trigger event with a payload (starts LIVE runs)
 - Route: `POST /v1/automations/triggers/{triggerEventId}/fire`
 - Class: destructive
 - SDK: `brew.automations.triggers.fire(...)`
-- Argument `triggerEventId` — Id of the trigger event to fire
+- Argument `triggerEventId` — Exact triggerEventId returned by triggers create or list
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
 ```bash
-brew-cli automations triggers fire tri_signup --input '{"payload":{"email":"jane@example.com"}}' --yes
+brew-cli automations triggers fire "$TRIGGER_EVENT_ID" --input '{"payload":{"email":"jane@example.com"}}' --yes
 ```
 
 ### brew-cli automations runs list
@@ -1951,7 +1951,7 @@ List fired-trigger instances (the inbound-fire audit log); each row carries a li
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
-brew-cli automations trigger-instances list --trigger tri_signup
+brew-cli automations trigger-instances list --trigger "$TRIGGER_EVENT_ID"
 brew-cli automations trigger-instances list --all --json
 ```
 
@@ -2125,7 +2125,7 @@ List fired-trigger instances with their lifecycle `state` (`automations trigger-
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
-brew-cli analytics trigger-instances list --trigger tri_signup
+brew-cli analytics trigger-instances list --trigger "$TRIGGER_EVENT_ID"
 brew-cli analytics trigger-instances list --all --json
 ```
 

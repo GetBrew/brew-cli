@@ -13,12 +13,13 @@ export const automationsTriggersReadyCommand = defineCommand({
   args: [
     {
       name: 'triggerEventId',
-      summary: 'Trigger id (tri_…, or an integration composite id)',
+      summary:
+        'Exact triggerEventId returned by triggers create or list, including composite IDs',
       isRequired: true,
     },
   ],
   examples: [
-    'brew-cli automations triggers ready tri_signup',
+    'brew-cli automations triggers ready "$TRIGGER_EVENT_ID"',
     'brew-cli automations triggers ready shopify:customers/update --json',
   ],
   run: async ({ ctx, args }) => ({

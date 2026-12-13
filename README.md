@@ -126,7 +126,11 @@ For large contact exports, `brew-cli contacts list --all --ndjson` writes one
 JSON object per line as each page arrives. It waits for stdout before reading
 the next page. Omit `--json` in this mode. A failed stream may leave partial
 output, so check the exit code before using the file. Restart with a fresh
-output file and the original flags after a failure.
+output file and the original flags after a failure. In a pipeline, inspect
+`error.progress` on stderr. `rowsFetched` and `pagesFetched` count API
+results. `rowsWritten` and `pagesWritten` count only fully written pages,
+including empty pages. A failed write can leave a partial line. These
+counters cannot tell you what a downstream process saved.
 
 ## Command reference
 

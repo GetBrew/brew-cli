@@ -499,6 +499,11 @@ export function printError(
     lines.push(
       `Fetched ${rowsFetched} rows in ${pagesFetched} pages before stopping.`
     )
+    if (envelope.progress.rowsWritten !== undefined) {
+      lines.push(
+        `Completed stdout writes for ${envelope.progress.rowsWritten} rows. Output may be partial. Restart into a fresh file or deduplicate by contact ID.`
+      )
+    }
     if (restartOriginal) {
       lines.push(
         'No partial output was written. Re-run the original command with the same filters and starting cursor, if any.'

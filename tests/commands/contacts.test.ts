@@ -49,6 +49,62 @@ describe('contacts search', () => {
     }
   )
 
+  it.each(['search', 'count', 'count-by'])(
+    'sends a string value for unary filters on %s',
+    async (command) => {
+      let body: unknown
+      server.use(
+        http.post(SEARCH_URL, async ({ request }) => {
+          body = await request.json()
+          return HttpResponse.json({
+            count: 0,
+            data: [],
+            groups: [],
+            otherCount: 0,
+            pagination: { cursor: null, hasMore: false },
+          })
+        })
+      )
+      const result = await runCli(
+        [
+          'contacts',
+          command,
+          ...(command === 'count-by' ? ['--group-by', 'emailDomain'] : []),
+          '--filter',
+          'subscribed:is_true',
+          'firstName:is_empty',
+          'website:equals:https://example.com',
+        ],
+        { env: env() }
+      )
+      expect(result.code).toBe(0)
+      expect(body).toMatchObject({
+        filters: [
+          { field: 'subscribed', operator: 'is_true', value: '' },
+          { field: 'firstName', operator: 'is_empty', value: '' },
+          {
+            field: 'website',
+            operator: 'equals',
+            value: 'https://example.com',
+          },
+        ],
+      })
+    }
+  )
+
+  it.each([
+    'firstName:is_set',
+    'firstName:equals',
+    'firstName:equals:',
+    'firstName:equals:   ',
+  ])('rejects an invalid filter %j before searching', async (filter) => {
+    const result = await runCli(['contacts', 'search', '--filter', filter], {
+      env: env(),
+    })
+    expect(result.code).toBe(2)
+    expect(result.stderr).toContain('--filter')
+  })
+
   it('builds the filter body from --filter flags', async () => {
     let body: unknown
     server.use(
@@ -1186,6 +1242,47 @@ describe('contacts list --all --ndjson', () => {
     expect(result.code).toBe(1)
     expect(result.stdout).toBe('{"id":1}\n')
     expect(result.stderr).toContain('stopped')
+    expect(JSON.parse(result.stderr).error.progress).toEqual({
+      rowsFetched: 1,
+      pagesFetched: 1,
+      rowsWritten: 1,
+      pagesWritten: 1,
+    })
+  })
+
+  it('reports only completed page writes if a pipe breaks mid-page', async () => {
+    let writes = 0
+    const stdout = new Writable({
+      write(_chunk, _encoding, done) {
+        writes++
+        if (writes === 2)
+          return done(
+            Object.assign(new Error('broken pipe'), { code: 'EPIPE' })
+          )
+        done()
+      },
+    })
+    server.use(
+      http.get('https://brew.new/api/v1/contacts', ({ request }) => {
+        const first = !new URL(request.url).searchParams.has('cursor')
+        return HttpResponse.json({
+          data: first ? [{ id: 1 }] : [{ id: 2 }, { id: 3 }],
+          pagination: { hasMore: first, cursor: first ? 'page2' : null },
+        })
+      })
+    )
+    const result = await runCli(['contacts', 'list', '--all', '--ndjson'], {
+      env: env(),
+      stdout,
+    })
+    expect(result.code).toBe(1)
+    expect(JSON.parse(result.stderr).error.progress).toEqual({
+      rowsFetched: 3,
+      pagesFetched: 2,
+      rowsWritten: 1,
+      pagesWritten: 1,
+    })
+    expect(result.stderr).not.toContain('restartOriginal')
   })
 
   it.each([[], ['--all', '--json']])(
