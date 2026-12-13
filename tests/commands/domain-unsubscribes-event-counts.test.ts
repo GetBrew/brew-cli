@@ -123,6 +123,36 @@ describe('analytics event-counts', () => {
     expect(url?.searchParams.has('limit')).toBe(false)
   })
 
+  it.each([true, false])(
+    'distinguishes incomplete scans from zero events (truncated=%s)',
+    async (truncated) => {
+      const body = {
+        count: 0,
+        groups: [],
+        otherCount: 0,
+        truncated,
+        range: { from: '2026-01-01', to: '2026-01-30' },
+        ...(truncated ? { coveredFrom: '2026-01-28' } : {}),
+      }
+      server.use(
+        http.get(`${API}/v1/analytics/events`, () => HttpResponse.json(body))
+      )
+      const args = ['analytics', 'event-counts', '--group-by', 'device']
+      const result = await runCli(args, { env: env(), ttyOut: true })
+      expect(result.code).toBe(0)
+      if (truncated) {
+        expect(result.stdout).toContain('Partial results')
+        expect(result.stdout).toContain('2026-01-28')
+        expect(result.stdout).toContain('--since')
+      } else {
+        expect(result.stdout).toBe('No events counted (total 0).\n')
+      }
+      expect((await runCli([...args, '--json'], { env: env() })).json).toEqual(
+        body
+      )
+    }
+  )
+
   it('shows recipients beside count in the human table when groups carry them', async () => {
     server.use(
       http.get(`${API}/v1/analytics/events`, () =>

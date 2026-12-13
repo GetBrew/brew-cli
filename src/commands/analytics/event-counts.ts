@@ -107,7 +107,11 @@ function toFieldList(value: unknown): unknown {
 type EventCounts = components['schemas']['EventsBreakdownResponse']
 
 function renderCounts(body: EventCounts): string {
+  const coverage = body.truncated
+    ? `Partial results${body.coveredFrom ? ` (counted from ${body.coveredFrom})` : ''}. Narrow the window with --since and --until.`
+    : ''
   if (body.groups.length === 0) {
+    if (coverage) return `${coverage} No groups in the scanned range.`
     return `No events counted (total ${body.count}).`
   }
   const rows = body.groups.map((group) => ({
@@ -133,7 +137,7 @@ function renderCounts(body: EventCounts): string {
   const footer = [
     `total ${body.count}`,
     body.otherCount > 0 ? `${body.otherCount} in unlisted groups` : '',
-    body.truncated ? `truncated (counted from ${body.coveredFrom ?? '?'})` : '',
+    coverage,
   ]
     .filter(Boolean)
     .join(' · ')
