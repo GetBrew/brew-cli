@@ -100,6 +100,7 @@ const MAPPED: Readonly<
   },
   'emails create-inbox-placement-test': { '--domain': 'domainId' },
   'emails send': {
+    '--gmail': 'delivery.connectionId',
     '--audience': 'audienceId',
     '--domain': 'domainId',
     '--schedule-at': 'scheduledAt',
