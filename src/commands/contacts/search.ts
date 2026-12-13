@@ -3,6 +3,7 @@ import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
   asSdkInput,
+  CONTACT_FILTER_FLAGS,
   flagInt,
   flagString,
   INPUT_FLAG,
@@ -26,12 +27,8 @@ export const contactsSearchCommand = defineCommand({
   commandClass: 'read',
   flags: [
     { flag: '--search <text>', summary: 'Free-text search' },
-    {
-      flag: '--filter <filters...>',
-      summary: 'Structured filter field:operator[:value], repeatable',
-    },
+    ...CONTACT_FILTER_FLAGS,
     { flag: '--audience <audienceId>', summary: 'Scope to one audience' },
-    { flag: '--logic <logic>', summary: 'Filter combinator: and | or' },
     { flag: '--sort <field>', summary: 'Sort field' },
     { flag: '--order <order>', summary: 'Sort order: asc | desc' },
     {

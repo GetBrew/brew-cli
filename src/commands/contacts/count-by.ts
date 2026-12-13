@@ -6,6 +6,7 @@ import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
   asSdkInput,
+  CONTACT_FILTER_FLAGS,
   flagString,
   INPUT_FLAG,
   mergeInput,
@@ -32,12 +33,8 @@ export const contactsCountByCommand = defineCommand({
       summary: 'Count per UTC day, week or month of createdAt',
     },
     { flag: '--search <text>', summary: 'Free-text search' },
-    {
-      flag: '--filter <filters...>',
-      summary: 'Structured filter field:operator[:value], repeatable',
-    },
+    ...CONTACT_FILTER_FLAGS,
     { flag: '--audience <audienceId>', summary: 'Scope to one audience' },
-    { flag: '--logic <logic>', summary: 'Filter combinator: and | or' },
     INPUT_FLAG,
   ],
   examples: [
