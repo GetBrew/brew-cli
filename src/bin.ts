@@ -42,10 +42,7 @@ const code = await run(process.argv.slice(2), realIo(interrupter))
 interrupter.settle()
 process.exitCode = code
 
-if (code !== 0 && process.stdout.writableLength > 0) {
-  setTimeout(() => process.exit(code), 1000).unref()
-}
-
+const drainTimeoutMs = 1000
 const received = interrupter.received()
 if (
   received !== undefined &&
@@ -53,10 +50,14 @@ if (
   process.platform !== 'win32'
 ) {
   await new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, drainTimeoutMs)
     process.stderr.write('', () => {
+      clearTimeout(timer)
       resolve()
     })
   })
   process.removeAllListeners(received)
   process.kill(process.pid, received)
+} else if (code !== 0 && process.stdout.writableLength > 0) {
+  setTimeout(() => process.exit(code), drainTimeoutMs).unref()
 }
