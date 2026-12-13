@@ -1,4 +1,4 @@
-import type { EventCountsInput } from '@brew.new/sdk'
+import { EVENTS_GROUP_BY_TOKENS, type EventCountsInput } from '@brew.new/sdk'
 import type { components } from '../../generated/openapi-types'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
@@ -27,8 +27,7 @@ export const analyticsEventCountsCommand = defineCommand({
   flags: [
     {
       flag: '--group-by <fields>',
-      summary:
-        'One or two comma-separated fields: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason, client, clientKind, device, os, country, timezone',
+      summary: `One or two comma-separated fields: ${EVENTS_GROUP_BY_TOKENS.join(', ')}`,
     },
     {
       flag: '--bucket <period>',
