@@ -4,10 +4,16 @@ import { checkReleaseSdk } from '../scripts/check-release-sdk'
 const installed = { name: '@brew.new/sdk', version: '13.4.0' }
 
 describe('CLI release SDK dependency', () => {
-  it.each(['^13.3.0', '13.4.0', '~13.4.0'])(
-    'accepts a matching registry dependency %s',
-    (value) => {
-      expect(() => checkReleaseSdk(value, installed)).not.toThrow()
+  it('accepts the exact version that passed the release checks', () => {
+    expect(() => checkReleaseSdk('13.4.0', installed)).not.toThrow()
+  })
+
+  it.each(['*', '^13.4.0', '~13.5.0', '13.x', '>=13.4.0'])(
+    'rejects %s even if the installed version satisfies it',
+    (range) => {
+      expect(() =>
+        checkReleaseSdk(range, { ...installed, version: '13.5.0' })
+      ).toThrow('registry version')
     }
   )
 
@@ -29,6 +35,6 @@ describe('CLI release SDK dependency', () => {
     { ...installed, name: 'other' },
     { ...installed, version: '13.2.0' },
   ])('rejects an unexpected installed package %o', (pkg) => {
-    expect(() => checkReleaseSdk('^13.3.0', pkg)).toThrow('does not match')
+    expect(() => checkReleaseSdk('13.4.0', pkg)).toThrow('does not match')
   })
 })

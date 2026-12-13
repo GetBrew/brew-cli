@@ -45,8 +45,9 @@ regenerate `bun.lock`. Run the parity suites, full release checks and generated
 command-reference freshness check against that installed artifact.
 
 After the frozen install, run `bun run release:check-sdk` before tagging.
-It requires a registry version or semver range that matches the installed
-`@brew.new/sdk`. The tag workflow runs it before creating public artifacts
+Pin `@brew.new/sdk` to the exact registry version tested in the frozen install.
+A range can let a consumer keep an older SDK that lacks required exports.
+The tag workflow checks the pin before creating public artifacts
 and `prepublishOnly` repeats it for a direct npm publish. Development and
 pull request builds can use an immutable Git revision.
 

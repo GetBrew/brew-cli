@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { satisfies, validRange } from 'semver'
+import { valid } from 'semver'
 
 export function checkReleaseSdk(dependency: string, installed: unknown): void {
-  if (dependency.trim() === '' || validRange(dependency) === null) {
+  if (valid(dependency) !== dependency) {
     throw new Error(
-      'Release requires a registry version of @brew.new/sdk. Publish the SDK first, replace the source dependency and regenerate bun.lock.'
+      'Release requires an exact registry version of @brew.new/sdk. Publish the SDK first, replace the source dependency and regenerate bun.lock.'
     )
   }
   if (
@@ -14,8 +14,7 @@ export function checkReleaseSdk(dependency: string, installed: unknown): void {
     !('name' in installed) ||
     installed.name !== '@brew.new/sdk' ||
     !('version' in installed) ||
-    typeof installed.version !== 'string' ||
-    !satisfies(installed.version, dependency)
+    installed.version !== dependency
   ) {
     throw new Error(
       `Installed @brew.new/sdk does not match ${dependency}. Check bun.lock and run bun install --frozen-lockfile.`
