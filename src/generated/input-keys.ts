@@ -740,6 +740,7 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
   "POST /v1/sends": [
     "audienceId",
     "consent",
+    "delivery",
     "domainId",
     "emailId",
     "emailVersionId",
@@ -750,6 +751,7 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "replyTo",
     "scheduledAt",
     "smartSend",
+    "stopAt",
     "subject",
     "test",
     "to",

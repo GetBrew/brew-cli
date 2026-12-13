@@ -1208,6 +1208,8 @@ Send an email: a real campaign, or a safe test with --test
 - `--subject <text>` — Subject line
 - `--audience <audienceId>` — Campaign audience segment
 - `--domain <domainId>` — Verified sending domain id
+- `--gmail <connectionId>` — Send to opted-in recipients through Gmail. Copy the connection ID shown in Brew. Omit --domain.
+- `--stop-at <iso>` — Stop sending remaining Gmail messages at this ISO-8601 time
 - `--schedule-at <iso>` — Schedule the campaign for an ISO-8601 time (default: now)
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
@@ -1215,6 +1217,7 @@ Send an email: a real campaign, or a safe test with --test
 ```bash
 brew-cli emails send eml_1 --test --to you@company.com --subject "Preview"
 brew-cli emails send eml_1 --subject "Fall sale" --domain dom_1 --audience aud_1 --yes
+brew-cli emails send eml_1 --subject "Subscriber news" --gmail conn_1 --audience aud_1
 brew-cli emails send eml_1 --subject "Fall sale" --domain dom_1 --audience aud_1 --schedule-at 2026-09-01T09:00:00Z --yes
 ```
 

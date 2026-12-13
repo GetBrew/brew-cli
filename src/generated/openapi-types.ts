@@ -2162,6 +2162,19 @@ export interface components {
             };
             replyTo?: string;
             domainId?: string;
+            gmailDelivery?: {
+                /** @enum {string} */
+                provider: "gmail";
+                connectionId: string;
+            };
+            gmailProgress?: {
+                resolved: number;
+                processed: number;
+                accepted: number;
+                remaining: number;
+                nextAttemptAt?: string;
+            };
+            stopAt?: string;
             audienceId?: string;
             audienceName?: string;
             recipientCount?: number;
@@ -2269,6 +2282,11 @@ export interface components {
                 actionType?: string;
                 emailId: string;
                 emailVersionId: string;
+                delivery?: {
+                    /** @enum {string} */
+                    provider: "gmail";
+                    connectionId: string;
+                };
                 domainId?: string;
                 subject: string;
                 previewText?: string;
@@ -2578,6 +2596,11 @@ export interface components {
                     previewText?: string;
                     fromName?: string;
                     fromAddress?: string;
+                    delivery?: {
+                        /** @enum {string} */
+                        provider: "gmail";
+                        connectionId: string;
+                    };
                     domainId?: string;
                     replyTo?: string;
                     to?: unknown;
@@ -4127,6 +4150,19 @@ export interface components {
                 };
                 replyTo?: string;
                 domainId?: string;
+                gmailDelivery?: {
+                    /** @enum {string} */
+                    provider: "gmail";
+                    connectionId: string;
+                };
+                gmailProgress?: {
+                    resolved: number;
+                    processed: number;
+                    accepted: number;
+                    remaining: number;
+                    nextAttemptAt?: string;
+                };
+                stopAt?: string;
                 audienceId?: string;
                 audienceName?: string;
                 recipientCount?: number;
@@ -4261,7 +4297,13 @@ export interface components {
                 policyVersion?: string;
                 evidence?: string;
             };
-            domainId: string;
+            domainId?: string;
+            delivery?: {
+                /** @enum {string} */
+                provider: "gmail";
+                connectionId: string;
+            };
+            stopAt?: string;
             audienceId?: string;
             to?: string | string[];
             scheduledAt?: string;
@@ -4532,6 +4574,11 @@ export interface components {
                     actionType?: string;
                     emailId: string;
                     emailVersionId: string;
+                    delivery?: {
+                        /** @enum {string} */
+                        provider: "gmail";
+                        connectionId: string;
+                    };
                     domainId?: string;
                     subject: string;
                     previewText?: string;
@@ -4844,6 +4891,11 @@ export interface components {
                         previewText?: string;
                         fromName?: string;
                         fromAddress?: string;
+                        delivery?: {
+                            /** @enum {string} */
+                            provider: "gmail";
+                            connectionId: string;
+                        };
                         domainId?: string;
                         replyTo?: string;
                         to?: unknown;
@@ -4994,6 +5046,11 @@ export interface components {
                     actionType?: string;
                     emailId: string;
                     emailVersionId: string;
+                    delivery?: {
+                        /** @enum {string} */
+                        provider: "gmail";
+                        connectionId: string;
+                    };
                     domainId?: string;
                     subject: string;
                     previewText?: string;
@@ -7570,7 +7627,7 @@ export interface components {
         IntegrationsListResponse: {
             data: {
                 /** @enum {string} */
-                provider: "braze" | "brevo" | "clerk" | "customerio" | "figma" | "framer" | "slack" | "hubspot" | "typeform" | "klaviyo" | "iterable" | "postmark" | "onesignal" | "mailgun" | "sendgrid" | "mailjet" | "mailchimp" | "loops" | "stripe" | "stytch" | "supabase" | "workos" | "shopify" | "revenuecat" | "notion" | "posthog" | "webflow" | "campaignmonitor";
+                provider: "braze" | "brevo" | "clerk" | "customerio" | "figma" | "framer" | "slack" | "hubspot" | "typeform" | "klaviyo" | "iterable" | "postmark" | "onesignal" | "mailgun" | "sendgrid" | "mailjet" | "mailchimp" | "loops" | "stripe" | "stytch" | "supabase" | "workos" | "shopify" | "revenuecat" | "notion" | "posthog" | "webflow" | "campaignmonitor" | "google";
                 name: string;
                 /** @enum {string} */
                 category: "data_in" | "data_out";

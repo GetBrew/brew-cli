@@ -884,7 +884,130 @@ describe('emails send', () => {
     })
   })
 
-  it('requires --domain for a campaign send', async () => {
+  it('names the Gmail connection and deadline before sending through the SDK', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.post(SENDS_URL, async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json(
+          { sendId: 'snd_1', status: 'queued' },
+          { status: 202 }
+        )
+      })
+    )
+    const stopAt = '2099-01-01T00:00:00Z'
+    const args = [
+      'emails',
+      'send',
+      'eml_1',
+      '--subject',
+      'Newsletter',
+      '--audience',
+      'aud_1',
+      '--gmail',
+      'conn_1',
+      '--stop-at',
+      stopAt,
+    ]
+    const confirmation = await runCli(args, {
+      env: env(),
+      extraCommands: EXTRA,
+    })
+    expect(confirmation.code).toBe(4)
+    expect(confirmation.json).toMatchObject({
+      summary: expect.stringContaining('Gmail connection conn_1'),
+      confirmCommand: expect.stringContaining(stopAt),
+    })
+    expect(bodies).toEqual([])
+    const result = await runCli([...args, '--yes'], {
+      env: env(),
+      extraCommands: EXTRA,
+    })
+    expect(result.code).toBe(0)
+    expect(bodies).toEqual([
+      {
+        emailId: 'eml_1',
+        subject: 'Newsletter',
+        audienceId: 'aud_1',
+        delivery: { provider: 'gmail', connectionId: 'conn_1' },
+        stopAt,
+      },
+    ])
+  })
+
+  it('accepts Gmail delivery via stdin', async () => {
+    let body: unknown
+    server.use(
+      http.post(SENDS_URL, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(
+          { sendId: 'snd_1', status: 'queued' },
+          { status: 202 }
+        )
+      })
+    )
+    const input = {
+      subject: 'Newsletter',
+      audienceId: 'aud_1',
+      delivery: { provider: 'gmail', connectionId: 'conn_1' },
+    }
+    const result = await runCli(
+      ['emails', 'send', 'eml_1', '--input', '-', '--yes'],
+      {
+        env: env(),
+        extraCommands: EXTRA,
+        stdin: JSON.stringify(input),
+      }
+    )
+    expect(result.code).toBe(0)
+    expect(body).toEqual({ ...input, emailId: 'eml_1' })
+  })
+
+  it.each([
+    ['--gmail', 'conn_1', '--domain', 'dom_1'],
+    ['--gmail', 'conn_1', '--test', '--to', 'qa@example.com'],
+    ['--domain', 'dom_1', '--stop-at', '2099-01-01T00:00:00Z'],
+    ['--gmail', 'conn_1', '--input', '{"from":{"email":"other@example.com"}}'],
+    ['--gmail', 'conn_1', '--input', '{"smartSend":true}'],
+    ['--gmail', 'conn_1', '--stop-at', 'bad-date'],
+    ['--gmail', 'conn_1', '--stop-at', '2099-01-01'],
+    ['--gmail', 'conn_1', '--stop-at', '2099-01-01T13:30:00'],
+    [
+      '--gmail',
+      'conn_1',
+      '--schedule-at',
+      '2099-01-01T10:00:00',
+      '--stop-at',
+      '2099-01-01T12:00:00Z',
+    ],
+    [
+      '--gmail',
+      'conn_1',
+      '--schedule-at',
+      '2099-01-01T00:00:00Z',
+      '--stop-at',
+      '2098-01-01T00:00:00Z',
+    ],
+  ])('rejects incompatible Gmail settings (%j)', async (...options) => {
+    const result = await runCli(
+      [
+        'emails',
+        'send',
+        'eml_1',
+        '--subject',
+        'Newsletter',
+        '--yes',
+        ...options,
+      ],
+      {
+        env: env(),
+        extraCommands: EXTRA,
+      }
+    )
+    expect(result.code).toBe(2)
+  })
+
+  it('requires --domain or --gmail for a campaign send', async () => {
     const result = await runCli(
       ['emails', 'send', 'eml_1', '--subject', 'Fall sale', '--yes'],
       { env: env(), extraCommands: EXTRA }
