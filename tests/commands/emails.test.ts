@@ -935,6 +935,42 @@ describe('emails send', () => {
     ])
   })
 
+  it('compares Gmail instants across UTC date boundaries on leap day', async () => {
+    const scheduledAt = '2096-02-29T00:30:00+14:00'
+    const stopAt = '2096-02-28T23:45:00-08:00'
+    let body: unknown
+    server.use(
+      http.post(SENDS_URL, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(
+          { sendId: 'snd_1', status: 'queued' },
+          { status: 202 }
+        )
+      })
+    )
+    const result = await runCli(
+      [
+        'emails',
+        'send',
+        'eml_1',
+        '--subject',
+        'Newsletter',
+        '--audience',
+        'aud_1',
+        '--gmail',
+        'conn_1',
+        '--schedule-at',
+        scheduledAt,
+        '--stop-at',
+        stopAt,
+        '--yes',
+      ],
+      { env: env(), extraCommands: EXTRA }
+    )
+    expect(result.code).toBe(0)
+    expect(body).toMatchObject({ scheduledAt, stopAt })
+  })
+
   it('accepts Gmail delivery via stdin', async () => {
     let body: unknown
     server.use(
@@ -970,6 +1006,11 @@ describe('emails send', () => {
     ['--gmail', 'conn_1', '--input', '{"from":{"email":"other@example.com"}}'],
     ['--gmail', 'conn_1', '--input', '{"smartSend":true}'],
     ['--gmail', 'conn_1', '--stop-at', 'bad-date'],
+    ['--gmail', 'conn_1', '--stop-at', '2099-02-31T00:00:00Z'],
+    ['--gmail', 'conn_1', '--stop-at', '2100-02-29T12:00:00+04:00'],
+    ['--gmail', 'conn_1', '--schedule-at', '2099-04-31T23:30:00-02:00'],
+    ['--gmail', 'conn_1', '--schedule-at', '2099-01-01T24:00:00Z'],
+    ['--gmail', 'conn_1', '--stop-at', '2099-01-01T23:00:00+24:00'],
     ['--gmail', 'conn_1', '--stop-at', '2099-01-01'],
     ['--gmail', 'conn_1', '--stop-at', '2099-01-01T13:30:00'],
     [

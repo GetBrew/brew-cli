@@ -135,11 +135,13 @@ function gmailConnectionId(delivery: unknown): string | undefined {
 function gmailInstant(value: unknown, flag: string): number {
   const iso = asString(value) ?? ''
   const instant = Date.parse(iso)
+  const calendarDate = iso.slice(0, 10)
   if (
     !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(
       iso
     ) ||
-    !Number.isFinite(instant)
+    !Number.isFinite(instant) ||
+    new Date(calendarDate).toISOString().slice(0, 10) !== calendarDate
   ) {
     throw new CliUsageError(
       `${flag} requires an ISO-8601 timestamp with a UTC offset or Z.`
