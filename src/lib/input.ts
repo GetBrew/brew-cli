@@ -81,7 +81,6 @@ const UNARY_FILTERS = new Set([
   'is_false',
   'exists',
   'not_exists',
-  'is_set',
 ])
 
 export const CONTACT_FILTER_FLAGS = [
@@ -102,10 +101,11 @@ export function parseFilterFlags(
   }
   return items.map((item) => {
     const [field, operator, ...rest] = item.split(':')
+    const operand = rest.join(':')
     if (
-      !field ||
-      !operator ||
-      (rest.length === 0 && !UNARY_FILTERS.has(operator))
+      !field?.trim() ||
+      !operator?.trim() ||
+      (!UNARY_FILTERS.has(operator) && !operand.trim())
     ) {
       throw new CliUsageError(
         `--filter: expected field:operator:value (omit the value only for unary operators), received "${item}"`
@@ -114,7 +114,7 @@ export function parseFilterFlags(
     return {
       field,
       operator,
-      value: rest.join(':'),
+      value: operand,
     }
   })
 }

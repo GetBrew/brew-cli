@@ -92,11 +92,15 @@ describe('contacts search', () => {
     }
   )
 
-  it('does not turn a missing comparison value into an empty match', async () => {
-    const result = await runCli(
-      ['contacts', 'search', '--filter', 'firstName:equals'],
-      { env: env() }
-    )
+  it.each([
+    'firstName:is_set',
+    'firstName:equals',
+    'firstName:equals:',
+    'firstName:equals:   ',
+  ])('rejects an invalid filter %j before searching', async (filter) => {
+    const result = await runCli(['contacts', 'search', '--filter', filter], {
+      env: env(),
+    })
     expect(result.code).toBe(2)
     expect(result.stderr).toContain('--filter')
   })
