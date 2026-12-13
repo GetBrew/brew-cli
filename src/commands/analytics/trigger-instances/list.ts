@@ -39,7 +39,7 @@ export const analyticsTriggerInstancesListCommand = defineCommand({
     INPUT_FLAG,
   ],
   examples: [
-    'brew-cli analytics trigger-instances list --trigger tri_signup',
+    'brew-cli analytics trigger-instances list --trigger "$TRIGGER_EVENT_ID"',
     'brew-cli analytics trigger-instances list --all --json',
   ],
   run: async ({ ctx, flags }) => {

@@ -13,7 +13,8 @@ import {
 
 export const automationsTriggersCreateCommand = defineCommand({
   path: ['automations', 'triggers', 'create'],
-  summary: 'Create a trigger event (title + typed payload schema)',
+  summary:
+    'Create a trigger event (title + typed payload schema). Use the returned triggerEventId as TRIGGER_EVENT_ID',
   sdkMethod: 'automations.triggers.create',
   route: { method: 'POST', path: '/v1/automations/triggers' },
   commandClass: 'write',

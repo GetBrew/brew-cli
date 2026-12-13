@@ -22,13 +22,13 @@ export const automationsTriggersFireCommand = defineCommand({
   args: [
     {
       name: 'triggerEventId',
-      summary: 'Id of the trigger event to fire',
+      summary: 'Exact triggerEventId returned by triggers create or list',
       isRequired: true,
     },
   ],
   flags: [INPUT_FLAG, IDEMPOTENCY_FLAG],
   examples: [
-    `brew-cli automations triggers fire tri_signup --input '{"payload":{"email":"jane@example.com"}}' --yes`,
+    `brew-cli automations triggers fire "$TRIGGER_EVENT_ID" --input '{"payload":{"email":"jane@example.com"}}' --yes`,
   ],
   confirmSummary: ({ args }) =>
     `Fire trigger ${args.triggerEventId ?? ''} — starts REAL runs on every published automation listening to it.`,
