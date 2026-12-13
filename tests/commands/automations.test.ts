@@ -337,7 +337,12 @@ describe('automations triggers create', () => {
     expect(result.code).toBe(2)
   })
 
-  it('sends the title and payload schema', async () => {
+  it('sends the required email field from the trigger creation example', async () => {
+    const input =
+      automationsTriggersCreateCommand.examples[0]?.match(
+        /--input '([^']+)'/
+      )?.[1]
+    if (!input) throw new Error('Expected a trigger example with inline JSON')
     let body: unknown
     server.use(
       http.post(`${API}/v1/automations/triggers`, async ({ request }) => {
@@ -352,14 +357,14 @@ describe('automations triggers create', () => {
       '--title',
       'user.signup',
       '--input',
-      '{"payloadSchema":{"type":"object","fields":[{"key":"userId","type":"string","required":true}]}}',
+      input,
     ])
     expect(result.code).toBe(0)
     expect(body).toEqual({
       title: 'user.signup',
       payloadSchema: {
         type: 'object',
-        fields: [{ key: 'userId', type: 'string', required: true }],
+        fields: [{ key: 'email', type: 'string', required: true }],
       },
     })
   })

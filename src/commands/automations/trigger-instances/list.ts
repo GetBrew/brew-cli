@@ -35,7 +35,7 @@ export const automationsTriggerInstancesListCommand = defineCommand({
     INPUT_FLAG,
   ],
   examples: [
-    'brew-cli automations trigger-instances list --trigger tri_signup',
+    'brew-cli automations trigger-instances list --trigger "$TRIGGER_EVENT_ID"',
     'brew-cli automations trigger-instances list --all --json',
   ],
   run: async ({ ctx, flags }) => {

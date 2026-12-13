@@ -13,7 +13,8 @@ import {
 
 export const automationsTriggersCreateCommand = defineCommand({
   path: ['automations', 'triggers', 'create'],
-  summary: 'Create a trigger event (title + typed payload schema)',
+  summary:
+    'Create a trigger event (title + typed payload schema). Use the returned triggerEventId as TRIGGER_EVENT_ID',
   sdkMethod: 'automations.triggers.create',
   route: { method: 'POST', path: '/v1/automations/triggers' },
   commandClass: 'write',
@@ -24,7 +25,7 @@ export const automationsTriggersCreateCommand = defineCommand({
     IDEMPOTENCY_FLAG,
   ],
   examples: [
-    `brew-cli automations triggers create --title user.signup --input '{"payloadSchema":{"type":"object","fields":[{"key":"userId","type":"string","required":true}]}}'`,
+    `brew-cli automations triggers create --title user.signup --input '{"payloadSchema":{"type":"object","fields":[{"key":"email","type":"string","required":true}]}}'`,
   ],
   run: async ({ ctx, flags }) => {
     const base = await readJsonFlag(ctx, flags.input, '--input')

@@ -56,15 +56,16 @@ export const automationsTriggersContractGetCommand = defineCommand({
   args: [
     {
       name: 'triggerEventId',
-      summary: 'Trigger id (tri_…, or an integration composite id)',
+      summary:
+        'Exact triggerEventId returned by triggers create or list, including composite IDs',
       isRequired: true,
     },
   ],
   flags: [FORMAT_FLAG],
   examples: [
-    'brew-cli automations triggers contract get tri_signup',
-    'brew-cli automations triggers contract get tri_signup --format ts',
-    'brew-cli automations triggers contract get tri_signup --format skill --json | jq -r .content',
+    'brew-cli automations triggers contract get "$TRIGGER_EVENT_ID"',
+    'brew-cli automations triggers contract get "$TRIGGER_EVENT_ID" --format ts',
+    'brew-cli automations triggers contract get "$TRIGGER_EVENT_ID" --format skill --json | jq -r .content',
   ],
   run: async ({ ctx, args, flags }) => {
     const format = formatOption(flags.format)
@@ -91,7 +92,8 @@ export const automationsTriggersContractPutCommand = defineCommand({
   args: [
     {
       name: 'triggerEventId',
-      summary: 'Trigger id (tri_…)',
+      summary:
+        'Exact custom triggerEventId returned by triggers create or list',
       isRequired: true,
     },
   ],
@@ -104,8 +106,8 @@ export const automationsTriggersContractPutCommand = defineCommand({
     },
   ],
   examples: [
-    `brew-cli automations triggers contract put tri_signup --input '{"fields":[{"key":"email","type":"string","required":true}]}'`,
-    'brew-cli automations triggers contract put tri_signup --enforcement strict',
+    `brew-cli automations triggers contract put "$TRIGGER_EVENT_ID" --input '{"fields":[{"key":"email","type":"string","required":true}]}'`,
+    'brew-cli automations triggers contract put "$TRIGGER_EVENT_ID" --enforcement strict',
   ],
   run: async ({ ctx, args, flags }) => {
     const input = mergeInput(
@@ -156,7 +158,8 @@ export const automationsTriggersContractValidateCommand = defineCommand({
   args: [
     {
       name: 'triggerEventId',
-      summary: 'Trigger id (tri_…)',
+      summary:
+        'Exact custom triggerEventId returned by triggers create or list',
       isRequired: true,
     },
   ],
@@ -172,9 +175,9 @@ export const automationsTriggersContractValidateCommand = defineCommand({
     },
   ],
   examples: [
-    `brew-cli automations triggers contract validate tri_signup --input '{"payload":{"email":"jane@example.com"}}'`,
-    `brew-cli automations triggers contract validate tri_signup --input '{"payload":{"email":"jane@example.com"},"enforcement":"strict"}'`,
-    `brew-cli automations triggers contract validate tri_signup --input '{"payload":{"payload":{"email":"jane@example.com"}}}'`,
+    `brew-cli automations triggers contract validate "$TRIGGER_EVENT_ID" --input '{"payload":{"email":"jane@example.com"}}'`,
+    `brew-cli automations triggers contract validate "$TRIGGER_EVENT_ID" --input '{"payload":{"email":"jane@example.com"},"enforcement":"strict"}'`,
+    `brew-cli automations triggers contract validate "$TRIGGER_EVENT_ID" --input '{"payload":{"payload":{"email":"jane@example.com"}}}'`,
   ],
   run: async ({ ctx, args, flags }) => {
     const input = mergeInput(
