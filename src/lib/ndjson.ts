@@ -1,4 +1,4 @@
-import { assertPaginationProgress, type Page } from './paginate'
+import { type Page, walkPages } from './paginate'
 import type { CliContext } from './types'
 
 async function writePage(
@@ -43,27 +43,27 @@ export async function streamNdjson(
   fetchPage: (cursor: string | undefined) => Promise<Page<unknown>>,
   start: string | undefined
 ): Promise<void> {
-  const fetchedCursors = new Set<string>()
-  let cursor = start
+  let rowsWritten = 0
+  let pagesWritten = 0
   let rowsFetched = 0
   let pagesFetched = 0
-  for (;;) {
-    ctx.signal.throwIfAborted()
-    const page = await fetchPage(cursor)
-    ctx.signal.throwIfAborted()
-    const next = page.pagination?.cursor ?? null
-    assertPaginationProgress({
-      ctx,
-      fetchedCursors,
-      cursor,
-      next,
-      rowsFetched: rowsFetched + page.data.length,
-      pagesFetched: pagesFetched + 1,
+  try {
+    for await (const page of walkPages(ctx, fetchPage, start)) {
+      rowsFetched = page.rowsFetched
+      pagesFetched = page.pagesFetched
+      ctx.signal.throwIfAborted()
+      await writePage(ctx, page.data)
+      rowsWritten = rowsFetched
+      pagesWritten = pagesFetched
+    }
+  } catch (error) {
+    const drain = ctx.transport.drain()
+    ctx.transport.setDrain({
+      rowsFetched: drain?.rowsFetched ?? rowsFetched,
+      pagesFetched: drain?.pagesFetched ?? pagesFetched,
+      rowsWritten,
+      pagesWritten,
     })
-    await writePage(ctx, page.data)
-    rowsFetched += page.data.length
-    pagesFetched++
-    if (next === null) return
-    cursor = next
+    throw error
   }
 }
