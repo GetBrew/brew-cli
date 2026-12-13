@@ -1707,7 +1707,7 @@ Create a trigger event (title + typed payload schema)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
 ```bash
-brew-cli automations triggers create --title user.signup --input '{"payloadSchema":{"type":"object","fields":[{"key":"userId","type":"string","required":true}]}}'
+brew-cli automations triggers create --title user.signup --input '{"payloadSchema":{"type":"object","fields":[{"key":"email","type":"string","required":true}]}}'
 ```
 
 ### brew-cli automations triggers ensure-brew-event
