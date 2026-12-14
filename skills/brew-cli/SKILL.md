@@ -1,6 +1,6 @@
 ---
 name: brew-cli
-description: Use brew-cli to work with the same email designs your team reviews on Brew’s shared canvas. Read comments, edit drafts, send tests and check campaign results through the Brew API. Use for Brew contacts, audiences, automations, domains, analytics and API verification, including local development.
+description: Use brew-cli to work with the same email designs your team reviews on Brew's shared canvas. Read comments, edit drafts, send tests and check campaign results through the Brew API. Use for Brew contacts, audiences, automations, domains, analytics and API verification, including local development.
 ---
 
 # brew-cli for agents

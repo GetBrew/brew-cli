@@ -5,10 +5,10 @@ Official CLI for the Brew API. Teams and agents can edit emails on a shared canv
 Generated from the command registry with `bun run docs:commands`.
 
 164 commands. Reads fetch data. Writes change it.
-Check the operation’s replay policy before retrying a write.
+Check the operation's replay policy before retrying a write.
 Destructive commands prompt for confirmation on a TTY. Otherwise they
 exit with code 4 and return a JSON envelope with a `confirmCommand`.
-Use `--yes` only after approval. Test sends skip confirmation.
+Use `--yes` only after approval. `brew-cli emails send --test` skips confirmation.
 
 ## Global flags
 
