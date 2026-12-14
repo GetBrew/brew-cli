@@ -1,7 +1,7 @@
 {
   "name": "@brew.new/cli",
   "version": "0.19.0",
-  "description": "Official agent-first command-line interface for the Brew public API.",
+  "description": "Official CLI for the Brew API. Teams and agents can edit emails on a shared canvas, send campaigns and track clicks.",
   "license": "MIT",
   "author": "Brew",
   "homepage": "https://github.com/GetBrew/brew-cli#readme",
@@ -18,6 +18,8 @@
     "cli",
     "email",
     "marketing",
+    "email-marketing",
+    "email-design",
     "agent",
     "api"
   ],

@@ -1,5 +1,5 @@
 import { SDK_SKIP_LIST, SPEC_SKIP_LIST } from '../skip-list'
-import { CLI_NAME, CLI_VERSION } from '../version'
+import { CLI_DESCRIPTION, CLI_NAME, CLI_VERSION } from '../version'
 import { type CommandMetadata, GLOBAL_FLAGS } from './define-command'
 
 export function buildManifest({
@@ -9,6 +9,7 @@ export function buildManifest({
 }): Record<string, unknown> {
   return {
     name: CLI_NAME,
+    description: CLI_DESCRIPTION,
     version: CLI_VERSION,
     baseUrlDefault: 'https://brew.new/api',
     env: {

@@ -1,15 +1,15 @@
 # brew-cli
 
-Official agent-first command-line interface for the [Brew](https://brew.new)
-public API — manage contacts, email designs, campaigns, automations,
-audiences, domains, and analytics from the terminal, a script, or an AI
-agent.
+The official CLI for the [Brew API](https://docs.brew.new/api-reference/overview).
 
-Built as a thin shell over [`@brew.new/sdk`](https://www.npmjs.com/package/@brew.new/sdk):
-the SDK carries the typed transport (retries, idempotency, error
-envelopes, types generated from the canonical OpenAPI spec), the CLI adds
-the command surface and the agent contract. One source of truth end to
-end: Zod contracts → OpenAPI → SDK → CLI, drift-gated at every hop.
+[Brew](https://brew.new) is marketing infrastructure for teams and their AI
+agents. You share an infinite canvas for comparing drafts side by side,
+leaving comments and refining the design together. Email is the first
+channel you can send through Brew.
+
+Give your agent the ID of a design on the canvas. From the terminal it can
+read your team's comments, revise that email and send a test. After the
+campaign goes out, use the same ID to see which sends got clicks.
 
 ## Install
 
@@ -22,27 +22,39 @@ npx @brew.new/cli --help
 brew install getbrew/tap/brew-cli
 ```
 
-Prebuilt binaries for macOS (arm64/x64), Linux (x64/arm64), and Windows
-are attached to every [GitHub Release](https://github.com/GetBrew/brew-cli/releases).
+Each [GitHub release](https://github.com/GetBrew/brew-cli/releases) includes
+binaries for macOS (arm64/x64), Linux (x64/arm64) and Windows.
 
 ## Quick start
+
+Create a key for your brand at [brew.new/settings/api](https://brew.new/settings/api).
+Sign in and find a saved design.
 
 ```bash
 brew-cli login
 brew-cli doctor
 brew-cli whoami
-brew-cli contacts search --filter email:equals:jane@example.com
-brew-cli emails list --limit 10
-brew-cli emails send em_123 --test --to you@company.com
-brew-cli content upload-image ./logo.png
+brew-cli emails list --status ready --limit 10
 ```
 
-Every command supports `--json` (automatic when stdout is piped), prints
-data on stdout and progress on stderr, and documents itself:
+Replace `em_123` with an ID from that list. Read the draft, check for open
+comments and look up past sends. These commands leave the design untouched.
 
 ```bash
-brew-cli emails send --help
+brew-cli emails get em_123 --include text,links,versions
+brew-cli emails comments list em_123 --include messages
+brew-cli sends list --email em_123 --json
 ```
+
+To test the design, replace the address below with your own brand member
+address. This delivers a real email to that address only.
+
+```bash
+brew-cli emails send em_123 --test --to you@company.com --subject "Launch preview"
+```
+
+Use `brew-cli emails send --help` for campaign options and
+`brew-cli docs --agent` for the full command manifest.
 
 ## Authentication
 
@@ -52,145 +64,136 @@ brew-cli emails send --help
 | 2 | `BREW_API_KEY` environment variable |
 | 3 | `~/.config/brew-cli/config.json` (written by `brew-cli login`, mode 0600) |
 
-Keys are created at [brew.new/settings/api](https://brew.new/settings/api).
-A key is scoped either to ONE brand or to the whole organization.
-Organization-scoped keys must name a brand on brand-scoped commands:
-`--brand <brandId>`, `BREW_BRAND_ID`, or `brew-cli config set brandId …`.
-Other environments: `--api-url http://localhost:3000/api` or
-`BREW_API_URL`.
+A key covers one brand or the whole organization. With an organization key,
+select a brand for brand-specific commands using `--brand <brandId>`,
+`BREW_BRAND_ID` or `brew-cli config set brandId …`.
+
+For local development, set `--api-url http://localhost:3000/api` or
+`BREW_API_URL`. The default is production.
 
 ## Agent contract
 
-Designed for AI agents as first-class users:
-
-- **Structured everything** — `--json` prints API envelopes verbatim;
-  auto-enabled when stdout is not a TTY. Errors are JSON envelopes on
-  stderr with stable `code`s, the `x-request-id`, and `details` when
-  the API names the offending fields (a trigger fire's `400 INVALID_PAYLOAD`).
-- **Semantic exit codes** — `0` ok · `1` API/runtime · `2` usage ·
-  `3` auth · `4` confirmation required · `130` interrupted (SIGINT) ·
+- **Output.** `--json` prints API envelopes verbatim. It's automatic when
+  stdout isn't a TTY. Data goes to stdout and progress goes to stderr.
+  Errors on stderr include a stable `code`, the request ID and any field
+  `details` the API provides.
+- **Exit codes.** `0` success · `1` API/runtime · `2` usage · `3` auth ·
+  `4` confirmation required · `130` interrupted (SIGINT) ·
   `143` terminated (SIGTERM). After printing its envelope an interrupted
   CLI re-raises the signal, so a shell loop around it stops too.
-- **Every request is bounded** — the deadline covers the response body,
-  not only the headers. `--timeout <duration>` (`90s`, `1500ms`, `5m`)
-  caps the whole command, retries and `--all` pages included; long-running
-  commands (`emails generate`, `content gif`, …) default to the SDK's own
-  per-call budget. `--max-retries <n>` tunes the retry loop. Ctrl-C stops
-  a request wherever it is.
-- **Replay, don't repeat** — the API keeps working after the CLI
-  disconnects, so a write that timed out, lost its connection or was
-  interrupted may still complete. When replay is supported, its envelope
-  carries the original `idempotencyKey` and a `retryCommand` that recovers
-  the first attempt's result. Use that command when present. The replay
-  needs the API's idempotency store: while it is
-  degraded, writes other than sends run without it, so for a write that
-  must not happen twice (creating a brand, say) pass `--max-retries 0` and
-  check whether it landed before you re-run it.
-- **Confirmation protocol** — irreversible commands (sends, deletes,
-  trigger fires) never hang waiting for input: non-interactive callers
-  get exit `4` plus a JSON envelope containing a ready-to-run
-  `confirmCommand`; pass `--yes` to proceed. Humans on a TTY get a y/N
-  prompt. Test sends (`emails send --test`) skip the gate.
-- **Saved email recovery** — `409 EMAIL_RESULT_UNAVAILABLE` means the
-  generation or edit committed. Do not repeat the write. Read the exact
-  saved result using `error.details.emailId` and `emailVersionId`:
+  Unknown commands exit with code 2.
+- **Deadlines.** `--timeout <duration>` (`90s`, `1500ms`, `5m`) covers
+  the response body, retries and every `--all` page. Long commands like
+  `emails generate` and `content gif` default to the SDK's per-call timeout.
+  Use `--max-retries <n>` to limit retries or Ctrl-C to stop waiting.
+- **Confirmation.** Destructive commands such as campaign sends and
+  deletes prompt for confirmation on a TTY. In scripts, exit 4 includes
+  a `confirmCommand` in the JSON envelope. Use `--yes` only after approval.
+- **Tests.** `emails send --test` skips the prompt.
+- **Discovery.** `brew-cli docs --agent` prints the local manifest of
+  commands, flags, classes, routes, environment variables and exit codes.
+  `brew-cli docs api` fetches the live `GET /v1/help` catalog.
+  Use `brew-cli api <method> <path>` for operations without a dedicated command.
+- **Input.** Pass bodies with `--input <json|->` and files with
+  `--file <path|->`. Files and stdin must be UTF-8. Invalid bytes, such as
+  a Windows-1252 character in a CSV, cause exit 2 before upload.
+
+### Recover a write
+
+Brew can finish a write after a timeout, interruption or lost connection.
+If the error envelope includes a `retryCommand`, it uses the original
+`idempotencyKey` to recover the result. Keep the same key across process
+restarts on operations that support replay.
+
+If the API's idempotency store is degraded, writes other than sends can
+proceed without replay protection. For writes that must happen once, such
+as creating a brand, pass `--max-retries 0`. Check the result before retrying.
+
+- **Saved email.** `409 EMAIL_RESULT_UNAVAILABLE` means the generation or
+  edit committed. Do not repeat the write. Use `error.details.emailId` and
+  `emailVersionId` to retrieve it with
   `brew-cli emails get <emailId> --email-version-id <emailVersionId> --include html`.
-  The error preserves these identifiers and the API's recovery guidance.
-- **Image upload recovery** — if `content upload-image` fails during
-  finalization, its error preserves `uploadId` and `idempotencyKey`. The
-  recovery command calls `content add-image --upload-id <original-id>`
-  with the original key and brand; it never repeats the file helper.
-  This also covers finalization timeouts and interrupts. An earlier
-  upload-opening or byte-upload failure has no finalization recovery command.
-- **No fuzzy matching** — unknown commands fail hard with exit 2.
-- **Machine-readable discovery** — `brew-cli docs --agent` prints the
-  full manifest (commands, flags, classes, routes, env, exit codes);
-  `brew-cli docs api` fetches the live `GET /v1/help` catalog;
-  `brew-cli api <method> <path>` is the raw escape hatch for anything
-  the CLI has no dedicated command for yet.
-- **Pipes and stdin** — `--input <json|->` and `--file <path|->`
-  everywhere bodies or files are needed; `--all` drains cursor
-  pagination; `--idempotency-key` makes retries safe across process
-  restarts. Files and stdin are read as UTF-8; bytes that are not UTF-8
-  (such as Excel's default Windows-1252 "CSV") exit 2 before anything is
-  sent, instead of reaching Brew as `�`.
+- **Image upload.** If `content upload-image` fails during finalization,
+  the error preserves `uploadId` and `idempotencyKey`. Its recovery command
+  calls `content add-image --upload-id <original-id>` with the original
+  key and brand, even after a timeout or interruption. A failure opening
+  the upload or transferring bytes has no finalization recovery command.
 
-Filtered list pages can be empty while more pages remain. Follow their cursor
-or use `--all`. When `--all` receives a repeated or cyclic cursor, it exits with code 1 and
-`CLI_PAGINATION` on stderr. It emits no truncated success payload. Error details
-include the fetched page and item counts; a cyclic cursor is not offered as a
-resume point. This also covers resumed lists and a comment thread's older
-message slices. Empty pages with an advancing cursor continue normally.
+### Read multiple pages
 
-For large contact exports, `brew-cli contacts list --all --ndjson` writes one
-JSON object per line as each page arrives. It waits for stdout before reading
-the next page. Omit `--json` in this mode. A failed stream may leave partial
-output, so check the exit code before using the file. Restart with a fresh
-output file and the original flags after a failure. In a pipeline, inspect
-`error.progress` on stderr. `rowsFetched` and `pagesFetched` count API
-results. `rowsWritten` and `pagesWritten` count only fully written pages,
-including empty pages. A failed write can leave a partial line. These
-counters cannot tell you what a downstream process saved.
+Filtered list pages can be empty while more pages remain. Follow their
+cursor or use `--all`. This includes resumed lists and older messages
+in a comment thread.
+
+A repeated or cyclic cursor makes `--all` exit with code 1 and
+`CLI_PAGINATION` on stderr. Error details include the fetched page and
+item counts. The CLI never offers a cyclic cursor as a resume point or
+reports a truncated result as successful.
+
+For large exports, `brew-cli contacts list --all --ndjson` writes one
+JSON object per line as each page arrives. It waits for stdout before
+reading the next page. Omit `--json` in this mode.
+
+A failed stream can leave partial output, including a partial line.
+Check the exit code before using the file. Restart with a fresh output
+file and the original flags after a failure.
+
+In a pipeline, inspect `error.progress` on stderr.
+
+`rowsFetched` and
+`pagesFetched` count API results. `rowsWritten` and `pagesWritten` count
+only fully written pages, including empty pages. These counters cannot
+tell you what a downstream process saved.
 
 ## Command reference
 
-The full generated reference lives in
-[`docs/commands/README.md`](./docs/commands/README.md). Resource groups:
-`contacts`, `fields`, `emails` (+ `groups`, `comments`), `sends`,
-`audiences`, `automations` (+ `triggers`, `runs`, `audience-runs`,
-`trigger-instances`), `analytics`, `insights`, `brand`, `brands`, `content`,
-`templates`, `flows`, `chats`, `notifications`, `integrations` (+ `events`), plus
-`canvas sessions` and `login`/`logout`/`whoami`/`config`/`usage`/`health`/`docs`/`api`.
+The [generated command reference](./docs/commands/README.md) lists every
+command with flags and examples. Use `<group> get <id>` for a single
+record. An unknown ID returns the API's typed `404`.
 
-For an embedded editor, create brands with an organization-scoped key,
-poll `brands get <brandId>` until `ready: true`, then use `--brand <brandId>`
-to generate or import emails and create scoped `canvas sessions` grants.
-Keep API keys on the host's backend; pass only the scoped session credentials
-to the browser. See the [white-label integration guide](https://docs.brew.new/sdks/typescript/white-label-email-editor)
-for the complete SDK and host authorization flow. Imports accept HTML, MJML,
-JSX, and saved EML messages; JSON output includes the import's `assetReport`
-with asset counts and warnings.
+`notifications list` and `emails comments list` are list-only. Read one
+thread with `emails comments list <emailId> --comment-id <id>`.
 
-`emails generate --lang <code>` names the language of the copy (ISO 639-1, or
-`zh-Hans` / `zh-Hant`); omit it and Brew detects it. `emails edit <emailId>
---lang <code>` sets it without an AI run, and Brew keeps that value from then
-on; `--clear-lang` clears it so Brew reads the language again. `emails get`
-returns it as `lang`.
+**Embed the canvas.** Create brands with an organization key and poll
+`brands get <brandId>` until `ready: true`. Use `--brand <brandId>` to
+generate or import emails and create scoped `canvas sessions` grants.
 
-Every collection with ids to look up has a real detail read — `<group> get
-<id>` returns the bare row, and an unknown id surfaces the API's own typed
-`404`. `notifications list` and `emails comments list` are list-only (one
-comment thread is `emails comments list <emailId> --comment-id <id>`).
+Keep API keys on your backend. Pass only scoped session credentials to
+the browser. See the [integration guide](https://docs.brew.new/sdks/typescript/white-label-email-editor)
+for the SDK and host authorization flow.
 
-## How this repo stays in sync with the API, MCP, and SDK
+**Import designs.** Imports accept HTML, MJML, JSX and saved EML messages.
+The JSON result includes an `assetReport` with asset counts and warnings.
 
-The app repo's Zod contracts generate the OpenAPI spec, which is mirrored
-into this repo (`openapi/public-api-v1.yaml`) and the SDK byte for byte.
-Two parity tests gate CI here:
+**Choose a language.** Use `emails generate --lang <code>` (ISO 639-1,
+`zh-Hans` or `zh-Hant`) or let Brew detect the language.
+`emails edit <emailId> --lang <code>` sets it without an AI run.
+Read the saved `lang` with `emails get` or use `--clear-lang` to resume detection.
 
-- **SDK parity** walks the installed `@brew.new/sdk` client and fails if
-  any method lacks a command or a reviewed skip entry — so an SDK upgrade
-  that ships new surface fails the build until the CLI ships it too.
-- **Spec parity** walks the vendored spec and fails on any operation
-  without a command route or a reviewed skip — including operations the
-  SDK itself has not wrapped yet, making this repo the outermost
-  completeness sentinel of the whole chain.
-- **The nightly spec-drift sentinel** downloads the live published spec
-  and diffs it against the vendored copy, opening a labeled issue the day
-  the real API grows past this CLI.
-- **`brew-cli doctor`** closes the loop at runtime: it diffs the installed
-  command surface against the server's live `GET /v1/help` catalog and
-  exit-codes the verdict, so agents can gate work on a current, authed,
-  in-sync CLI. Agents: see [`skills/brew-cli/SKILL.md`](./skills/brew-cli/SKILL.md).
+## How this repo stays in sync with the API and SDK
 
-Contributor guide: [`AGENTS.md`](./AGENTS.md) · Release process:
-[`RELEASING.md`](./RELEASING.md).
+The CLI uses [`@brew.new/sdk`](https://www.npmjs.com/package/@brew.new/sdk)
+for typed requests, retries and errors. The app's Zod contracts generate
+the OpenAPI spec. Both repositories mirror it in `openapi/public-api-v1.yaml`.
+
+- **SDK parity** checks every installed SDK method for a matching command
+  or a reviewed exception.
+- **Spec parity** checks every operation, including routes without an SDK
+  method, for a command or reviewed exception.
+- **Nightly spec check** compares the live spec with the local copy and
+  opens an issue if they differ.
+- **`brew-cli doctor`** checks the installed CLI against the live
+  `GET /v1/help` catalog. It checks authentication when a key is present.
+  See the [agent skill](./skills/brew-cli/SKILL.md) for exit codes and recipes.
 
 Development and release checks use Bun from `package.json#packageManager`.
 With Python 3.10+ and pip installed, run `bun install` followed by
 `bun run comments:setup` before lint or release validation.
-Command metadata is supplied by CLI composition to `docs` and `doctor`; these
-handlers do not import the live registry.
+
+The CLI passes command metadata to `docs` and `doctor` when it builds
+the command tree. Neither handler imports the live registry.
+
+[Contributor guide](./AGENTS.md) · [Release process](./RELEASING.md)
 
 ## License
 
