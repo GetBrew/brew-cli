@@ -98,11 +98,11 @@ export const brandGetImagesCommand = defineCommand({
       })
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderAssets(rows),
+        human: () => renderAssets(rows),
       }
     }
     const result = await page(undefined)
-    return { data: result, human: renderAssets(result.data) }
+    return { data: result, human: () => renderAssets(result.data) }
   },
 })
 

@@ -83,7 +83,7 @@ export const integrationsEventsListCommand = defineCommand({
           sources: sources ?? [],
           pagination: { cursor: null, hasMore: false },
         },
-        human: renderEvents(rows, null),
+        human: () => renderEvents(rows, null),
       }
     }
     const page = await events.list(
@@ -91,10 +91,11 @@ export const integrationsEventsListCommand = defineCommand({
     )
     return {
       data: page,
-      human: renderEvents(
-        page.data,
-        page.pagination.hasMore ? page.pagination.cursor : null
-      ),
+      human: () =>
+        renderEvents(
+          page.data,
+          page.pagination.hasMore ? page.pagination.cursor : null
+        ),
     }
   },
 })

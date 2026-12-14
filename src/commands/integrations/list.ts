@@ -27,7 +27,7 @@ export const integrationsListCommand = defineCommand({
     const cursor = flagString(flags.cursor)
     if (limit === undefined && cursor === undefined && flags.all !== true) {
       const result = await ctx.client().integrations.list()
-      return { data: result, human: renderIntegrations(result.data) }
+      return { data: result, human: () => renderIntegrations(result.data) }
     }
     const page = (after: string | undefined) =>
       rawRequest<IntegrationsPage>(ctx, {
@@ -42,11 +42,11 @@ export const integrationsListCommand = defineCommand({
       const rows = await collectAll(ctx, page, { cursor })
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderIntegrations(rows),
+        human: () => renderIntegrations(rows),
       }
     }
     const result = await page(cursor)
-    return { data: result, human: renderIntegrations(result.data) }
+    return { data: result, human: () => renderIntegrations(result.data) }
   },
 })
 

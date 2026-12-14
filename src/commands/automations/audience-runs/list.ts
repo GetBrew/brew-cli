@@ -63,7 +63,10 @@ export const automationsAudienceRunsListCommand = defineCommand({
       inputField(base, 'audienceRunId')
     if (audienceRunId !== undefined) {
       const row = await audienceRuns.get(audienceRunId)
-      return { data: singleRowPage(row), human: renderAudienceRuns([row]) }
+      return {
+        data: singleRowPage(row),
+        human: () => renderAudienceRuns([row]),
+      }
     }
     const input = mergeInput(base, {
       automationId:
@@ -86,13 +89,13 @@ export const automationsAudienceRunsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderAudienceRuns(rows),
+        human: () => renderAudienceRuns(rows),
       }
     }
     const result = await audienceRuns.list(
       asSdkInput<ListAudienceRunsInput>(input)
     )
-    const human =
+    const human = () =>
       result.data.length === 0 &&
       result.pagination.hasMore &&
       result.pagination.cursor !== null

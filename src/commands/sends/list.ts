@@ -1,5 +1,5 @@
 import type { ListSendsInput } from '@brew.new/sdk'
-import { defineCommand } from '../../lib/define-command'
+import { type CommandOutcome, defineCommand } from '../../lib/define-command'
 import {
   asSdkInput,
   flagInt,
@@ -90,7 +90,7 @@ export async function listSends(
   ctx: CliContext,
   input: Record<string, unknown>,
   followCursor: boolean
-): Promise<{ data: unknown; human: string }> {
+): Promise<CommandOutcome> {
   const sends = ctx.client().sends
   if (followCursor) {
     const rows = await collectAll(
@@ -106,11 +106,11 @@ export async function listSends(
     )
     return {
       data: { data: rows, pagination: { cursor: null, hasMore: false } },
-      human: renderSends(rows),
+      human: () => renderSends(rows),
     }
   }
   const result = await sends.list(asSdkInput<ListSendsInput>(input))
-  return { data: result, human: renderSends(result.data) }
+  return { data: result, human: () => renderSends(result.data) }
 }
 
 export function renderSends(rows: ReadonlyArray<unknown>): string {

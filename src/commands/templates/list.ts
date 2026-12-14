@@ -88,17 +88,20 @@ export const templatesListCommand = defineCommand({
       )
     }
     if (flags.all === true) {
-      const rows = await collectAll<unknown>(ctx, (cursor) =>
-        templates.list(
-          asSdkInput<ListTemplateRowsInput>({
-            ...input,
-            ...(cursor === undefined ? {} : { cursor }),
-          })
-        )
+      const rows = await collectAll<unknown>(
+        ctx,
+        (cursor) =>
+          templates.list(
+            asSdkInput<ListTemplateRowsInput>({
+              ...input,
+              ...(cursor === undefined ? {} : { cursor }),
+            })
+          ),
+        { cursor: flagString(input.cursor) }
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderTemplates(rows),
+        human: () => renderTemplates(rows),
       }
     }
     const result: unknown = await templates.list(
@@ -107,9 +110,10 @@ export const templatesListCommand = defineCommand({
     const page = result as { data?: unknown }
     return {
       data: result,
-      human: Array.isArray(page.data)
-        ? renderTemplates(page.data)
-        : renderCount(result as TemplatesCountResponse),
+      human: () =>
+        Array.isArray(page.data)
+          ? renderTemplates(page.data)
+          : renderCount(result as TemplatesCountResponse),
     }
   },
 })

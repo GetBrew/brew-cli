@@ -71,11 +71,11 @@ export const audiencesListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderAudiences(rows),
+        human: () => renderAudiences(rows),
       }
     }
     const result = await audiences.list(asSdkInput<ListAudiencesInput>(input))
-    return { data: result, human: renderAudiences(result.data) }
+    return { data: result, human: () => renderAudiences(result.data) }
   },
 })
 

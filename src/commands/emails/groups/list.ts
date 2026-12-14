@@ -46,11 +46,11 @@ export const emailsGroupsListCommand = defineCommand({
       })
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderEmailGroups(rows),
+        human: () => renderEmailGroups(rows),
       }
     }
     const result = await fetchPage(undefined)
-    return { data: result, human: renderEmailGroups(result.data) }
+    return { data: result, human: () => renderEmailGroups(result.data) }
   },
 })
 

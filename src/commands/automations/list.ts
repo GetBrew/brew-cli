@@ -58,13 +58,13 @@ export const automationsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderAutomations(rows),
+        human: () => renderAutomations(rows),
       }
     }
     const result = await automations.list(
       asSdkInput<ListAutomationsInput>(input)
     )
-    return { data: result, human: renderAutomations(result.data) }
+    return { data: result, human: () => renderAutomations(result.data) }
   },
 })
 

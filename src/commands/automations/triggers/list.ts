@@ -49,7 +49,7 @@ export const automationsTriggersListCommand = defineCommand({
       inputField(base, 'triggerEventId')
     if (triggerEventId !== undefined) {
       const row = await triggers.get(triggerEventId)
-      return { data: singleRowPage(row), human: renderTriggers([row]) }
+      return { data: singleRowPage(row), human: () => renderTriggers([row]) }
     }
     const input = mergeInput(base, {
       limit: flagInt(flags.limit, '--limit'),
@@ -69,11 +69,11 @@ export const automationsTriggersListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderTriggers(rows),
+        human: () => renderTriggers(rows),
       }
     }
     const result = await triggers.list(asSdkInput<ListTriggersInput>(input))
-    return { data: result, human: renderTriggers(result.data) }
+    return { data: result, human: () => renderTriggers(result.data) }
   },
 })
 
