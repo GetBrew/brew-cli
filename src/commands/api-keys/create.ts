@@ -14,7 +14,7 @@ import {
 export const apiKeysCreateCommand = defineCommand({
   path: ['api-keys', 'create'],
   summary:
-    'Mint an API key; the plaintext `key` is returned ONCE — this output is the only copy',
+    'Create a key in Settings → API as an organization admin. This endpoint rejects CLI credentials.',
   sdkMethod: 'apiKeys.create',
   route: { method: 'POST', path: '/v1/api-keys' },
   commandClass: 'write',
@@ -23,7 +23,7 @@ export const apiKeysCreateCommand = defineCommand({
     {
       flag: '--permissions <scopes...>',
       summary:
-        'all | contacts | emails | automations | transactional | domains | sends | audiences | brands (default: all)',
+        'all | contacts | emails | automations | transactional | domains | sends | audiences | brands | product_events (default: all)',
     },
     {
       flag: '--brand-id <brandId>',

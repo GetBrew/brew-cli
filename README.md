@@ -138,9 +138,25 @@ The full generated reference lives in
 [`docs/commands/README.md`](./docs/commands/README.md). Resource groups:
 `contacts`, `fields`, `emails` (+ `groups`, `comments`), `sends`,
 `audiences`, `automations` (+ `triggers`, `runs`, `audience-runs`,
-`trigger-instances`), `analytics`, `insights`, `brand`, `brands`, `content`,
+`trigger-instances`), `product-events`, `analytics`, `insights`, `brand`, `brands`, `content`,
 `templates`, `flows`, `chats`, `notifications`, `integrations` (+ `events`), plus
 `canvas sessions` and `login`/`logout`/`whoami`/`config`/`usage`/`health`/`docs`/`api`.
+
+For product analytics, ask an organization admin to create a brand-scoped
+`product_events` key under **Settings → API**. Set `BREW_API_KEY` on the
+server. For an organization-wide key, select a brand with `--brand <brandId>`.
+This example records an anonymous event in the selected brand.
+
+```sh
+brew-cli product-events track --event trial_started --event-id trial_123 --anonymous-id visitor_42 --json
+```
+
+Use a new event ID for each occurrence and reuse it for retries. Check
+`rejected` and each entry in `results` even on HTTP success. Acceptance
+means queued. `product-events batch` accepts 1 to 100 events in a JSON
+object with an `events` array. `identify` links an authenticated user ID
+to browser history without granting marketing consent. Give the short-lived
+`identity-token` result only to the authenticated browser it belongs to.
 
 For an embedded editor, create brands with an organization-scoped key,
 poll `brands get <brandId>` until `ready: true`, then use `--brand <brandId>`

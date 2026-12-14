@@ -34,7 +34,7 @@ installed SDK dependency is declared in `package.json`.
 
 ### SDK Source Dependency Gate
 
-Integration events, image import and animation depend on SDK methods
+Product events, integration events, image import and animation depend on SDK methods
 in the immutable source dependency declared by `package.json`. That manifest
 and `bun.lock` own the current pin; do not copy it into release instructions.
 
@@ -43,6 +43,13 @@ packed SDK. Before publishing the CLI, publish an SDK version containing those
 methods, replace the source dependency with the actual registry version and
 regenerate `bun.lock`. Run the parity suites, full release checks and generated
 command-reference freshness check against that installed artifact.
+
+The `product-events` commands require the SDK 13.5.0 `productEvents` methods
+`track`, `trackBatch`, `identify` and `createIdentityToken`. Keep the same
+event IDs and retry keys for repeated writes. The token command must issue
+one request without an idempotency key, even when `--max-retries` is set.
+Run `bun run parity` and `bun run test -- tests/commands/product-events.test.ts`
+against the published SDK pin.
 
 After the frozen install, run `bun run release:check-sdk` before tagging.
 Pin `@brew.new/sdk` to the exact registry version tested in the frozen install.

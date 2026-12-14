@@ -2,7 +2,7 @@
 
 Generated from the command registry with `bun run docs:commands`.
 
-164 commands. Classes: read (always safe), write
+168 commands. Classes: read (always safe), write
 (mutating, retry-safe), destructive (irreversible — the confirmation
 protocol applies: interactive y/N on a TTY, exit 4 + JSON envelope with
 a `confirmCommand` otherwise, `--yes` to proceed).
@@ -127,6 +127,10 @@ a `confirmCommand` otherwise, `--yes` to proceed).
 | `brew-cli automations audience-runs control` | destructive | — | Pause, resume, or cancel an in-flight manual-audience run (0.6 form of `audience-runs pause|resume|cancel`) |
 | `brew-cli automations trigger-instances list` | read | `GET /v1/automations/trigger-instances` | List fired-trigger instances (the inbound-fire audit log); each row carries a lifecycle `state` |
 | `brew-cli automations trigger-instances get` | read | `GET /v1/automations/trigger-instances/{triggerInstanceId}` | Fetch one fired-trigger instance by id — the bare row, with its lifecycle `state` and the runs it started |
+| `brew-cli product-events track` | write | `POST /v1/product-events` | Record one product event with a user or anonymous ID using a server key with product_events permission |
+| `brew-cli product-events batch` | write | `POST /v1/product-events/batch` | Record 1 to 100 product events and inspect per-event results |
+| `brew-cli product-events identify` | write | `POST /v1/product-events/identify` | Identify a verified product user with optional profile traits |
+| `brew-cli product-events identity-token` | write | `POST /v1/product-events/identity-token` | Issue a short-lived browser token for a verified user and session (single attempt, no replay) |
 | `brew-cli analytics overview` | read | `GET /v1/analytics/overview` | Brand overview: totals, rates, timeseries (default last 7 days) |
 | `brew-cli analytics campaigns` | read | `GET /v1/sends` | Lifetime per-campaign KPIs (`sends list --kind campaign`; stats ride each row) |
 | `brew-cli analytics automations` | read | `GET /v1/analytics/automations` | Windowed per-automation performance + totals |
@@ -145,7 +149,7 @@ a `confirmCommand` otherwise, `--yes` to proceed).
 | `brew-cli brands get` | read | `GET /v1/brands/{brandId}` | One brand's lifecycle state (the extraction polling endpoint) |
 | `brew-cli brands create` | write | `POST /v1/brands` | Create a brand and start async extraction (needs an ORGANIZATION-scoped key); poll `brands get` until ready |
 | `brew-cli api-keys list` | read | `GET /v1/api-keys` | List API keys in the organization (already-redacted `keyPreview`, never the secret) |
-| `brew-cli api-keys create` | write | `POST /v1/api-keys` | Mint an API key; the plaintext `key` is returned ONCE — this output is the only copy |
+| `brew-cli api-keys create` | write | `POST /v1/api-keys` | Create a key in Settings → API as an organization admin. This endpoint rejects CLI credentials. |
 | `brew-cli api-keys delete` | destructive | `DELETE /v1/api-keys/{keyId}` | Revoke an API key |
 | `brew-cli domains list` | read | `GET /v1/domains` | List sending domains with verification state and DNS records |
 | `brew-cli domains get` | read | `GET /v1/domains/{domainId}` | Fetch one sending domain by id — the bare row |
@@ -1965,6 +1969,76 @@ Fetch one fired-trigger instance by id — the bare row, with its lifecycle `sta
 brew-cli automations trigger-instances get tin_2f1c9d8a
 ```
 
+### brew-cli product-events track
+
+Record one product event with a user or anonymous ID using a server key with product_events permission
+
+- Route: `POST /v1/product-events`
+- Class: write
+- SDK: `brew.productEvents.track(...)`
+- `--user-id <id>` — User ID from your application
+- `--anonymous-id <id>` — Anonymous browser ID
+- `--session-id <id>` — Browser session ID
+- `--event <name>` — Product event name
+- `--event-id <id>` — Stable event ID for deduplication
+- `--occurred-at <time>` — ISO 8601 timestamp with time zone
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli product-events track --event trial_started --event-id trial_123 --anonymous-id visitor_42 --json
+brew-cli product-events track --input '{"event":"trial_started","userId":"user_1","properties":{"plan":"Pro"}}'
+```
+
+### brew-cli product-events batch
+
+Record 1 to 100 product events and inspect per-event results
+
+- Route: `POST /v1/product-events/batch`
+- Class: write
+- SDK: `brew.productEvents.trackBatch(...)`
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli product-events batch --input '{"events":[{"event":"trial_started","userId":"user_1"}]}'
+```
+
+### brew-cli product-events identify
+
+Identify a verified product user with optional profile traits
+
+- Route: `POST /v1/product-events/identify`
+- Class: write
+- SDK: `brew.productEvents.identify(...)`
+- `--user-id <id>` — User ID from your application
+- `--anonymous-id <id>` — Anonymous browser ID
+- `--email <address>` — Verified email address
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli product-events identify --user-id user_1 --anonymous-id anon_1
+brew-cli product-events identify --input '{"userId":"user_1","traits":{"plan":"Pro"}}'
+```
+
+### brew-cli product-events identity-token
+
+Issue a short-lived browser token for a verified user and session (single attempt, no replay)
+
+- Route: `POST /v1/product-events/identity-token`
+- Class: write
+- SDK: `brew.productEvents.createIdentityToken(...)`
+- `--user-id <id>` — User ID from your application
+- `--anonymous-id <id>` — Anonymous browser ID
+- `--session-id <id>` — Browser session ID
+- `--client-id <id>` — Public analytics client ID
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+
+```bash
+brew-cli product-events identity-token --user-id user_1 --anonymous-id anon_1 --session-id session_1 --client-id brew_client_0123456789abcdef0123456789abcdef
+```
+
 ### brew-cli analytics overview
 
 Brand overview: totals, rates, timeseries (default last 7 days)
@@ -2295,13 +2369,13 @@ brew-cli api-keys list --json
 
 ### brew-cli api-keys create
 
-Mint an API key; the plaintext `key` is returned ONCE — this output is the only copy
+Create a key in Settings → API as an organization admin. This endpoint rejects CLI credentials.
 
 - Route: `POST /v1/api-keys`
 - Class: write
 - SDK: `brew.apiKeys.create(...)`
 - `--name <name>` — Label for the key
-- `--permissions <scopes...>` — all | contacts | emails | automations | transactional | domains | sends | audiences | brands (default: all)
+- `--permissions <scopes...>` — all | contacts | emails | automations | transactional | domains | sends | audiences | brands | product_events (default: all)
 - `--brand-id <brandId>` — Bind the NEW key to this brand id (omit for an organization-wide key); not the acting --brand
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Accepted for compatibility only: this route never replays, so a retry runs again
