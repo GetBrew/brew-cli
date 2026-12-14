@@ -27,7 +27,7 @@ export const apiKeysListCommand = defineCommand({
     const cursor = flagString(flags.cursor)
     if (limit === undefined && cursor === undefined && flags.all !== true) {
       const result = await ctx.client().apiKeys.list()
-      return { data: result, human: renderApiKeys(result.data) }
+      return { data: result, human: () => renderApiKeys(result.data) }
     }
     const page = (after: string | undefined) =>
       rawRequest<ApiKeysPage>(ctx, {
@@ -42,11 +42,11 @@ export const apiKeysListCommand = defineCommand({
       const rows = await collectAll(ctx, page, { cursor })
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderApiKeys(rows),
+        human: () => renderApiKeys(rows),
       }
     }
     const result = await page(cursor)
-    return { data: result, human: renderApiKeys(result.data) }
+    return { data: result, human: () => renderApiKeys(result.data) }
   },
 })
 

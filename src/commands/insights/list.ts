@@ -5,7 +5,7 @@ import {
 } from '@brew.new/sdk'
 import type { BrewClient } from '../../lib/client'
 import { shellQuote } from '../../lib/confirm'
-import { defineCommand } from '../../lib/define-command'
+import { type CommandOutcome, defineCommand } from '../../lib/define-command'
 import { CliApiError } from '../../lib/errors'
 import {
   asSdkInput,
@@ -85,7 +85,10 @@ export const insightsListCommand = defineCommand({
       return await listEveryInsight(ctx, insights, input)
     }
     const page = await insights.list(asSdkInput<ListInsightsInput>(input))
-    return { data: page, human: renderInsights(page.data, readExtras(page)) }
+    return {
+      data: page,
+      human: () => renderInsights(page.data, readExtras(page)),
+    }
   },
 })
 
@@ -93,7 +96,7 @@ async function listEveryInsight(
   ctx: CliContext,
   insights: InsightsResource,
   input: Readonly<Record<string, unknown>>
-): Promise<{ data: unknown; human: string }> {
+): Promise<CommandOutcome> {
   const { include: _include, ...rest } = input
   const startCursor =
     typeof input.cursor === 'string' ? input.cursor : undefined
@@ -139,7 +142,7 @@ async function listEveryInsight(
       pagination: { cursor: null, hasMore: false },
       ...kept,
     },
-    human: renderInsights(rows, kept),
+    human: () => renderInsights(rows, kept),
   }
 }
 

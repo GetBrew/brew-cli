@@ -41,11 +41,11 @@ export const chatsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderChats(rows),
+        human: () => renderChats(rows),
       }
     }
     const page = await chats.list(asSdkInput<ListChatsInput>(input))
-    return { data: page, human: renderChats(page.data) }
+    return { data: page, human: () => renderChats(page.data) }
   },
 })
 

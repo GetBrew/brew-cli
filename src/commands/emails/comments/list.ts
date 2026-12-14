@@ -103,7 +103,7 @@ export const emailsCommentsListCommand = defineCommand({
           data: thread === undefined ? [] : [thread],
           pagination: { cursor: null, hasMore: false },
         },
-        human: renderThreads(thread === undefined ? [] : [thread]),
+        human: () => renderThreads(thread === undefined ? [] : [thread]),
       }
     }
     if (isAll) {
@@ -115,11 +115,11 @@ export const emailsCommentsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderThreads(rows),
+        human: () => renderThreads(rows),
       }
     }
     const page = await list(input)
-    return { data: page, human: renderThreads(page.data) }
+    return { data: page, human: () => renderThreads(page.data) }
   },
 })
 

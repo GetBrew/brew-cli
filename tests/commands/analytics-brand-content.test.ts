@@ -576,27 +576,34 @@ describe('content gif', () => {
 
 describe('content transform', () => {
   it.each([
-    { args: [], timeoutMs: 30_000 },
+    { args: [], timeoutMs: 30_000, deadlineMs: 300_000 },
     { args: ['--subject', 'bird'], timeoutMs: 300_000 },
     { args: ['--width', '400', '--timeout', '2s'], timeoutMs: 2000 },
     { args: ['--timeout', '10m'], timeoutMs: 600_000 },
-  ])('uses a $timeoutMs ms attempt for $args', async ({ args, timeoutMs }) => {
-    const attempt = vi.spyOn(AbortSignal, 'timeout')
-    server.use(
-      http.post(`${API}/v1/content/transform`, () =>
-        HttpResponse.json({ url: 'https://cdn.example.com/out.png' })
+  ])(
+    'uses a $timeoutMs ms attempt for $args',
+    async ({ args, timeoutMs, deadlineMs = timeoutMs }) => {
+      const native = vi.spyOn(AbortSignal, 'timeout')
+      const timers = vi.spyOn(globalThis, 'setTimeout')
+      server.use(
+        http.post(`${API}/v1/content/transform`, () =>
+          HttpResponse.json({ url: 'https://cdn.example.com/out.png' })
+        )
       )
-    )
-    const result = await cli([
-      'content',
-      'transform',
-      '--url',
-      'https://cdn.example.com/in.png',
-      ...args,
-    ])
-    expect(result.code).toBe(0)
-    expect(attempt).toHaveBeenCalledWith(timeoutMs)
-  })
+      const result = await cli([
+        'content',
+        'transform',
+        '--url',
+        'https://cdn.example.com/in.png',
+        ...args,
+      ])
+      expect(result.code).toBe(0)
+      expect([
+        ...timers.mock.calls.map(([, ms]) => ms),
+        ...native.mock.calls.map(([ms]) => ms),
+      ]).toEqual([deadlineMs, timeoutMs])
+    }
+  )
 
   it.each([
     {
@@ -748,6 +755,40 @@ describe('content add-image', () => {
 })
 
 describe('templates list', () => {
+  it.each([
+    ['--cursor', 'resume'],
+    ['--input', '{"cursor":"resume"}'],
+  ])(
+    'does not refetch a repeated starting cursor from %s',
+    async (flag, value) => {
+      const cursors: Array<string | null> = []
+      server.use(
+        http.get(`${API}/v1/templates`, ({ request }) => {
+          cursors.push(new URL(request.url).searchParams.get('cursor'))
+          return HttpResponse.json({
+            data: [{ emailId: 'em_1', title: 'Welcome' }],
+            pagination: { cursor: 'resume', hasMore: true },
+          })
+        })
+      )
+      const result = await cli([
+        'templates',
+        'list',
+        '--all',
+        '--quiet',
+        flag,
+        value,
+      ])
+      expect(cursors).toEqual(['resume'])
+      expect(result.code).toBe(1)
+      expect(result.stdout).toBe('')
+      expect(JSON.parse(result.stderr).error).toMatchObject({
+        code: 'CLI_PAGINATION',
+        progress: { rowsFetched: 1, pagesFetched: 1 },
+      })
+    }
+  )
+
   it('maps gallery filters onto the query', async () => {
     let query: URLSearchParams | undefined
     server.use(

@@ -85,7 +85,7 @@ export const automationsRunsListCommand = defineCommand({
         runId,
         include === undefined ? undefined : { include }
       )
-      return { data: singleRowPage(row), human: renderRuns([row]) }
+      return { data: singleRowPage(row), human: () => renderRuns([row]) }
     }
     if (include !== undefined) {
       throw includeRidesDetailRead('automations runs get', '--run')
@@ -116,11 +116,11 @@ export const automationsRunsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderRuns(rows),
+        human: () => renderRuns(rows),
       }
     }
     const result = await runs.list(asSdkInput<ListAutomationRunsInput>(input))
-    return { data: result, human: renderRuns(result.data) }
+    return { data: result, human: () => renderRuns(result.data) }
   },
 })
 
