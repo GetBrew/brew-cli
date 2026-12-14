@@ -1363,6 +1363,48 @@ components:
           type: string
         domainId:
           type: string
+        gmailDelivery:
+          type: object
+          properties:
+            provider:
+              type: string
+              enum:
+                - gmail
+            connectionId:
+              type: string
+              minLength: 1
+              maxLength: 256
+          required:
+            - provider
+            - connectionId
+          additionalProperties: false
+        gmailProgress:
+          type: object
+          properties:
+            resolved:
+              type: integer
+              minimum: 0
+            processed:
+              type: integer
+              minimum: 0
+            accepted:
+              type: integer
+              minimum: 0
+            remaining:
+              type: integer
+              minimum: 0
+            nextAttemptAt:
+              type: string
+              format: date-time
+          required:
+            - resolved
+            - processed
+            - accepted
+            - remaining
+          additionalProperties: false
+        stopAt:
+          type: string
+          format: date-time
         audienceId:
           type: string
           minLength: 1
@@ -1724,10 +1766,26 @@ components:
                   type: string
                   minLength: 1
                   description: Email version id to send — required. A pin to the latest version follows new versions (prompt edit, restore) into an unpublished draft; older pins stay.
+                delivery:
+                  type: object
+                  properties:
+                    provider:
+                      type: string
+                      enum:
+                        - gmail
+                    connectionId:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - provider
+                    - connectionId
+                  additionalProperties: false
+                  description: Send marketing mail from a connected Gmail mailbox. Omit domainId, fromAddress and fromName.
                 domainId:
                   type: string
                   minLength: 1
-                  description: 'Owned sending-domain id — optional at authoring; required, and verified (sendable: true), at publish and on every live run. A marketing domain enforces the unsubscribe link; a sendingPurpose "transactional" domain skips it and delivers even to unsubscribed contacts, so choose one only for genuinely transactional flows (receipts, password resets).'
+                  description: 'Owned sending-domain id — optional at authoring; required, and verified (sendable: true), at publish and on every live run unless Gmail is selected. A marketing domain enforces the unsubscribe link; a sendingPurpose "transactional" domain skips it and delivers even to unsubscribed contacts, so choose one only for genuinely transactional flows (receipts, password resets).'
                 subject:
                   type: string
                   minLength: 1
@@ -2720,6 +2778,21 @@ components:
                         type: string
                       fromAddress:
                         type: string
+                      delivery:
+                        type: object
+                        properties:
+                          provider:
+                            type: string
+                            enum:
+                              - gmail
+                          connectionId:
+                            type: string
+                            minLength: 1
+                            maxLength: 256
+                        required:
+                          - provider
+                          - connectionId
+                        additionalProperties: false
                       domainId:
                         type: string
                       replyTo:
@@ -8403,6 +8476,48 @@ components:
                 type: string
               domainId:
                 type: string
+              gmailDelivery:
+                type: object
+                properties:
+                  provider:
+                    type: string
+                    enum:
+                      - gmail
+                  connectionId:
+                    type: string
+                    minLength: 1
+                    maxLength: 256
+                required:
+                  - provider
+                  - connectionId
+                additionalProperties: false
+              gmailProgress:
+                type: object
+                properties:
+                  resolved:
+                    type: integer
+                    minimum: 0
+                  processed:
+                    type: integer
+                    minimum: 0
+                  accepted:
+                    type: integer
+                    minimum: 0
+                  remaining:
+                    type: integer
+                    minimum: 0
+                  nextAttemptAt:
+                    type: string
+                    format: date-time
+                required:
+                  - resolved
+                  - processed
+                  - accepted
+                  - remaining
+                additionalProperties: false
+              stopAt:
+                type: string
+                format: date-time
               audienceId:
                 type: string
                 minLength: 1
@@ -8860,6 +8975,26 @@ components:
             domainId:
               type: string
               minLength: 1
+            delivery:
+              type: object
+              properties:
+                provider:
+                  type: string
+                  enum:
+                    - gmail
+                connectionId:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+              required:
+                - provider
+                - connectionId
+              additionalProperties: false
+              description: Send each recipient through the connected Gmail mailbox. Omit domainId and from.
+            stopAt:
+              type: string
+              format: date-time
+              description: Gmail only. Stop sending remaining messages at this ISO 8601 instant.
             audienceId:
               type: string
               minLength: 1
@@ -8937,7 +9072,6 @@ components:
           required:
             - emailId
             - subject
-            - domainId
           additionalProperties: false
     SendPayloadValue:
       anyOf:
@@ -9772,10 +9906,26 @@ components:
                         type: string
                         minLength: 1
                         description: Email version id to send — required. A pin to the latest version follows new versions (prompt edit, restore) into an unpublished draft; older pins stay.
+                      delivery:
+                        type: object
+                        properties:
+                          provider:
+                            type: string
+                            enum:
+                              - gmail
+                          connectionId:
+                            type: string
+                            minLength: 1
+                            maxLength: 256
+                        required:
+                          - provider
+                          - connectionId
+                        additionalProperties: false
+                        description: Send marketing mail from a connected Gmail mailbox. Omit domainId, fromAddress and fromName.
                       domainId:
                         type: string
                         minLength: 1
-                        description: 'Owned sending-domain id — optional at authoring; required, and verified (sendable: true), at publish and on every live run. A marketing domain enforces the unsubscribe link; a sendingPurpose "transactional" domain skips it and delivers even to unsubscribed contacts, so choose one only for genuinely transactional flows (receipts, password resets).'
+                        description: 'Owned sending-domain id — optional at authoring; required, and verified (sendable: true), at publish and on every live run unless Gmail is selected. A marketing domain enforces the unsubscribe link; a sendingPurpose "transactional" domain skips it and delivers even to unsubscribed contacts, so choose one only for genuinely transactional flows (receipts, password resets).'
                       subject:
                         type: string
                         minLength: 1
@@ -10785,6 +10935,21 @@ components:
                               type: string
                             fromAddress:
                               type: string
+                            delivery:
+                              type: object
+                              properties:
+                                provider:
+                                  type: string
+                                  enum:
+                                    - gmail
+                                connectionId:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 256
+                              required:
+                                - provider
+                                - connectionId
+                              additionalProperties: false
                             domainId:
                               type: string
                             replyTo:
@@ -11253,10 +11418,26 @@ components:
                         type: string
                         minLength: 1
                         description: Email version id to send — required. A pin to the latest version follows new versions (prompt edit, restore) into an unpublished draft; older pins stay.
+                      delivery:
+                        type: object
+                        properties:
+                          provider:
+                            type: string
+                            enum:
+                              - gmail
+                          connectionId:
+                            type: string
+                            minLength: 1
+                            maxLength: 256
+                        required:
+                          - provider
+                          - connectionId
+                        additionalProperties: false
+                        description: Send marketing mail from a connected Gmail mailbox. Omit domainId, fromAddress and fromName.
                       domainId:
                         type: string
                         minLength: 1
-                        description: 'Owned sending-domain id — optional at authoring; required, and verified (sendable: true), at publish and on every live run. A marketing domain enforces the unsubscribe link; a sendingPurpose "transactional" domain skips it and delivers even to unsubscribed contacts, so choose one only for genuinely transactional flows (receipts, password resets).'
+                        description: 'Owned sending-domain id — optional at authoring; required, and verified (sendable: true), at publish and on every live run unless Gmail is selected. A marketing domain enforces the unsubscribe link; a sendingPurpose "transactional" domain skips it and delivers even to unsubscribed contacts, so choose one only for genuinely transactional flows (receipts, password resets).'
                       subject:
                         type: string
                         minLength: 1
@@ -20031,6 +20212,7 @@ components:
                   - posthog
                   - webflow
                   - campaignmonitor
+                  - google
               name:
                 type: string
                 minLength: 1
@@ -38388,11 +38570,13 @@ paths:
         - Emails
       summary: Send an email
       description: |-
-        Sends an email design. Polymorphic on `test`: a campaign send mints a new `Send` (the unit of delivery and analytics) and delivers to a saved audience or an inline list through a verified domain; `test: true` delivers one synchronous QA copy to a single address and writes no send row.
+        Sends an email design. Polymorphic on `test`: a campaign send mints a new `Send` (the unit of delivery and analytics) and delivers to a saved audience or an inline list through a verified domain or a connected Gmail mailbox. `test: true` delivers one synchronous QA copy to a single address and writes no send row.
 
         **Use when** a design is ready to go out. For per-recipient event-driven delivery, publish an automation and fire its trigger (`fireTrigger`).
 
-        **Input** Campaign (`test` omitted or `false`): `emailId` (optionally pinned to `emailVersionId`), a verified `domainId`, `subject`, and exactly one of `audienceId` (a saved audience, or `"all"` for every contact in the brand) or `to` (one address or an array of up to 50). Optional `from` (`{ email, name? }`, an address on the send domain), `previewText`, `replyTo`, `scheduledAt`, one delivery mode (`gradualSend`, or `smartSend: true` for Intelligent Send: each recipient with past opens or clicks gets it at the upcoming hour, within 24 hours, their own history makes them most likely to open, and the rest right away; it composes with `scheduledAt`), and `consent` provenance (`source`, optional `capturedAt`, `policyVersion`, `evidence`) for inline recipients that are not yet contacts: each is created as a subscribed contact carrying that record. An existing opt-out is never re-subscribed. Inline recipients face the same unsubscribe and suppression gate and per-recipient quota as audience sends.
+        **Input** Campaign (`test` omitted or `false`): `emailId` (optionally pinned to `emailVersionId`), either a verified `domainId` or a Gmail `delivery` object, `subject`, and exactly one of `audienceId` (a saved audience, or `"all"` for every contact in the brand) or `to` (one address or an array of up to 50). Optional `from` (`{ email, name? }`, an address on the send domain), `previewText`, `replyTo`, `scheduledAt`, one delivery mode (`gradualSend`, or `smartSend: true` for Intelligent Send: each recipient with past opens or clicks gets it at the upcoming hour, within 24 hours, their own history makes them most likely to open, and the rest right away; it composes with `scheduledAt`), and `consent` provenance (`source`, optional `capturedAt`, `policyVersion`, `evidence`) for inline recipients that are not yet contacts: each is created as a subscribed contact carrying that record. An existing opt-out is never re-subscribed. Inline recipients face the same unsubscribe and suppression gate and per-recipient quota as audience sends.
+
+        For Gmail campaigns, set `delivery` to `{ "provider": "gmail", "connectionId": "connection_123" }` using the connection ID shown in Brew. Omit `domainId`, `from`, `gradualSend` and `smartSend`. Send only to opted-in recipients. Gmail limits can delay sending. Optionally set `stopAt` to an ISO 8601 deadline after `scheduledAt` to stop sending to remaining recipients.
 
         Test (`test: true`): `emailId`, `subject`, one `to` address, optional `emailVersionId`, `previewText`, `replyTo`, `domainId` (a verified org-owned domain; otherwise the Brew default sender, and an unverified or foreign domain is rejected, never downgraded), `from` (`{ email, name? }`, an address on that domain), `variables` (example values for `{{ var | fallback }}` merge tags; a value wins over the fallback) and `payload` (template data; nested JSON renders via Liquid as `trigger.*`); the subject carries a `[TEST]` prefix. A test reaches only a teammate with access to the brand, an address on a verified sending domain of the brand, or, for a signed-in person (not an API key), their own address or one on their company domain; anyone else is `422 TEST_RECIPIENT_NOT_ALLOWED` (`details.recipients`). The same design can be sent unlimited times; every campaign call mints a new send.
 
@@ -38454,6 +38638,16 @@ paths:
                   domainId: kx7bkh53hasmfeh5kd7sqgykt187g8ww
                   subject: Welcome to Brew
                   audienceId: jn79k2x4apqz8mjm12ekz1kxdx87yceg
+              gmail:
+                summary: Send to opted-in subscribers through Gmail
+                value:
+                  emailId: V1StGXR8_Z5jdHi6B-myT
+                  delivery:
+                    provider: gmail
+                    connectionId: connection_123
+                  subject: Your subscriber update
+                  audienceId: jn79k2x4apqz8mjm12ekz1kxdx87yceg
+                  stopAt: '2099-01-01T00:00:00.000Z'
               scheduledPinned:
                 summary: Schedule a pinned version for later
                 value:

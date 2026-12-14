@@ -35,6 +35,15 @@ export const emailsSendCommand = defineCommand({
     { flag: '--audience <audienceId>', summary: 'Campaign audience segment' },
     { flag: '--domain <domainId>', summary: 'Verified sending domain id' },
     {
+      flag: '--gmail <connectionId>',
+      summary:
+        'Send to opted-in recipients through Gmail. Copy the connection ID shown in Brew. Omit --domain.',
+    },
+    {
+      flag: '--stop-at <iso>',
+      summary: 'Stop sending remaining Gmail messages at this ISO-8601 time',
+    },
+    {
       flag: '--schedule-at <iso>',
       summary: 'Schedule the campaign for an ISO-8601 time (default: now)',
     },
@@ -44,6 +53,7 @@ export const emailsSendCommand = defineCommand({
   examples: [
     'brew-cli emails send eml_1 --test --to you@company.com --subject "Preview"',
     'brew-cli emails send eml_1 --subject "Fall sale" --domain dom_1 --audience aud_1 --yes',
+    'brew-cli emails send eml_1 --subject "Subscriber news" --gmail conn_1 --audience aud_1',
     'brew-cli emails send eml_1 --subject "Fall sale" --domain dom_1 --audience aud_1 --schedule-at 2026-09-01T09:00:00Z --yes',
   ],
   confirmSummary: ({ args, flags }) => {
@@ -66,10 +76,15 @@ export const emailsSendCommand = defineCommand({
       target = `${recipients.length} listed recipient(s)`
     }
     const timing = scheduleAt === undefined ? 'now' : `at ${scheduleAt}`
-    return `Send email ${args.emailId ?? ''} as a REAL campaign to ${target} ${timing}. Real recipients receive it; this cannot be undone.`
+    const gmail = flagString(flags.gmail) ?? gmailConnectionId(inline?.delivery)
+    const stopAt = flagString(flags.stopAt) ?? asString(inline?.stopAt)
+    const sender = gmail ? ` via Gmail connection ${gmail}` : ''
+    const deadline = stopAt ? `, stopping at ${stopAt}` : ''
+    return `Send email ${args.emailId ?? ''} as a REAL campaign to ${target}${sender} ${timing}${deadline}. Real recipients receive it; this cannot be undone.`
   },
   run: async ({ ctx, args, flags }) => {
     const base = await readJsonFlag(ctx, flags.input, '--input')
+    const connectionId = flagString(flags.gmail)
     const input = mergeInput(base, {
       emailId: args.emailId,
       test: flags.test === true ? true : undefined,
@@ -77,6 +92,11 @@ export const emailsSendCommand = defineCommand({
       to: collapseRecipients(toStringArray(flags.to)),
       audienceId: flagString(flags.audience),
       domainId: flagString(flags.domain),
+      delivery:
+        connectionId === undefined
+          ? undefined
+          : { provider: 'gmail', connectionId },
+      stopAt: flagString(flags.stopAt),
       scheduledAt: flagString(flags.scheduleAt),
     })
     await enforceStdinConfirmation(
@@ -92,20 +112,79 @@ export const emailsSendCommand = defineCommand({
     if (input.test === true && input.to === undefined) {
       throw new CliUsageError('--to is required for a --test send.')
     }
-    if (
-      input.test !== true &&
-      (typeof input.domainId !== 'string' || input.domainId === '')
-    ) {
-      throw new CliUsageError(
-        'Campaign sends require --domain (a verified domain id); use --test for a test delivery.'
-      )
-    }
+    validateDelivery(input)
     const result = await ctx
       .client()
       .emails.send(asSdkInput<SendEmailInput>(input), requestOptions(flags))
     return { data: result }
   },
 })
+
+function gmailConnectionId(delivery: unknown): string | undefined {
+  if (
+    delivery &&
+    typeof delivery === 'object' &&
+    'provider' in delivery &&
+    delivery.provider === 'gmail' &&
+    'connectionId' in delivery
+  ) {
+    return asString(delivery.connectionId)?.trim()
+  }
+}
+
+function gmailInstant(value: unknown, flag: string): number {
+  const iso = asString(value) ?? ''
+  const instant = Date.parse(iso)
+  const calendarDate = iso.slice(0, 10)
+  if (
+    !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(
+      iso
+    ) ||
+    !Number.isFinite(instant) ||
+    new Date(calendarDate).toISOString().slice(0, 10) !== calendarDate
+  ) {
+    throw new CliUsageError(
+      `${flag} requires an ISO-8601 timestamp with a UTC offset or Z.`
+    )
+  }
+  return instant
+}
+
+function validateDelivery(input: Readonly<Record<string, unknown>>): void {
+  if (input.delivery === undefined) {
+    if (input.stopAt !== undefined) {
+      throw new CliUsageError('--stop-at requires Gmail delivery.')
+    }
+    if (input.test !== true && !asString(input.domainId)) {
+      throw new CliUsageError('Campaign sends require --domain or --gmail.')
+    }
+    return
+  }
+  if (!gmailConnectionId(input.delivery)) {
+    throw new CliUsageError('Provide the Gmail connection ID shown in Brew.')
+  }
+  if (
+    input.test === true ||
+    input.domainId !== undefined ||
+    input.from !== undefined ||
+    input.smartSend === true ||
+    input.gradualSend !== undefined
+  ) {
+    throw new CliUsageError(
+      'Gmail campaigns cannot use --test, --domain, from, smartSend or gradualSend.'
+    )
+  }
+  const start =
+    input.scheduledAt === undefined
+      ? undefined
+      : gmailInstant(input.scheduledAt, '--schedule-at')
+  if (input.stopAt !== undefined) {
+    const end = gmailInstant(input.stopAt, '--stop-at')
+    if (start !== undefined && end <= start) {
+      throw new CliUsageError('--stop-at must be after --schedule-at.')
+    }
+  }
+}
 
 function collapseRecipients(
   values: readonly string[] | undefined
