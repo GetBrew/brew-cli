@@ -84,7 +84,7 @@ export const flowsListCommand = defineCommand({
       )
       return {
         data: singleRowPage(flow),
-        human: renderFlows([flow], {}, { isSemantic: false }),
+        human: () => renderFlows([flow], {}, { isSemantic: false }),
       }
     }
     if (include !== undefined) {
@@ -122,13 +122,13 @@ export const flowsListCommand = defineCommand({
           pagination: { cursor: null, hasMore: false },
           ...count,
         },
-        human: renderFlows(rows, count, { isSemantic, isAllPages: true }),
+        human: () => renderFlows(rows, count, { isSemantic, isAllPages: true }),
       }
     }
     const result = await flows.list(asSdkInput<ListFlowsInput>(input))
     return {
       data: result,
-      human: renderFlows(result.data, readCount(result), { isSemantic }),
+      human: () => renderFlows(result.data, readCount(result), { isSemantic }),
     }
   },
 })

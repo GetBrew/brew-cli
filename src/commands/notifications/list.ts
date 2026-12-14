@@ -52,7 +52,7 @@ export const notificationsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderNotifications(rows, null),
+        human: () => renderNotifications(rows, null),
       }
     }
     const page = await notifications.list(
@@ -60,10 +60,11 @@ export const notificationsListCommand = defineCommand({
     )
     return {
       data: page,
-      human: renderNotifications(
-        page.data,
-        page.pagination.hasMore ? page.pagination.cursor : null
-      ),
+      human: () =>
+        renderNotifications(
+          page.data,
+          page.pagination.hasMore ? page.pagination.cursor : null
+        ),
     }
   },
 })

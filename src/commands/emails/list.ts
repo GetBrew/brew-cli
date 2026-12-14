@@ -114,11 +114,11 @@ export const emailsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderEmails(rows),
+        human: () => renderEmails(rows),
       }
     }
     const result = await emails.list(asSdkInput<ListEmailsInput>(input))
-    return { data: result, human: renderEmails(result.data) }
+    return { data: result, human: () => renderEmails(result.data) }
   },
 })
 

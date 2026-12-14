@@ -87,13 +87,13 @@ export const analyticsEventsCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderEvents(rows),
+        human: () => renderEvents(rows),
       }
     }
     const result = await analytics.events(
       asSdkInput<EventsAnalyticsInput>(input)
     )
-    return { data: result, human: renderEvents(result.data) }
+    return { data: result, human: () => renderEvents(result.data) }
   },
 })
 

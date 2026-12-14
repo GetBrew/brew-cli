@@ -44,7 +44,7 @@ methods, replace the source dependency with the actual registry version and
 regenerate `bun.lock`. Run the parity suites, full release checks and generated
 command-reference freshness check against that installed artifact.
 
-The `product-events` commands require the SDK 13.5.0 `productEvents` methods
+The `product-events` commands require the SDK 14.1.0 `productEvents` methods
 `track`, `trackBatch`, `identify` and `createIdentityToken`. Keep the same
 event IDs and retry keys for repeated writes. The token command must issue
 one request without an idempotency key, even when `--max-retries` is set.

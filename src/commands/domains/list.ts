@@ -58,11 +58,11 @@ export const domainsListCommand = defineCommand({
       )
       return {
         data: { data: rows, pagination: { cursor: null, hasMore: false } },
-        human: renderDomains(rows),
+        human: () => renderDomains(rows),
       }
     }
     const result = await domains.list(asSdkInput<ListDomainsInput>(input))
-    return { data: result, human: renderDomains(result.data) }
+    return { data: result, human: () => renderDomains(result.data) }
   },
 })
 

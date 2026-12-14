@@ -1,5 +1,5 @@
 import type { ListTriggerInstancesInput } from '@brew.new/sdk'
-import { defineCommand } from '../../../lib/define-command'
+import { type CommandOutcome, defineCommand } from '../../../lib/define-command'
 import {
   asSdkInput,
   flagInt,
@@ -53,7 +53,7 @@ export async function listTriggerInstances(
   ctx: CliContext,
   input: Record<string, unknown>,
   followCursor: boolean
-): Promise<{ data: unknown; human: string }> {
+): Promise<CommandOutcome> {
   const triggerInstances = ctx.client().automations.triggerInstances
   if (followCursor) {
     const rows = await collectAll(
@@ -69,13 +69,13 @@ export async function listTriggerInstances(
     )
     return {
       data: { data: rows, pagination: { cursor: null, hasMore: false } },
-      human: renderInstances(rows),
+      human: () => renderInstances(rows),
     }
   }
   const result = await triggerInstances.list(
     asSdkInput<ListTriggerInstancesInput>(input)
   )
-  return { data: result, human: renderInstances(result.data) }
+  return { data: result, human: () => renderInstances(result.data) }
 }
 
 export function renderInstances(rows: ReadonlyArray<unknown>): string {
