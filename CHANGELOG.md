@@ -2,25 +2,23 @@
 
 ## Unreleased
 
-The live integration event commands require an SDK release exposing
-`integrations.events` and `automations.triggers.ensureIntegrationEvent`
-(GetBrew/typescript-sdk#88). The published SDK 13.4.0 does not provide them.
-Until that release, the CLI pins that PR's immutable source commit. Follow
-the integration events SDK gate in `RELEASING.md` before release.
-
-`emails import-image` likewise requires an SDK release exposing
-`emails.importImage` (GetBrew/typescript-sdk#110); the pin is now that PR's
-commit, which contains both. See the image import SDK gate in `RELEASING.md`.
+Integration events, image import and animation require SDK methods added
+after 13.4.0. Follow the [SDK source dependency gate](./RELEASING.md#sdk-source-dependency-gate)
+before publishing the CLI.
 
 ### Added
+
+- `contacts list --all --ndjson` streams one contact per line. Omit `--json`
+  and check the exit status before using the output. On failure,
+  `error.progress` on stderr distinguishes fetched pages and rows from
+  writes acknowledged for complete pages.
 
 - `content animation` (`POST /v1/content/animation`) renders an Anime.js v5
   scene into a hosted, on-brand animation: a GIF for `--format email`, an MP4
   for `square`, `story` and `landscape`. The scene comes from files
   (`--html`, `--css`, `--script`) or `--input`, with `--title`, `--height`,
-  `--fps`, `--seed` and `--idempotency-key`. It calls the API directly (raw
-  transport) until an SDK release exposes `content.animation`, and waits up
-  to 800 s by default.
+  `--fps`, `--seed` and `--idempotency-key`. It uses the SDK method
+  `content.animation` with an 800-second default deadline.
 
 - `emails import-image` (`POST /v1/emails/image`) turns a picture of an email
   (a screenshot or an export) into a new editable design, with `--url`,
@@ -118,6 +116,11 @@ commit, which contains both. See the image import SDK gate in `RELEASING.md`.
   follow that revision.
 
 ### Fixed
+
+- `analytics event-counts` reports incomplete coverage even when the
+  scanned range contains no groups.
+- Interrupted streaming exports preserve the interrupt exit status when
+  stdout is blocked.
 
 - Raw-transport commands that declare a long-running default deadline give
   their single attempt that whole deadline, not 30 s, when `--timeout` is
