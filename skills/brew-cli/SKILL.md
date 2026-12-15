@@ -1,6 +1,6 @@
 ---
 name: brew-cli
-description: Use brew-cli to work with the same email designs your team reviews on Brew's shared canvas. Read comments, edit drafts, send tests and check campaign results through the Brew API. Use for Brew contacts, audiences, automations, domains, analytics and API verification, including local development.
+description: Use brew-cli to operate Brew's creative marketing canvas and email marketing infrastructure via the Brew API. Work on email designs, comments, test sends, campaigns, contacts, audiences, automations, domains, and analytics, including local API verification.
 ---
 
 # brew-cli for agents
@@ -35,7 +35,7 @@ Authentication and connectivity errors include a suggested fix.
 - Exit codes: 0 ok · 1 API error · 2 usage · 3 auth · 4 confirmation
   required · 130/143 interrupted by SIGINT/SIGTERM. Errors are JSON
   envelopes on stderr with stable `code`s and `requestId`.
-- A write that ends `CLI_TIMEOUT`, `CLI_CONNECTION` or `CLI_INTERRUPTED`
+- A write that ends `CLI_TIMEOUT`, `CLI_CONNECTION`, or `CLI_INTERRUPTED`
   (or a 5xx) may still complete on the server. Check the command's replay
   contract in its help or manifest. For replay-protected writes, use the
   envelope's `retryCommand` with the same idempotency key.
@@ -47,12 +47,12 @@ Authentication and connectivity errors include a suggested fix.
   result before retrying.
 - `--timeout <duration>` bounds the whole command (body, retries, pages);
   use it to fit a tool-call budget. `--max-retries 0` for one attempt.
-- Sends, deletes, fires and cancels require approval. In scripts, exit 4
+- Sends, deletes, fires, and cancels require approval. In scripts, exit 4
   includes a `confirmCommand` to run after a human approves. Never pass
   `--yes` for a real campaign send without explicit human instruction.
-- To send a test, use `emails send <emailId> --test --to <address> --subject "Preview"`.
-  This delivers email and skips the confirmation prompt.
-- Tests (including `automations test` with `testRecipient`) can reach teammates
+- To send a test email, use `emails send <emailId> --test --to <address> --subject "Preview"`.
+  This delivers a real test email and skips the confirmation prompt.
+- Test sends (including `automations test` with `testRecipient`) can reach teammates
   who have access to the brand, including yourself. Addresses on the brand's
   verified sending domains also qualify. Other recipients trigger
   `422 TEST_RECIPIENT_NOT_ALLOWED` with `details.recipients`.
@@ -63,18 +63,18 @@ Authentication and connectivity errors include a suggested fix.
 - Every collection with ids to look up has a real detail read (`<group> get
   <id>`) returning the BARE row; list routes reject id filters
   (`notifications list` and `emails comments list` are list-only).
-- Runs, sends, audience builds and inbox placement tests share these statuses.
+- Runs, sends, audience builds, and inbox placement tests share these statuses:
   `queued | scheduled |
   running | paused | completed | partially_completed | failed | canceled`.
 
-## Review a design with the team
+## Review an email with the team
 
-Use `emails list --status ready` to find a design on the canvas.
+Use `emails list --status ready` to find an email design on the canvas.
 Keep its `emailId` when reading versions and open comments or making
 a requested edit.
 
 Use `sends list --email <emailId> --json` to see
-results for past sends. A `sendId` identifies one delivery of the design.
+results for past sends. A `sendId` identifies one delivery of the email.
 
 ## Recipes
 

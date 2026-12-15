@@ -1,7 +1,7 @@
 {
   "name": "@brew.new/cli",
   "version": "0.19.0",
-  "description": "Official CLI for the Brew API. Teams and agents can edit emails on a shared canvas, send campaigns and track clicks.",
+  "description": "Official CLI for the Brew API. Manage email designs on Brew's creative marketing canvas, plus contacts, campaigns, automations, and analytics.",
   "license": "MIT",
   "author": "Brew",
   "homepage": "https://github.com/GetBrew/brew-cli#readme",
@@ -14,13 +14,16 @@
   },
   "keywords": [
     "brew",
-    "brew.new",
     "cli",
+    "creative-marketing-canvas",
+    "marketing-infrastructure",
     "email",
-    "marketing",
     "email-marketing",
     "email-design",
-    "agent",
+    "email-automation",
+    "email-api",
+    "ai-agents",
+    "mcp",
     "api"
   ],
   "type": "module",

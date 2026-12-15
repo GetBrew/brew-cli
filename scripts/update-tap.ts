@@ -33,7 +33,7 @@ function sha(artifact: string): string {
 const version = pkg.version
 const base = `https://github.com/GetBrew/brew-cli/releases/download/v${version}`
 const formula = `class BrewCli < Formula
-  desc "Edit emails, send campaigns and track clicks with the Brew API"
+  desc "Creative marketing canvas and email infrastructure CLI for the Brew API"
   homepage "https://github.com/GetBrew/brew-cli"
   version "${version}"
   license "MIT"

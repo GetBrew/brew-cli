@@ -1,6 +1,6 @@
 # brew-cli command reference
 
-Official CLI for the Brew API. Teams and agents can edit emails on a shared canvas, send campaigns and track clicks.
+Official CLI for the Brew API. Manage email designs on Brew's creative marketing canvas, plus contacts, campaigns, automations, and analytics.
 
 Generated from the command registry with `bun run docs:commands`.
 
