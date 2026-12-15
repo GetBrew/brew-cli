@@ -3553,6 +3553,12 @@ components:
             - typeform
             - webflow
             - hubspot
+            - attio
+            - intercom
+            - neon
+            - klaviyo
+            - calendly
+            - airtable
         providerEventKey:
           type: string
         brewEvent:
@@ -5530,6 +5536,8 @@ components:
             - brand_extracted
             - domain_status
             - domain_score_run
+            - domain_warmup_attention
+            - domain_warmup_graduated
             - api_key_created
             - email_send_failed
             - gradual_send_paused
@@ -13536,6 +13544,12 @@ components:
             - typeform
             - webflow
             - hubspot
+            - attio
+            - intercom
+            - neon
+            - klaviyo
+            - calendly
+            - airtable
         providerEventKey:
           type: string
         brewEvent:
@@ -13648,6 +13662,12 @@ components:
             - typeform
             - webflow
             - hubspot
+            - attio
+            - intercom
+            - neon
+            - klaviyo
+            - calendly
+            - airtable
         providerEventKey:
           type: string
         payloadSchema:
@@ -13771,6 +13791,12 @@ components:
                   - typeform
                   - webflow
                   - hubspot
+                  - attio
+                  - intercom
+                  - neon
+                  - klaviyo
+                  - calendly
+                  - airtable
               providerEventKey:
                 type: string
               brewEvent:
@@ -13984,7 +14010,7 @@ components:
             - status
             - message
           additionalProperties: false
-          description: "Clerk, HubSpot, RevenueCat, Shopify, Stytch, Supabase, Typeform, Webflow, WorkOS triggers only, whose source sends each event to a webhook made for it: whether Brew has received this event from its source (`none_recent`: not in the 90-day receipt window). Never affects `ready`."
+          description: "Airtable, Attio, Calendly, Clerk, HubSpot, Intercom, Klaviyo, Neon, RevenueCat, Shopify, Stytch, Supabase, Typeform, Webflow, WorkOS triggers only, whose source sends each event to a webhook made for it: whether Brew has received this event from its source (`none_recent`: not in the 90-day receipt window). Never affects `ready`."
       required:
         - triggerEventId
         - ready
@@ -20180,6 +20206,11 @@ components:
                   - posthog
                   - webflow
                   - campaignmonitor
+                  - attio
+                  - intercom
+                  - neon
+                  - calendly
+                  - airtable
               name:
                 type: string
                 minLength: 1
@@ -20769,6 +20800,8 @@ components:
                   - brand_extracted
                   - domain_status
                   - domain_score_run
+                  - domain_warmup_attention
+                  - domain_warmup_graduated
                   - api_key_created
                   - email_send_failed
                   - gradual_send_paused
@@ -39226,7 +39259,6 @@ paths:
       x-brew-brand-scope: brand
       x-brew-idempotency: fail_closed
       x-brew-credited: false
-      x-brew-rate-policy: sends.write
   /v1/sends/{sendId}:
     get:
       operationId: getSend
@@ -81017,6 +81049,8 @@ paths:
               - brand_extracted
               - domain_status
               - domain_score_run
+              - domain_warmup_attention
+              - domain_warmup_graduated
               - api_key_created
               - email_send_failed
               - gradual_send_paused
