@@ -145,6 +145,10 @@ import { integrationsListCommand } from './commands/integrations/list'
 import { loginCommand } from './commands/login'
 import { logoutCommand } from './commands/logout'
 import { notificationsListCommand } from './commands/notifications/list'
+import { productEventsBatchCommand } from './commands/product-events/batch'
+import { productEventsIdentifyCommand } from './commands/product-events/identify'
+import { productEventsIdentityTokenCommand } from './commands/product-events/identity-token'
+import { productEventsTrackCommand } from './commands/product-events/track'
 import { sendsCancelCommand } from './commands/sends/cancel'
 import { sendsGetCommand } from './commands/sends/get'
 import { sendsListCommand } from './commands/sends/list'
@@ -274,6 +278,10 @@ export const ALL_COMMANDS: readonly CommandSpec[] = [
   automationsAudienceRunsControlCommand,
   automationsTriggerInstancesListCommand,
   automationsTriggerInstancesGetCommand,
+  productEventsTrackCommand,
+  productEventsBatchCommand,
+  productEventsIdentifyCommand,
+  productEventsIdentityTokenCommand,
   analyticsOverviewCommand,
   analyticsCampaignsCommand,
   analyticsAutomationsCommand,

@@ -8,6 +8,10 @@ before publishing the CLI.
 
 ### Added
 
+- `product-events track`, `batch`, `identify` and `identity-token` use SDK
+  14.1.0 to record activity and verify identities for browser analytics.
+  Follow the [SDK source dependency gate](./RELEASING.md#sdk-source-dependency-gate)
+  before publishing these commands.
 - `contacts list --all --ndjson` streams one contact per line. Omit `--json`
   and check the exit status before using the output. On failure,
   `error.progress` on stderr distinguishes fetched pages and rows from

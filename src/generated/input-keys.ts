@@ -737,6 +737,31 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "example",
     "subjectKind"
   ],
+  "POST /v1/product-events": [
+    "anonymousId",
+    "context",
+    "event",
+    "eventId",
+    "occurredAt",
+    "properties",
+    "sessionId",
+    "userId"
+  ],
+  "POST /v1/product-events/batch": [
+    "events"
+  ],
+  "POST /v1/product-events/identify": [
+    "anonymousId",
+    "email",
+    "traits",
+    "userId"
+  ],
+  "POST /v1/product-events/identity-token": [
+    "anonymousId",
+    "clientId",
+    "sessionId",
+    "userId"
+  ],
   "POST /v1/sends": [
     "audienceId",
     "consent",

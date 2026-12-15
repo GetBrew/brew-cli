@@ -5,7 +5,7 @@
     "": {
       "name": "@brew.new/cli",
       "dependencies": {
-        "@brew.new/sdk": "git+https://github.com/GetBrew/typescript-sdk.git#6b7e86874957179e44f1b6928a095c8494dd7f7e",
+        "@brew.new/sdk": "git+https://github.com/GetBrew/typescript-sdk.git#cef0719fe83c858d89786bbef4a1a534556b54c6",
         "commander": "^14.0.0",
       },
       "devDependencies": {
@@ -52,7 +52,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.5.7", "", { "os": "win32", "cpu": "x64" }, "sha512-V+0wu/nrj2S+MhP4EQ0uHNolP0IALEsz45pg0WoKkHfDeh0+ItHwP/p7bX5RPoMOl9NkpHYWdYPhIcy2mACHvQ=="],
 
-    "@brew.new/sdk": ["@brew.new/sdk@github:GetBrew/typescript-sdk#6b7e868", { "peerDependencies": { "react": ">=18.2.0 <20" }, "optionalPeers": ["react"] }, "GetBrew-typescript-sdk-6b7e868", "sha512-W2wla9h0N8cbz0wvNIkA04fp2gs7pqsGzEPVLfPSq+1ck10z1H/zBAA9KHma9iMlta/4LEAsxISBqIErWWUc/A=="],
+    "@brew.new/sdk": ["@brew.new/sdk@github:GetBrew/typescript-sdk#cef0719", { "peerDependencies": { "react": ">=18.2.0 <20" }, "optionalPeers": ["react"] }, "GetBrew-typescript-sdk-cef0719", "sha512-oCUho24o1Xx0suUSYzrMGIuzZ8sSMwag+fN0CAQTyiQ2moGDH7Y5h+YF/VybE4cvr8Q0Sj1PUa4Yx31zmyA6qA=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.27.7", "", { "os": "aix", "cpu": "ppc64" }, "sha512-EKX3Qwmhz1eMdEJokhALr0YiD0lhQNwDqkPYyPhiSwKrh7/4KRjQc04sZ8db+5DVVnZ1LmbNDI1uAMPEUBnQPg=="],
 
