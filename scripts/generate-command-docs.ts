@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { GLOBAL_FLAGS } from '../src/lib/define-command'
 import { ALL_COMMANDS } from '../src/registry'
 import { SDK_SKIP_LIST, SPEC_SKIP_LIST } from '../src/skip-list'
+import { CLI_DESCRIPTION } from '../src/version'
 
 const OUTPUT_PATH = join(import.meta.dirname, '../docs/commands/README.md')
 
@@ -10,12 +11,15 @@ function generate(): string {
   const lines: string[] = [
     '# brew-cli command reference',
     '',
+    CLI_DESCRIPTION,
+    '',
     'Generated from the command registry with `bun run docs:commands`.',
     '',
-    `${ALL_COMMANDS.length} commands. Classes: read (always safe), write`,
-    '(mutating, retry-safe), destructive (irreversible — the confirmation',
-    'protocol applies: interactive y/N on a TTY, exit 4 + JSON envelope with',
-    'a `confirmCommand` otherwise, `--yes` to proceed).',
+    `${ALL_COMMANDS.length} commands. Reads fetch data. Writes change it.`,
+    "Check the operation's replay policy before retrying a write.",
+    'Destructive commands prompt for confirmation on a TTY. Otherwise they',
+    'exit with code 4 and return a JSON envelope with a `confirmCommand`.',
+    'Use `--yes` only after approval. `brew-cli emails send --test` skips confirmation.',
     '',
     '## Global flags',
     '',

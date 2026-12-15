@@ -1,11 +1,14 @@
 # brew-cli command reference
 
+Official CLI for the Brew API. Manage email designs on Brew's creative marketing canvas, plus contacts, campaigns, automations, and analytics.
+
 Generated from the command registry with `bun run docs:commands`.
 
-164 commands. Classes: read (always safe), write
-(mutating, retry-safe), destructive (irreversible — the confirmation
-protocol applies: interactive y/N on a TTY, exit 4 + JSON envelope with
-a `confirmCommand` otherwise, `--yes` to proceed).
+164 commands. Reads fetch data. Writes change it.
+Check the operation's replay policy before retrying a write.
+Destructive commands prompt for confirmation on a TTY. Otherwise they
+exit with code 4 and return a JSON envelope with a `confirmCommand`.
+Use `--yes` only after approval. `brew-cli emails send --test` skips confirmation.
 
 ## Global flags
 

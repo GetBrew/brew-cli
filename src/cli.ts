@@ -25,7 +25,7 @@ import { printData } from './lib/output'
 import { type RerunInvocation, readsStdin } from './lib/rerun'
 import type { CliContext, CliIo, CommandTraits } from './lib/types'
 import { ALL_COMMANDS } from './registry'
-import { CLI_NAME, CLI_VERSION } from './version'
+import { CLI_DESCRIPTION, CLI_NAME, CLI_VERSION } from './version'
 
 const GROUP_SUMMARIES: Readonly<Record<string, string>> = {
   analytics: 'Reports: overview, events, and automation analytics',
@@ -291,7 +291,7 @@ export function buildProgram(
 ): Command {
   const writeErr = errSink ?? ((text: string) => io.stderr.write(text))
   const program = new Command(CLI_NAME)
-    .description('Agent-first CLI for the Brew public API (brew.new)')
+    .description(CLI_DESCRIPTION)
     .version(CLI_VERSION, '--version', 'Print the CLI version')
     .exitOverride()
     .showSuggestionAfterError(false)
