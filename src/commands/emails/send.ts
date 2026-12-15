@@ -1,5 +1,4 @@
 import type { SendEmailInput } from '@brew.new/sdk'
-import { enforceStdinConfirmation } from '../../lib/confirm'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
@@ -46,29 +45,7 @@ export const emailsSendCommand = defineCommand({
     'brew-cli emails send eml_1 --subject "Fall sale" --domain dom_1 --audience aud_1 --yes',
     'brew-cli emails send eml_1 --subject "Fall sale" --domain dom_1 --audience aud_1 --schedule-at 2026-09-01T09:00:00Z --yes',
   ],
-  confirmSummary: ({ args, flags }) => {
-    if (flags.input === '-') {
-      return
-    }
-    const inline = parseInlineInput(flags.input)
-    const isTest = flags.test === true || inline?.test === true
-    if (isTest) {
-      return
-    }
-    const audience = flagString(flags.audience) ?? asString(inline?.audienceId)
-    const scheduleAt =
-      flagString(flags.scheduleAt) ?? asString(inline?.scheduledAt)
-    const recipients = toStringArray(flags.to) ?? asRecipients(inline?.to)
-    let target = 'its recipients'
-    if (audience !== undefined) {
-      target = `audience ${audience}`
-    } else if (recipients !== undefined) {
-      target = `${recipients.length} listed recipient(s)`
-    }
-    const timing = scheduleAt === undefined ? 'now' : `at ${scheduleAt}`
-    return `Send email ${args.emailId ?? ''} as a REAL campaign to ${target} ${timing}. Real recipients receive it; this cannot be undone.`
-  },
-  run: async ({ ctx, args, flags }) => {
+  prepareInput: async ({ ctx, args, flags }) => {
     const base = await readJsonFlag(ctx, flags.input, '--input')
     const input = mergeInput(base, {
       emailId: args.emailId,
@@ -79,11 +56,6 @@ export const emailsSendCommand = defineCommand({
       domainId: flagString(flags.domain),
       scheduledAt: flagString(flags.scheduleAt),
     })
-    await enforceStdinConfirmation(
-      emailsSendCommand,
-      { ctx, args, flags },
-      input
-    )
     if (typeof input.subject !== 'string' || input.subject === '') {
       throw new CliUsageError(
         '--subject is required (or provide it via --input).'
@@ -100,6 +72,26 @@ export const emailsSendCommand = defineCommand({
         'Campaign sends require --domain (a verified domain id); use --test for a test delivery.'
       )
     }
+    return input
+  },
+  confirmSummary: ({ args, input }) => {
+    const isTest = input?.test === true
+    if (isTest) {
+      return
+    }
+    const audience = asString(input?.audienceId)
+    const scheduleAt = asString(input?.scheduledAt)
+    const recipients = asRecipients(input?.to)
+    let target = 'its recipients'
+    if (audience !== undefined) {
+      target = `audience ${audience}`
+    } else if (recipients !== undefined) {
+      target = `${recipients.length} listed recipient(s)`
+    }
+    const timing = scheduleAt === undefined ? 'now' : `at ${scheduleAt}`
+    return `Send email ${args.emailId ?? ''} as a REAL campaign to ${target} ${timing}. Real recipients receive it; this cannot be undone.`
+  },
+  run: async ({ ctx, flags, input }) => {
     const result = await ctx
       .client()
       .emails.send(asSdkInput<SendEmailInput>(input), requestOptions(flags))
@@ -115,18 +107,6 @@ function collapseRecipients(
   }
   const [first] = values
   return values.length === 1 && first !== undefined ? first : values
-}
-
-function parseInlineInput(value: unknown): Record<string, unknown> | undefined {
-  if (typeof value !== 'string' || value === '-') {
-    return
-  }
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return parsed !== null && typeof parsed === 'object'
-      ? (parsed as Record<string, unknown>)
-      : undefined
-  } catch {}
 }
 
 function asString(value: unknown): string | undefined {

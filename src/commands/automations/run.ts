@@ -1,5 +1,4 @@
 import type { RunAutomationInput } from '@brew.new/sdk'
-import { enforceStdinConfirmation } from '../../lib/confirm'
 import { defineCommand } from '../../lib/define-command'
 import {
   asSdkInput,
@@ -41,30 +40,23 @@ export const automationsRunCommand = defineCommand({
     'brew-cli automations run auto_abc --yes',
     'brew-cli automations run auto_abc --schedule-at 2026-09-01T09:00:00Z --input \'{"gradualSend":{"startingPercentage":10,"incrementPercentage":20,"interval":{"value":1,"unit":"day"},"timeZone":"America/New_York"}}\' --yes',
   ],
-  confirmSummary: ({ args, flags }) => {
-    if (flags.input === '-') {
-      return
-    }
-    const inline = parseInlineInput(flags.input)
-    if (flags.dryRun === true || inline?.dryRun === true) {
-      return
-    }
-    const scheduleAt =
-      flagString(flags.scheduleAt) ?? asString(inline?.scheduledAt)
-    const timing = scheduleAt === undefined ? 'now' : `at ${scheduleAt}`
-    return `Run automation ${args.automationId ?? ''} LIVE against its bound audience ${timing}. Real recipients receive mail; preview with --dry-run instead.`
-  },
-  run: async ({ ctx, args, flags }) => {
+  prepareInput: async ({ ctx, flags }) => {
     const base = await readJsonFlag(ctx, flags.input, '--input')
     const input = mergeInput(base, {
       dryRun: flags.dryRun === true ? true : undefined,
       scheduledAt: flagString(flags.scheduleAt),
     })
-    await enforceStdinConfirmation(
-      automationsRunCommand,
-      { ctx, args, flags },
-      input
-    )
+    return input
+  },
+  confirmSummary: ({ args, input }) => {
+    if (input?.dryRun === true) {
+      return
+    }
+    const scheduleAt = asString(input?.scheduledAt)
+    const timing = scheduleAt === undefined ? 'now' : `at ${scheduleAt}`
+    return `Run automation ${args.automationId ?? ''} LIVE against its bound audience ${timing}. Real recipients receive mail; preview with --dry-run instead.`
+  },
+  run: async ({ ctx, args, flags, input }) => {
     return {
       data: await ctx.client().automations.run(
         asSdkInput<RunAutomationInput>({
@@ -76,18 +68,6 @@ export const automationsRunCommand = defineCommand({
     }
   },
 })
-
-function parseInlineInput(value: unknown): Record<string, unknown> | undefined {
-  if (typeof value !== 'string' || value === '-') {
-    return
-  }
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return parsed !== null && typeof parsed === 'object'
-      ? (parsed as Record<string, unknown>)
-      : undefined
-  } catch {}
-}
 
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined

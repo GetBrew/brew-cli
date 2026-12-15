@@ -5,6 +5,7 @@ import {
   asSdkInput,
   IDEMPOTENCY_FLAG,
   INPUT_FLAG,
+  mergeInput,
   readJsonFlag,
   requestOptions,
 } from '../../lib/input'
@@ -20,18 +21,21 @@ export const contactsDeleteManyCommand = defineCommand({
     `brew-cli contacts delete-many --input '{"emails":["a@x.com","b@x.com"]}' --yes`,
     'cat emails.json | brew-cli contacts delete-many --input - --yes',
   ],
-  confirmSummary: ({ flags }) => {
-    const count = inlineEmailCount(flags.input)
+  confirmSummary: ({ input }) => {
+    const count = Array.isArray(input?.emails) ? input.emails.length : undefined
     return count === undefined
       ? 'Delete the contacts listed in --input. This cannot be undone.'
       : `Delete ${count} contact(s). This cannot be undone.`
   },
-  run: async ({ ctx, flags }) => {
+  prepareInput: async ({ ctx, flags }) => {
     const base = await readJsonFlag(ctx, flags.input, '--input')
     if (base === undefined) {
       throw new CliUsageError('--input is required (JSON or - for stdin).')
     }
     const input = Array.isArray(base) ? { emails: base } : base
+    return mergeInput(input, {})
+  },
+  run: async ({ ctx, flags, input }) => {
     const result = await ctx
       .client()
       .contacts.deleteMany(
@@ -41,22 +45,3 @@ export const contactsDeleteManyCommand = defineCommand({
     return { data: result }
   },
 })
-
-function inlineEmailCount(input: unknown): number | undefined {
-  if (typeof input !== 'string' || input === '-') {
-    return
-  }
-  try {
-    const parsed: unknown = JSON.parse(input)
-    if (Array.isArray(parsed)) {
-      return parsed.length
-    }
-    if (
-      parsed !== null &&
-      typeof parsed === 'object' &&
-      Array.isArray((parsed as { emails?: unknown }).emails)
-    ) {
-      return (parsed as { emails: unknown[] }).emails.length
-    }
-  } catch {}
-}

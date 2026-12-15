@@ -18,7 +18,7 @@ import {
   printError,
   toExitCode,
 } from './lib/errors'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from './lib/input'
+import { IDEMPOTENCY_FLAG, INPUT_FLAG, requestOptions } from './lib/input'
 import { assertKnownInputKeys } from './lib/input-keys'
 import { matchesTemplate } from './lib/long-running'
 import { printData } from './lib/output'
@@ -380,6 +380,7 @@ function registerCommand(
     onContext?.(ctx, spec, { args: positional, flags })
     ctx.startDeadline()
     try {
+      requestOptions(flags)
       checkInlineInput(ctx, flags.input)
       const baseInvocation = { ctx, args: positional, flags }
       const input = await spec.prepareInput?.(baseInvocation)
