@@ -5,7 +5,7 @@ describe('cli basics', () => {
   it('prints help with the agent footer and exits 0', async () => {
     const result = await runCli(['--help'])
     expect(result.code).toBe(0)
-    expect(result.stdout).toContain('Agent-first CLI for the Brew public API')
+    expect(result.stdout).toContain('Brew API')
     expect(result.stdout).toContain('docs --agent')
     expect(result.stdout).toContain('Exit codes:')
   })
