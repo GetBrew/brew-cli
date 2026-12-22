@@ -16,7 +16,29 @@ export type CdpInputOptions = {
     readonly key: string
     readonly flag: string
   }[]
+  readonly nonNegativeIntKeys?: readonly {
+    readonly key: string
+    readonly flag: string
+  }[]
   readonly boolKeys?: readonly string[]
+}
+
+function flagNonNegativeInt(
+  value: unknown,
+  flagName: string
+): number | undefined {
+  if (value === undefined) {
+    return
+  }
+  const text = typeof value === 'string' ? value.trim() : String(value)
+  if (text === '') {
+    throw new CliUsageError(`${flagName} must be a non-negative integer`)
+  }
+  const parsed = Number(text)
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    throw new CliUsageError(`${flagName} must be a non-negative integer`)
+  }
+  return parsed
 }
 
 export function resolveRoutePath(
@@ -42,6 +64,12 @@ export async function prepareCdpJsonInput(
   }
   for (const entry of options.intKeys ?? []) {
     const value = flagInt(flags[entry.key], entry.flag)
+    if (value !== undefined) {
+      overrides[entry.key] = value
+    }
+  }
+  for (const entry of options.nonNegativeIntKeys ?? []) {
+    const value = flagNonNegativeInt(flags[entry.key], entry.flag)
     if (value !== undefined) {
       overrides[entry.key] = value
     }

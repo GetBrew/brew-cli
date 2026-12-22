@@ -616,7 +616,7 @@ describe('CDP CLI commands', () => {
         'schema',
         'patch',
         '--expected-generation',
-        '1',
+        '0',
         '--brand-time-zone',
         'America/New_York',
         '--json',
@@ -625,8 +625,20 @@ describe('CDP CLI commands', () => {
     )
     expect(patched.code).toBe(0)
     expect(patchBody).toEqual({
-      expectedGeneration: 1,
+      expectedGeneration: 0,
       brandTimeZone: 'America/New_York',
     })
+
+    const negativeGen = await runCli(
+      ['schema', 'patch', '--expected-generation', '-1', '--json'],
+      { env: env() }
+    )
+    expect(negativeGen.code).toBe(2)
+
+    const emptyGen = await runCli(
+      ['schema', 'patch', '--expected-generation', '', '--json'],
+      { env: env() }
+    )
+    expect(emptyGen.code).toBe(2)
   })
 })

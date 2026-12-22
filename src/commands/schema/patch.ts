@@ -11,7 +11,9 @@ type Input =
 
 const inputOptions = {
   stringKeys: ['brandTimeZone'],
-  intKeys: [{ key: 'expectedGeneration', flag: '--expected-generation' }],
+  nonNegativeIntKeys: [
+    { key: 'expectedGeneration', flag: '--expected-generation' },
+  ],
 } as const
 
 export const schemaPatchCommand = defineCommand({
