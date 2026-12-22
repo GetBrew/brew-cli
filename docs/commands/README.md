@@ -947,7 +947,7 @@ Execute a structured CDP query
 - `--dry-run` — Compile and validate without executing
 
 ```bash
-brew-cli query run --input '{"query":{"mode":"count","target":"contact"}}'
+brew-cli query run --input '{"query":{"op":"count","target":"person"}}'
 ```
 
 ### brew-cli query batch
@@ -959,7 +959,7 @@ Execute a batch of structured CDP queries
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
-brew-cli query batch --input '{"queries":[{"id":"total","query":{"mode":"count","target":"contact"}}]}'
+brew-cli query batch --input '{"queries":[{"id":"total","query":{"op":"count","target":"person"}}]}'
 ```
 
 ### brew-cli query funnel

@@ -19,7 +19,7 @@ export const queryBatchCommand = defineCommand({
   args: [],
   flags: [INPUT_FLAG],
   examples: [
-    'brew-cli query batch --input \'{"queries":[{"id":"total","query":{"mode":"count","target":"contact"}}]}\'',
+    'brew-cli query batch --input \'{"queries":[{"id":"total","query":{"op":"count","target":"person"}}]}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation),
   run: cdpJsonRunner<Output, Input>({ route, idempotency: 'none' }),

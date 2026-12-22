@@ -27,7 +27,7 @@ export const queryRunCommand = defineCommand({
     { flag: '--dry-run', summary: 'Compile and validate without executing' },
   ],
   examples: [
-    'brew-cli query run --input \'{"query":{"mode":"count","target":"contact"}}\'',
+    'brew-cli query run --input \'{"query":{"op":"count","target":"person"}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
   run: cdpJsonRunner<Output, Input>({

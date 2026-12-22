@@ -538,7 +538,7 @@ describe('CDP CLI commands', () => {
             'query',
             'run',
             '--input',
-            '{"query":{"mode":"count","target":"contact"}}',
+            '{"query":{"op":"count","target":"person"}}',
             '--explain',
             '--json',
           ],
@@ -554,7 +554,7 @@ describe('CDP CLI commands', () => {
             'query',
             'batch',
             '--input',
-            '{"queries":[{"id":"q1","query":{"mode":"count","target":"contact"}}]}',
+            '{"queries":[{"id":"q1","query":{"op":"count","target":"person"}}]}',
             '--json',
           ],
           { env: env() }

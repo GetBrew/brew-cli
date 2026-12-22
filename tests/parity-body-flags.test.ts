@@ -40,23 +40,29 @@ function resolve<T>(node: T & { $ref?: string }): T {
 function bodyKeys(
   node: Schema | undefined,
   prefix = '',
-  out = new Set<string>()
+  out = new Set<string>(),
+  seen = new Set<Schema>()
 ): Set<string> {
   if (!node) {
     return out
   }
   const schema = resolve(node)
+  if (seen.has(schema)) {
+    return out
+  }
+  seen.add(schema)
   for (const [key, child] of Object.entries(schema.properties ?? {})) {
     out.add(`${prefix}${key}`)
-    bodyKeys(child, `${prefix}${key}.`, out)
+    bodyKeys(child, `${prefix}${key}.`, out, seen)
   }
   for (const branch of [
     ...(schema.oneOf ?? []),
     ...(schema.anyOf ?? []),
     ...(schema.allOf ?? []),
   ]) {
-    bodyKeys(branch, prefix, out)
+    bodyKeys(branch, prefix, out, seen)
   }
+  seen.delete(schema)
   return out
 }
 

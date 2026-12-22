@@ -3112,10 +3112,6 @@ export interface components {
             type: "string" | "int" | "boolean" | "object" | "array";
             required: boolean;
             fallbackValue?: string | number | boolean;
-            /**
-             * @enum {string}
-             */
-            pii?: "none" | "low" | "high";
             secret?: boolean;
             children?: components["schemas"]["TriggerPayloadField"][];
             /**
@@ -4183,12 +4179,446 @@ export interface components {
             };
         };
         CdpDataQueryRequest: {
-            query: {
-                [key: string]: unknown;
-            };
+            query: components["schemas"]["CdpDataQuery"];
             explain?: boolean;
             dryRun?: boolean;
             timeoutMs?: number;
+        };
+        CdpDataQuery: {
+            /** @enum {string} */
+            op: "find";
+            target: string;
+            search?: string;
+            /** @enum {string} */
+            searchMode?: "exact" | "fuzzy";
+            cohort?: components["schemas"]["CdpFilterNode"];
+            where?: components["schemas"]["CdpFilterNode"];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            select?: string[];
+            compute?: ({
+                as: string;
+                /** @enum {string} */
+                kind: "time_since_last_event";
+                eventKinds: string[];
+                /** @enum {string} */
+                engagement?: "countable" | "all";
+                /** @enum {string} */
+                unit: "seconds" | "minutes" | "hours" | "days";
+            } | {
+                as: string;
+                /** @enum {string} */
+                kind: "event_metric";
+                eventKinds: string[];
+                /** @enum {string} */
+                engagement?: "countable" | "all";
+                window: {
+                    /** @enum {string} */
+                    kind: "all_time";
+                } | {
+                    /** @enum {string} */
+                    kind: "last";
+                    amount: number;
+                    /** @enum {string} */
+                    unit: "minutes" | "hours" | "days" | "weeks";
+                } | {
+                    /** @enum {string} */
+                    kind: "between";
+                    from: string;
+                    to: string;
+                };
+                timePart?: {
+                    /** @enum {string} */
+                    part: "hour_of_day" | "day_of_week";
+                    timezone?: {
+                        /** @enum {string} */
+                        kind: "contact_or_brand";
+                        timezoneField?: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "brand";
+                    } | {
+                        /** @enum {string} */
+                        kind: "utc";
+                    } | {
+                        /** @enum {string} */
+                        kind: "iana";
+                        zone: string;
+                    };
+                    values: number[];
+                    negated?: boolean;
+                };
+                where?: components["schemas"]["CdpFieldPredicate"][];
+                metric: {
+                    /** @enum {string} */
+                    op: "count";
+                } | {
+                    /** @enum {string} */
+                    op: "count_distinct";
+                    field: string;
+                } | {
+                    /** @enum {string} */
+                    op: "sum" | "avg" | "min" | "max";
+                    field: string;
+                };
+            })[];
+            includeRelated?: {
+                as: string;
+                edge: string;
+                /** @enum {string} */
+                direction: "outgoing" | "incoming";
+                targetObject: string;
+                select?: string[];
+                limit?: number;
+            }[];
+            orderBy?: {
+                field: string;
+                /** @enum {string} */
+                dir: "asc" | "desc";
+            }[];
+            limit?: number;
+            offset?: number;
+            cursor?: string;
+            includeTotal?: boolean;
+        } | {
+            /** @enum {string} */
+            op: "count";
+            target: string;
+            search?: string;
+            /** @enum {string} */
+            searchMode?: "exact" | "fuzzy";
+            cohort?: components["schemas"]["CdpFilterNode"];
+            where?: components["schemas"]["CdpFilterNode"];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            breakdownBy?: string;
+        } | {
+            /** @enum {string} */
+            op: "aggregate";
+            from: string;
+            search?: string;
+            /** @enum {string} */
+            searchMode?: "exact" | "fuzzy";
+            cohort?: components["schemas"]["CdpFilterNode"];
+            where?: components["schemas"]["CdpFieldPredicate"][] | components["schemas"]["CdpFilterNode"];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            groupBy: ({
+                as: string;
+                /** @enum {string} */
+                kind: "field";
+                field: string;
+            } | {
+                as: string;
+                /** @enum {string} */
+                kind: "time_bucket";
+                field: string;
+                /** @enum {string} */
+                bucket: "5m" | "hour" | "day" | "week" | "month";
+                timezone?: {
+                    /** @enum {string} */
+                    kind: "contact_or_brand";
+                    timezoneField?: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "brand";
+                } | {
+                    /** @enum {string} */
+                    kind: "utc";
+                } | {
+                    /** @enum {string} */
+                    kind: "iana";
+                    zone: string;
+                };
+            } | {
+                as: string;
+                /** @enum {string} */
+                kind: "time_part";
+                field: string;
+                /** @enum {string} */
+                part: "hour_of_day" | "day_of_week";
+                timezone?: {
+                    /** @enum {string} */
+                    kind: "contact_or_brand";
+                    timezoneField?: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "brand";
+                } | {
+                    /** @enum {string} */
+                    kind: "utc";
+                } | {
+                    /** @enum {string} */
+                    kind: "iana";
+                    zone: string;
+                };
+            })[];
+            metrics: ({
+                as: string;
+                /** @enum {string} */
+                op: "count";
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "count_distinct" | "sum" | "avg" | "min" | "max";
+                field: string;
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "top_k";
+                field: string;
+                k: number;
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "quantile";
+                field: string;
+                quantile: number;
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "count_if";
+                where: components["schemas"]["CdpFieldPredicate"][];
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "sum_if" | "avg_if" | "count_distinct_if";
+                field: string;
+                where: components["schemas"]["CdpFieldPredicate"][];
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "ratio";
+                numerator: string;
+                denominator: string;
+            })[];
+            having?: {
+                field: string;
+                /** @enum {string} */
+                op: "gte" | "gt" | "lte" | "lt" | "eq" | "neq";
+                value: number;
+            }[];
+            orderBy?: {
+                field: string;
+                /** @enum {string} */
+                dir: "asc" | "desc";
+            }[];
+            limit?: number;
+            offset?: number;
+            fillMissing?: boolean;
+        } | {
+            /** @enum {string} */
+            op: "timeline";
+            target: string;
+            ref: {
+                /** @enum {string} */
+                kind: "id";
+                id: string;
+            } | {
+                /** @enum {string} */
+                kind: "email";
+                email: string;
+            } | {
+                /** @enum {string} */
+                kind: "source";
+                namespace: string;
+                key: string;
+            };
+            eventKinds?: string[];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            includeRecencyFor?: string[];
+            limit?: number;
+        };
+        CdpFilterNode: {
+            /** @enum {string} */
+            kind: "and" | "or";
+            children: components["schemas"]["CdpFilterNode"][];
+        } | {
+            /** @enum {string} */
+            kind: "not";
+            child: components["schemas"]["CdpFilterNode"];
+        } | {
+            /** @enum {string} */
+            kind: "attribute";
+            field: string;
+            /** @enum {string} */
+            op: "eq" | "neq" | "in" | "not_in" | "gt" | "gte" | "lt" | "lte" | "between" | "contains" | "not_contains" | "contains_any" | "not_contains_any" | "starts_with" | "ends_with" | "fuzzy" | "has" | "has_any" | "has_all" | "exists" | "not_exists" | "within_last" | "older_than";
+            value?: unknown;
+        } | {
+            /** @enum {string} */
+            kind: "audience";
+            audienceId: string;
+            negated?: boolean;
+        } | {
+            /** @enum {string} */
+            kind: "audience_membership";
+            /** @enum {string} */
+            op: "in_none" | "in_any";
+        } | {
+            /** @enum {string} */
+            kind: "event";
+            eventKinds: string[];
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            window: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            timePart?: {
+                /** @enum {string} */
+                part: "hour_of_day" | "day_of_week";
+                timezone?: {
+                    /** @enum {string} */
+                    kind: "contact_or_brand";
+                    timezoneField?: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "brand";
+                } | {
+                    /** @enum {string} */
+                    kind: "utc";
+                } | {
+                    /** @enum {string} */
+                    kind: "iana";
+                    zone: string;
+                };
+                values: number[];
+                negated?: boolean;
+            };
+            where?: components["schemas"]["CdpFieldPredicate"][];
+            metric: {
+                /** @enum {string} */
+                op: "count";
+            } | {
+                /** @enum {string} */
+                op: "count_distinct";
+                field: string;
+            } | {
+                /** @enum {string} */
+                op: "sum" | "avg" | "min" | "max";
+                field: string;
+            };
+            having: {
+                /** @enum {string} */
+                op: "gte" | "gt" | "lte" | "lt" | "eq" | "neq";
+                value: number;
+            };
+        } | {
+            /** @enum {string} */
+            kind: "related";
+            edge: string;
+            /** @enum {string} */
+            direction: "outgoing" | "incoming";
+            targetObject: string;
+            where?: components["schemas"]["CdpFilterNode"];
+            edgeWhere?: components["schemas"]["CdpFieldPredicate"][];
+            count?: {
+                /** @enum {string} */
+                op: "gte" | "gt" | "lte" | "lt" | "eq" | "neq";
+                value: number;
+            };
+        } | {
+            /** @enum {string} */
+            kind: "time_part";
+            field: string;
+            /** @enum {string} */
+            part: "hour_of_day" | "day_of_week";
+            timezone?: {
+                /** @enum {string} */
+                kind: "contact_or_brand";
+                timezoneField?: string;
+            } | {
+                /** @enum {string} */
+                kind: "brand";
+            } | {
+                /** @enum {string} */
+                kind: "utc";
+            } | {
+                /** @enum {string} */
+                kind: "iana";
+                zone: string;
+            };
+            values: number[];
+            negated?: boolean;
+        };
+        CdpFieldPredicate: {
+            field: string;
+            /** @enum {string} */
+            op: "eq" | "neq" | "in" | "not_in" | "gt" | "gte" | "lt" | "lte" | "between" | "contains" | "not_contains" | "contains_any" | "not_contains_any" | "starts_with" | "ends_with" | "fuzzy" | "has" | "has_any" | "has_all" | "exists" | "not_exists" | "within_last" | "older_than";
+            value?: unknown;
+            negated?: boolean;
         };
         CdpDataQueryBatchResponse: {
             succeeded: number;
@@ -4215,9 +4645,7 @@ export interface components {
         CdpDataQueryBatchRequest: {
             queries: {
                 id?: string;
-                query: {
-                    [key: string]: unknown;
-                };
+                query: components["schemas"]["CdpDataQuery"];
                 explain?: boolean;
                 dryRun?: boolean;
                 timeoutMs?: number;
@@ -4242,23 +4670,32 @@ export interface components {
                 eventKinds?: string[];
                 /** @enum {string} */
                 engagement?: "countable" | "all";
-                where?: {
-                    [key: string]: unknown;
-                }[];
+                where?: components["schemas"]["CdpFieldPredicate"][];
             }[];
-            window?: {
-                [key: string]: unknown;
-            };
+            window?: components["schemas"]["CdpTimeWindow"];
             /** @enum {string} */
             engagement?: "countable" | "all";
-            cohort?: {
-                [key: string]: unknown;
-            };
+            cohort?: components["schemas"]["CdpFilterNode"];
             maxConversionWindow?: {
                 amount: number;
                 /** @enum {string} */
                 unit: "minutes" | "hours" | "days" | "weeks";
             };
+        };
+        CdpTimeWindow: {
+            /** @enum {string} */
+            kind: "all_time";
+        } | {
+            /** @enum {string} */
+            kind: "last";
+            amount: number;
+            /** @enum {string} */
+            unit: "minutes" | "hours" | "days" | "weeks";
+        } | {
+            /** @enum {string} */
+            kind: "between";
+            from: string;
+            to: string;
         };
         CdpDataSearchResponse: {
             data: {
@@ -6707,8 +7144,6 @@ export interface components {
             description?: string;
             exampleValue?: string | number | boolean;
             fallbackValue?: string | number | boolean;
-            /** @enum {string} */
-            pii?: "none" | "low" | "high";
             secret?: boolean;
             syncToContact?: boolean;
             enumValues?: string[];
@@ -6750,8 +7185,6 @@ export interface components {
             description?: string;
             exampleValue?: string | number | boolean;
             fallbackValue?: string | number | boolean;
-            /** @enum {string} */
-            pii?: "none" | "low" | "high";
             secret?: boolean;
             syncToContact?: boolean;
             enumValues?: string[];

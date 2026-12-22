@@ -3640,16 +3640,9 @@ components:
             - type: number
             - type: boolean
           description: Substitution value when the inbound payload is missing this field. Also used as the email agent's `e.g. {{ key | fallback }}` example. Scalar leaves only.
-        pii:
-          type: string
-          enum:
-            - none
-            - low
-            - high
-          description: PII classification for redaction. "high" auto-redacts the value in execution logs and the inbound log. "low" (default when omitted) preserves the value. "none" is an explicit marker that the field is non-personal. On a container, "high" redacts the whole subtree.
         secret:
           type: boolean
-          description: "True for a value used only to render this email: never stored on contacts, in logs or analytics; cannot be used in filters, splits or recipient fields. Scalars only, never `email`. False explicitly permits ordinary PII outside rendering; pii still controls log masking. When omitted, legacy high-PII scalar protection applies except for email and top-level firstName/lastName."
+          description: "True for a value used only to render this email: never stored on contacts, in logs or analytics; cannot be used in filters, splits or recipient fields. Scalars only, never `email`. Omitted or false funnels the field through contacts, filters, splits, and email rendering normally."
         children:
           type: array
           items:
@@ -7413,8 +7406,7 @@ components:
       type: object
       properties:
         query:
-          type: object
-          additionalProperties: {}
+          $ref: "#/components/schemas/CdpDataQuery"
         explain:
           type: boolean
         dryRun:
@@ -7425,6 +7417,1603 @@ components:
           maximum: 30000
       required:
         - query
+      additionalProperties: false
+    CdpDataQuery:
+      oneOf:
+        - type: object
+          properties:
+            op:
+              type: string
+              enum:
+                - find
+            target:
+              type: string
+              minLength: 1
+              maxLength: 64
+            search:
+              type: string
+              minLength: 1
+              maxLength: 200
+            searchMode:
+              type: string
+              enum:
+                - exact
+                - fuzzy
+            cohort:
+              $ref: "#/components/schemas/CdpFilterNode"
+            where:
+              $ref: "#/components/schemas/CdpFilterNode"
+            window:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - all_time
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - last
+                    amount:
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 36500
+                    unit:
+                      type: string
+                      enum:
+                        - minutes
+                        - hours
+                        - days
+                        - weeks
+                  required:
+                    - kind
+                    - amount
+                    - unit
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - between
+                    from:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                    to:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - kind
+                    - from
+                    - to
+                  additionalProperties: false
+            engagement:
+              type: string
+              enum:
+                - countable
+                - all
+            select:
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 128
+              maxItems: 100
+            compute:
+              type: array
+              items:
+                oneOf:
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      kind:
+                        type: string
+                        enum:
+                          - time_since_last_event
+                      eventKinds:
+                        type: array
+                        items:
+                          type: string
+                          minLength: 1
+                          maxLength: 128
+                        minItems: 1
+                        maxItems: 20
+                      engagement:
+                        type: string
+                        enum:
+                          - countable
+                          - all
+                      unit:
+                        type: string
+                        enum:
+                          - seconds
+                          - minutes
+                          - hours
+                          - days
+                    required:
+                      - as
+                      - kind
+                      - eventKinds
+                      - unit
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      kind:
+                        type: string
+                        enum:
+                          - event_metric
+                      eventKinds:
+                        type: array
+                        items:
+                          type: string
+                          minLength: 1
+                          maxLength: 128
+                        minItems: 1
+                        maxItems: 20
+                      engagement:
+                        type: string
+                        enum:
+                          - countable
+                          - all
+                      window:
+                        oneOf:
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - all_time
+                            required:
+                              - kind
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - last
+                              amount:
+                                type: integer
+                                exclusiveMinimum: 0
+                                maximum: 36500
+                              unit:
+                                type: string
+                                enum:
+                                  - minutes
+                                  - hours
+                                  - days
+                                  - weeks
+                            required:
+                              - kind
+                              - amount
+                              - unit
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - between
+                              from:
+                                type: string
+                                minLength: 1
+                                maxLength: 64
+                              to:
+                                type: string
+                                minLength: 1
+                                maxLength: 64
+                            required:
+                              - kind
+                              - from
+                              - to
+                            additionalProperties: false
+                      timePart:
+                        type: object
+                        properties:
+                          part:
+                            type: string
+                            enum:
+                              - hour_of_day
+                              - day_of_week
+                          timezone:
+                            oneOf:
+                              - type: object
+                                properties:
+                                  kind:
+                                    type: string
+                                    enum:
+                                      - contact_or_brand
+                                  timezoneField:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 128
+                                required:
+                                  - kind
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  kind:
+                                    type: string
+                                    enum:
+                                      - brand
+                                required:
+                                  - kind
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  kind:
+                                    type: string
+                                    enum:
+                                      - utc
+                                required:
+                                  - kind
+                                additionalProperties: false
+                              - type: object
+                                properties:
+                                  kind:
+                                    type: string
+                                    enum:
+                                      - iana
+                                  zone:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 64
+                                required:
+                                  - kind
+                                  - zone
+                                additionalProperties: false
+                          values:
+                            type: array
+                            items:
+                              type: integer
+                              minimum: 0
+                              maximum: 23
+                            minItems: 1
+                            maxItems: 24
+                          negated:
+                            type: boolean
+                        required:
+                          - part
+                          - values
+                        additionalProperties: false
+                      where:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/CdpFieldPredicate"
+                        maxItems: 20
+                      metric:
+                        oneOf:
+                          - type: object
+                            properties:
+                              op:
+                                type: string
+                                enum:
+                                  - count
+                            required:
+                              - op
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              op:
+                                type: string
+                                enum:
+                                  - count_distinct
+                              field:
+                                type: string
+                                minLength: 1
+                                maxLength: 128
+                            required:
+                              - op
+                              - field
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              op:
+                                type: string
+                                enum:
+                                  - sum
+                                  - avg
+                                  - min
+                                  - max
+                              field:
+                                type: string
+                                minLength: 1
+                                maxLength: 128
+                            required:
+                              - op
+                              - field
+                            additionalProperties: false
+                    required:
+                      - as
+                      - kind
+                      - eventKinds
+                      - window
+                      - metric
+                    additionalProperties: false
+              maxItems: 20
+            includeRelated:
+              type: array
+              items:
+                type: object
+                properties:
+                  as:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                  edge:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                  direction:
+                    type: string
+                    enum:
+                      - outgoing
+                      - incoming
+                  targetObject:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                  select:
+                    type: array
+                    items:
+                      type: string
+                      minLength: 1
+                      maxLength: 128
+                    maxItems: 50
+                  limit:
+                    type: integer
+                    minimum: 1
+                    maximum: 50
+                required:
+                  - as
+                  - edge
+                  - direction
+                  - targetObject
+                additionalProperties: false
+              maxItems: 10
+            orderBy:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                    minLength: 1
+                    maxLength: 128
+                  dir:
+                    type: string
+                    enum:
+                      - asc
+                      - desc
+                required:
+                  - field
+                  - dir
+                additionalProperties: false
+              maxItems: 5
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 1000
+            offset:
+              type: integer
+              minimum: 0
+              maximum: 100000
+            cursor:
+              type: string
+              minLength: 1
+              maxLength: 1040
+            includeTotal:
+              type: boolean
+          required:
+            - op
+            - target
+          additionalProperties: false
+        - type: object
+          properties:
+            op:
+              type: string
+              enum:
+                - count
+            target:
+              type: string
+              minLength: 1
+              maxLength: 64
+            search:
+              type: string
+              minLength: 1
+              maxLength: 200
+            searchMode:
+              type: string
+              enum:
+                - exact
+                - fuzzy
+            cohort:
+              $ref: "#/components/schemas/CdpFilterNode"
+            where:
+              $ref: "#/components/schemas/CdpFilterNode"
+            window:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - all_time
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - last
+                    amount:
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 36500
+                    unit:
+                      type: string
+                      enum:
+                        - minutes
+                        - hours
+                        - days
+                        - weeks
+                  required:
+                    - kind
+                    - amount
+                    - unit
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - between
+                    from:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                    to:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - kind
+                    - from
+                    - to
+                  additionalProperties: false
+            engagement:
+              type: string
+              enum:
+                - countable
+                - all
+            breakdownBy:
+              type: string
+              minLength: 1
+              maxLength: 128
+          required:
+            - op
+            - target
+          additionalProperties: false
+        - type: object
+          properties:
+            op:
+              type: string
+              enum:
+                - aggregate
+            from:
+              type: string
+              minLength: 1
+              maxLength: 64
+            search:
+              type: string
+              minLength: 1
+              maxLength: 200
+            searchMode:
+              type: string
+              enum:
+                - exact
+                - fuzzy
+            cohort:
+              $ref: "#/components/schemas/CdpFilterNode"
+            where:
+              anyOf:
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/CdpFieldPredicate"
+                  maxItems: 30
+                - $ref: "#/components/schemas/CdpFilterNode"
+            window:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - all_time
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - last
+                    amount:
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 36500
+                    unit:
+                      type: string
+                      enum:
+                        - minutes
+                        - hours
+                        - days
+                        - weeks
+                  required:
+                    - kind
+                    - amount
+                    - unit
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - between
+                    from:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                    to:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - kind
+                    - from
+                    - to
+                  additionalProperties: false
+            engagement:
+              type: string
+              enum:
+                - countable
+                - all
+            groupBy:
+              type: array
+              items:
+                oneOf:
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      kind:
+                        type: string
+                        enum:
+                          - field
+                      field:
+                        type: string
+                        minLength: 1
+                        maxLength: 128
+                    required:
+                      - as
+                      - kind
+                      - field
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      kind:
+                        type: string
+                        enum:
+                          - time_bucket
+                      field:
+                        type: string
+                        minLength: 1
+                        maxLength: 128
+                      bucket:
+                        type: string
+                        enum:
+                          - 5m
+                          - hour
+                          - day
+                          - week
+                          - month
+                      timezone:
+                        oneOf:
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - contact_or_brand
+                              timezoneField:
+                                type: string
+                                minLength: 1
+                                maxLength: 128
+                            required:
+                              - kind
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - brand
+                            required:
+                              - kind
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - utc
+                            required:
+                              - kind
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - iana
+                              zone:
+                                type: string
+                                minLength: 1
+                                maxLength: 64
+                            required:
+                              - kind
+                              - zone
+                            additionalProperties: false
+                    required:
+                      - as
+                      - kind
+                      - field
+                      - bucket
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      kind:
+                        type: string
+                        enum:
+                          - time_part
+                      field:
+                        type: string
+                        minLength: 1
+                        maxLength: 128
+                      part:
+                        type: string
+                        enum:
+                          - hour_of_day
+                          - day_of_week
+                      timezone:
+                        oneOf:
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - contact_or_brand
+                              timezoneField:
+                                type: string
+                                minLength: 1
+                                maxLength: 128
+                            required:
+                              - kind
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - brand
+                            required:
+                              - kind
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - utc
+                            required:
+                              - kind
+                            additionalProperties: false
+                          - type: object
+                            properties:
+                              kind:
+                                type: string
+                                enum:
+                                  - iana
+                              zone:
+                                type: string
+                                minLength: 1
+                                maxLength: 64
+                            required:
+                              - kind
+                              - zone
+                            additionalProperties: false
+                    required:
+                      - as
+                      - kind
+                      - field
+                      - part
+                    additionalProperties: false
+              maxItems: 10
+            metrics:
+              type: array
+              items:
+                oneOf:
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      op:
+                        type: string
+                        enum:
+                          - count
+                    required:
+                      - as
+                      - op
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      op:
+                        type: string
+                        enum:
+                          - count_distinct
+                          - sum
+                          - avg
+                          - min
+                          - max
+                      field:
+                        type: string
+                        minLength: 1
+                        maxLength: 128
+                    required:
+                      - as
+                      - op
+                      - field
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      op:
+                        type: string
+                        enum:
+                          - top_k
+                      field:
+                        type: string
+                        minLength: 1
+                        maxLength: 128
+                      k:
+                        type: integer
+                        minimum: 1
+                        maximum: 25
+                    required:
+                      - as
+                      - op
+                      - field
+                      - k
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      op:
+                        type: string
+                        enum:
+                          - quantile
+                      field:
+                        type: string
+                        minLength: 1
+                        maxLength: 128
+                      quantile:
+                        type: number
+                        exclusiveMinimum: 0
+                        exclusiveMaximum: 1
+                    required:
+                      - as
+                      - op
+                      - field
+                      - quantile
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      op:
+                        type: string
+                        enum:
+                          - count_if
+                      where:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/CdpFieldPredicate"
+                        minItems: 1
+                        maxItems: 20
+                    required:
+                      - as
+                      - op
+                      - where
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      op:
+                        type: string
+                        enum:
+                          - sum_if
+                          - avg_if
+                          - count_distinct_if
+                      field:
+                        type: string
+                        minLength: 1
+                        maxLength: 128
+                      where:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/CdpFieldPredicate"
+                        minItems: 1
+                        maxItems: 20
+                    required:
+                      - as
+                      - op
+                      - field
+                      - where
+                    additionalProperties: false
+                  - type: object
+                    properties:
+                      as:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      op:
+                        type: string
+                        enum:
+                          - ratio
+                      numerator:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      denominator:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                    required:
+                      - as
+                      - op
+                      - numerator
+                      - denominator
+                    additionalProperties: false
+              minItems: 1
+              maxItems: 20
+            having:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                  op:
+                    type: string
+                    enum:
+                      - gte
+                      - gt
+                      - lte
+                      - lt
+                      - eq
+                      - neq
+                  value:
+                    type: number
+                required:
+                  - field
+                  - op
+                  - value
+                additionalProperties: false
+              maxItems: 20
+            orderBy:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                    minLength: 1
+                    maxLength: 128
+                  dir:
+                    type: string
+                    enum:
+                      - asc
+                      - desc
+                required:
+                  - field
+                  - dir
+                additionalProperties: false
+              maxItems: 5
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 1000
+            offset:
+              type: integer
+              minimum: 0
+              maximum: 100000
+            fillMissing:
+              type: boolean
+          required:
+            - op
+            - from
+            - groupBy
+            - metrics
+          additionalProperties: false
+        - type: object
+          properties:
+            op:
+              type: string
+              enum:
+                - timeline
+            target:
+              type: string
+              minLength: 1
+              maxLength: 64
+            ref:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - id
+                    id:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - kind
+                    - id
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - email
+                    email:
+                      type: string
+                      minLength: 1
+                      maxLength: 320
+                  required:
+                    - kind
+                    - email
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - source
+                    namespace:
+                      type: string
+                      minLength: 1
+                      maxLength: 128
+                    key:
+                      type: string
+                      minLength: 1
+                      maxLength: 256
+                  required:
+                    - kind
+                    - namespace
+                    - key
+                  additionalProperties: false
+            eventKinds:
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 128
+              maxItems: 50
+            window:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - all_time
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - last
+                    amount:
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 36500
+                    unit:
+                      type: string
+                      enum:
+                        - minutes
+                        - hours
+                        - days
+                        - weeks
+                  required:
+                    - kind
+                    - amount
+                    - unit
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - between
+                    from:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                    to:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - kind
+                    - from
+                    - to
+                  additionalProperties: false
+            engagement:
+              type: string
+              enum:
+                - countable
+                - all
+            includeRecencyFor:
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 128
+              maxItems: 20
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 1000
+          required:
+            - op
+            - target
+            - ref
+          additionalProperties: false
+    CdpFilterNode:
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - and
+                - or
+            children:
+              type: array
+              items:
+                $ref: "#/components/schemas/CdpFilterNode"
+              minItems: 1
+              maxItems: 100
+          required:
+            - kind
+            - children
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - not
+            child:
+              $ref: "#/components/schemas/CdpFilterNode"
+          required:
+            - kind
+            - child
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - attribute
+            field:
+              type: string
+              minLength: 1
+              maxLength: 128
+            op:
+              type: string
+              enum:
+                - eq
+                - neq
+                - in
+                - not_in
+                - gt
+                - gte
+                - lt
+                - lte
+                - between
+                - contains
+                - not_contains
+                - contains_any
+                - not_contains_any
+                - starts_with
+                - ends_with
+                - fuzzy
+                - has
+                - has_any
+                - has_all
+                - exists
+                - not_exists
+                - within_last
+                - older_than
+            value: {}
+          required:
+            - kind
+            - field
+            - op
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - audience
+            audienceId:
+              type: string
+              minLength: 1
+              maxLength: 128
+            negated:
+              type: boolean
+          required:
+            - kind
+            - audienceId
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - audience_membership
+            op:
+              type: string
+              enum:
+                - in_none
+                - in_any
+          required:
+            - kind
+            - op
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - event
+            eventKinds:
+              type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 128
+              minItems: 1
+              maxItems: 50
+            engagement:
+              type: string
+              enum:
+                - countable
+                - all
+            window:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - all_time
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - last
+                    amount:
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 36500
+                    unit:
+                      type: string
+                      enum:
+                        - minutes
+                        - hours
+                        - days
+                        - weeks
+                  required:
+                    - kind
+                    - amount
+                    - unit
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - between
+                    from:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                    to:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - kind
+                    - from
+                    - to
+                  additionalProperties: false
+            timePart:
+              type: object
+              properties:
+                part:
+                  type: string
+                  enum:
+                    - hour_of_day
+                    - day_of_week
+                timezone:
+                  oneOf:
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - contact_or_brand
+                        timezoneField:
+                          type: string
+                          minLength: 1
+                          maxLength: 128
+                      required:
+                        - kind
+                      additionalProperties: false
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - brand
+                      required:
+                        - kind
+                      additionalProperties: false
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - utc
+                      required:
+                        - kind
+                      additionalProperties: false
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - iana
+                        zone:
+                          type: string
+                          minLength: 1
+                          maxLength: 64
+                      required:
+                        - kind
+                        - zone
+                      additionalProperties: false
+                values:
+                  type: array
+                  items:
+                    type: integer
+                    minimum: 0
+                    maximum: 23
+                  minItems: 1
+                  maxItems: 24
+                negated:
+                  type: boolean
+              required:
+                - part
+                - values
+              additionalProperties: false
+            where:
+              type: array
+              items:
+                $ref: "#/components/schemas/CdpFieldPredicate"
+              maxItems: 20
+            metric:
+              oneOf:
+                - type: object
+                  properties:
+                    op:
+                      type: string
+                      enum:
+                        - count
+                  required:
+                    - op
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    op:
+                      type: string
+                      enum:
+                        - count_distinct
+                    field:
+                      type: string
+                      minLength: 1
+                      maxLength: 128
+                  required:
+                    - op
+                    - field
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    op:
+                      type: string
+                      enum:
+                        - sum
+                        - avg
+                        - min
+                        - max
+                    field:
+                      type: string
+                      minLength: 1
+                      maxLength: 128
+                  required:
+                    - op
+                    - field
+                  additionalProperties: false
+            having:
+              type: object
+              properties:
+                op:
+                  type: string
+                  enum:
+                    - gte
+                    - gt
+                    - lte
+                    - lt
+                    - eq
+                    - neq
+                value:
+                  type: number
+              required:
+                - op
+                - value
+              additionalProperties: false
+          required:
+            - kind
+            - eventKinds
+            - window
+            - metric
+            - having
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - related
+            edge:
+              type: string
+              minLength: 1
+              maxLength: 64
+            direction:
+              type: string
+              enum:
+                - outgoing
+                - incoming
+            targetObject:
+              type: string
+              minLength: 1
+              maxLength: 64
+            where:
+              $ref: "#/components/schemas/CdpFilterNode"
+            edgeWhere:
+              type: array
+              items:
+                $ref: "#/components/schemas/CdpFieldPredicate"
+              maxItems: 20
+            count:
+              type: object
+              properties:
+                op:
+                  type: string
+                  enum:
+                    - gte
+                    - gt
+                    - lte
+                    - lt
+                    - eq
+                    - neq
+                value:
+                  type: number
+              required:
+                - op
+                - value
+              additionalProperties: false
+          required:
+            - kind
+            - edge
+            - direction
+            - targetObject
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - time_part
+            field:
+              type: string
+              minLength: 1
+              maxLength: 128
+            part:
+              type: string
+              enum:
+                - hour_of_day
+                - day_of_week
+            timezone:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - contact_or_brand
+                    timezoneField:
+                      type: string
+                      minLength: 1
+                      maxLength: 128
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - brand
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - utc
+                  required:
+                    - kind
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - iana
+                    zone:
+                      type: string
+                      minLength: 1
+                      maxLength: 64
+                  required:
+                    - kind
+                    - zone
+                  additionalProperties: false
+            values:
+              type: array
+              items:
+                type: integer
+                minimum: 0
+                maximum: 23
+              minItems: 1
+              maxItems: 24
+            negated:
+              type: boolean
+          required:
+            - kind
+            - field
+            - part
+            - values
+          additionalProperties: false
+    CdpFieldPredicate:
+      type: object
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 128
+        op:
+          type: string
+          enum:
+            - eq
+            - neq
+            - in
+            - not_in
+            - gt
+            - gte
+            - lt
+            - lte
+            - between
+            - contains
+            - not_contains
+            - contains_any
+            - not_contains_any
+            - starts_with
+            - ends_with
+            - fuzzy
+            - has
+            - has_any
+            - has_all
+            - exists
+            - not_exists
+            - within_last
+            - older_than
+        value: {}
+        negated:
+          type: boolean
+      required:
+        - field
+        - op
       additionalProperties: false
     CdpDataQueryBatchResponse:
       type: object
@@ -7486,8 +9075,7 @@ components:
                 minLength: 1
                 maxLength: 128
               query:
-                type: object
-                additionalProperties: {}
+                $ref: "#/components/schemas/CdpDataQuery"
               explain:
                 type: boolean
               dryRun:
@@ -7572,8 +9160,7 @@ components:
               where:
                 type: array
                 items:
-                  type: object
-                  additionalProperties: {}
+                  $ref: "#/components/schemas/CdpFieldPredicate"
                 maxItems: 20
             required:
               - name
@@ -7581,16 +9168,14 @@ components:
           minItems: 2
           maxItems: 10
         window:
-          type: object
-          additionalProperties: {}
+          $ref: "#/components/schemas/CdpTimeWindow"
         engagement:
           type: string
           enum:
             - countable
             - all
         cohort:
-          type: object
-          additionalProperties: {}
+          $ref: "#/components/schemas/CdpFilterNode"
         maxConversionWindow:
           type: object
           properties:
@@ -7612,6 +9197,58 @@ components:
       required:
         - steps
       additionalProperties: false
+    CdpTimeWindow:
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - all_time
+          required:
+            - kind
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - last
+            amount:
+              type: integer
+              exclusiveMinimum: 0
+              maximum: 36500
+            unit:
+              type: string
+              enum:
+                - minutes
+                - hours
+                - days
+                - weeks
+          required:
+            - kind
+            - amount
+            - unit
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - between
+            from:
+              type: string
+              minLength: 1
+              maxLength: 64
+            to:
+              type: string
+              minLength: 1
+              maxLength: 64
+          required:
+            - kind
+            - from
+            - to
+          additionalProperties: false
     CdpDataSearchResponse:
       type: object
       properties:
@@ -15957,15 +17594,9 @@ components:
             - type: string
             - type: number
             - type: boolean
-        pii:
-          type: string
-          enum:
-            - none
-            - low
-            - high
         secret:
           type: boolean
-          description: "True for a value used only to render this email: never stored on contacts, in logs or analytics; cannot be used in filters, splits or recipient fields. Scalars only, never `email`. False explicitly permits ordinary PII outside rendering; pii still controls log masking. When omitted, legacy high-PII scalar protection applies except for email and top-level firstName/lastName."
+          description: "True for a value used only to render this email: never stored on contacts, in logs or analytics; cannot be used in filters, splits or recipient fields. Scalars only, never `email`. Omitted or false funnels the field through contacts, filters, splits, and email rendering normally."
         syncToContact:
           type: boolean
           description: "false keeps this value off the contact record: it reaches the email and nothing else. Omitted means true. The top-level email always identifies the contact."
@@ -16119,15 +17750,9 @@ components:
             - type: string
             - type: number
             - type: boolean
-        pii:
-          type: string
-          enum:
-            - none
-            - low
-            - high
         secret:
           type: boolean
-          description: "True for a value used only to render this email: never stored on contacts, in logs or analytics; cannot be used in filters, splits or recipient fields. Scalars only, never `email`. False explicitly permits ordinary PII outside rendering; pii still controls log masking. When omitted, legacy high-PII scalar protection applies except for email and top-level firstName/lastName."
+          description: "True for a value used only to render this email: never stored on contacts, in logs or analytics; cannot be used in filters, splits or recipient fields. Scalars only, never `email`. Omitted or false funnels the field through contacts, filters, splits, and email rendering normally."
         syncToContact:
           type: boolean
           description: "false keeps this value off the contact record: it reaches the email and nothing else. Omitted means true. The top-level email always identifies the contact."
@@ -27772,7 +29397,7 @@ paths:
 
         **Returns** `201` when a new contact is created or `200` when an existing contact is updated or unchanged, with `contactId`, `upsertResult`, `mergedContactIds`, and the serialized `contact` summary.
 
-        **Errors** `404 NOT_FOUND` when `contactId` does not exist or `createIfMissing` is `false` for an unknown identifier; `409 WRITE_CONFLICT` when `strict_email` blocks a cross-email merge; `422 RESUBSCRIBE_NOT_ALLOWED` when attempting to re-subscribe an opted-out contact without `allowResubscribe: true`; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
+        **Errors** `404 NOT_FOUND` when `contactId` does not exist or `createIfMissing` is `false` for an unknown identifier; `503 WRITE_CONFLICT` when `strict_email` blocks a cross-email merge; `422 RESUBSCRIBE_NOT_ALLOWED` when attempting to re-subscribe an opted-out contact without `allowResubscribe: true`; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
       requestBody:
         required: true
         content:
@@ -28341,7 +29966,7 @@ paths:
 
         **Returns** `202` with `eventId`, resolved `contactId`, `event`, `accepted`, and the normalized ISO `occurredAt` timestamp.
 
-        **Errors** `404 NOT_FOUND` when referencing an unknown contact with `createIfMissing: false`; `409 WRITE_CONFLICT` on conflicting identity resolution; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
+        **Errors** `404 NOT_FOUND` when referencing an unknown contact with `createIfMissing: false`; `503 WRITE_CONFLICT` on conflicting identity resolution; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
       requestBody:
         required: true
         content:
@@ -28775,7 +30400,7 @@ paths:
 
         **Returns** `201` when the group object is created or `200` when updated, with `objectType`, `recordId`, `contactId`, `relationship`, and `created`.
 
-        **Errors** `404 NOT_FOUND` when the referenced contact or object type does not exist; `409 WRITE_CONFLICT` on conflicting identity or single-cardinality relationship updates; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
+        **Errors** `404 NOT_FOUND` when the referenced contact or object type does not exist; `503 WRITE_CONFLICT` on conflicting identity or single-cardinality relationship updates; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
       requestBody:
         required: true
         content:
@@ -31767,7 +33392,7 @@ paths:
 
         **Returns** `201` when created or `200` when updated, with `objectType`, `recordId`, `upsertResult`, `version`, and the serialized `object`.
 
-        **Errors** `404 NOT_FOUND` when `objectType` is not registered; `409 WRITE_CONFLICT` when an external source key conflicts with an existing record; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
+        **Errors** `404 NOT_FOUND` when `objectType` is not registered; `503 WRITE_CONFLICT` when an external source key conflicts with an existing record; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
       parameters:
         - schema:
             type: string
@@ -33419,7 +35044,7 @@ paths:
 
         **Returns** `200` with the upserted relationship endpoints and `upserted: true`.
 
-        **Errors** `409 WRITE_CONFLICT` on concurrent cardinality or edge conflict; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
+        **Errors** `503 WRITE_CONFLICT` on concurrent cardinality or edge conflict; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
       requestBody:
         required: true
         content:
@@ -34211,7 +35836,7 @@ paths:
         - CDP
       summary: Execute a structured CDP query
       description: |-
-        Run a validated `DataQuery` AST (`find`, `count`, `aggregate`, or `timeline`), or pass `explain: true` / `dryRun: true` to inspect compiled SQL.
+        Run a validated `CdpDataQuery` AST discriminated by `op` (`find`, `count`, `aggregate`, or `timeline`), or pass `explain: true` / `dryRun: true` to inspect compiled SQL. Example: `{"query":{"op":"count","target":"person"}}`.
 
         **Use when** computing analytical metrics, percentiles, breakdowns, top-k rankings, ratios, timelines, or relational filters across ClickHouse and Postgres.
 
@@ -34596,7 +36221,7 @@ paths:
         - CDP
       summary: Execute a batch of structured CDP queries
       description: |-
-        Run up to 20 structured `DataQuery` ASTs (or `explain` / `dryRun` plans) concurrently in a single request with bounded concurrency and per-query diagnostics.
+        Run up to 20 structured `CdpDataQuery` ASTs discriminated by `op` (`find`, `count`, `aggregate`, or `timeline`) concurrently in a single request with bounded concurrency and per-query diagnostics.
 
         **Use when** populating multi-widget dashboards or fetching companion totals, breakdowns, and record lists in one HTTP round-trip.
 
@@ -36089,7 +37714,7 @@ paths:
 
         **Returns** `200` with the updated schema catalog and incremented `generation`.
 
-        **Errors** `409 WRITE_CONFLICT` when `expectedGeneration` does not match the current schema generation; `400 CORE_FIELD_IMMUTABLE` when attempting to remove or re-type a built-in core contact field; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
+        **Errors** `503 WRITE_CONFLICT` when `expectedGeneration` does not match the current schema generation; `422 CORE_FIELD_IMMUTABLE` when attempting to remove or re-type a built-in core contact field; `503 SERVICE_UNAVAILABLE` when the unified data foundation is unavailable.
       requestBody:
         required: true
         content:
