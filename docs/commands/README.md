@@ -4,7 +4,7 @@ Official CLI for the Brew API. Manage email designs on Brew's creative marketing
 
 Generated from the command registry with `bun run docs:commands`.
 
-164 commands. Reads fetch data. Writes change it.
+185 commands. Reads fetch data. Writes change it.
 Check the operation's replay policy before retrying a write.
 Destructive commands prompt for confirmation on a TTY. Otherwise they
 exit with code 4 and return a JSON envelope with a `confirmCommand`.
@@ -52,9 +52,30 @@ Use `--yes` only after approval. `brew-cli emails send --test` skips confirmatio
 | `brew-cli contacts update` | write | `PATCH /v1/contacts/{email}` | Partially update one contact (PATCH; never retried) |
 | `brew-cli contacts delete` | destructive | `DELETE /v1/contacts/{email}` | Delete one contact by email (idempotent) |
 | `brew-cli contacts delete-many` | destructive | `POST /v1/contacts/batch-delete` | Delete up to 1000 contacts by email |
+| `brew-cli contacts timeline` | read | `GET /v1/contacts/{email}/timeline` | Read a contact profile with chronological CDP events and recency |
+| `brew-cli contacts merge` | destructive | `POST /v1/contacts/merge` | Merge a source contact into a target contact |
+| `brew-cli contacts erase` | destructive | `POST /v1/contacts/{email}/erase` | Permanently erase a contact and redact their CDP history |
 | `brew-cli contacts validate` | write ($) | `POST /v1/contacts/validate` | Batch-validate email deliverability (no contacts created) |
 | `brew-cli contacts import` | write ($) | `POST /v1/contacts/import` | Bulk-import up to 1000 contacts from a JSON file or stdin as one Import History batch (free; --validate costs 2 credits per address) |
 | `brew-cli contacts import-csv` | write ($) | `POST /v1/contacts/import-csv` | Bulk-import contacts from a CSV file or stdin as one Import History batch (free; validation charged separately) |
+| `brew-cli collect identify` | write | `POST /v1/collect/identify` | Identify a contact and update their profile traits |
+| `brew-cli collect track` | write | `POST /v1/collect/track` | Track a CDP event for a contact |
+| `brew-cli collect group` | write | `POST /v1/collect/group` | Associate a contact with a custom object group |
+| `brew-cli collect alias` | write | `POST /v1/collect/alias` | Alias a previous anonymous or external identity onto a contact |
+| `brew-cli collect batch` | write | `POST /v1/collect/batch` | Ingest a batch of identify, track, group, and alias CDP calls |
+| `brew-cli objects list` | read | `GET /v1/objects/{objectType}` | List custom object records for an object type |
+| `brew-cli objects upsert` | write | `POST /v1/objects/{objectType}` | Create or update a custom object record |
+| `brew-cli objects get` | read | `GET /v1/objects/{objectType}/{recordId}` | Fetch a single custom object record |
+| `brew-cli objects delete` | destructive | `DELETE /v1/objects/{objectType}/{recordId}` | Delete a custom object record |
+| `brew-cli relationships list` | read | `GET /v1/relationships` | List relationship edges between contacts and custom objects |
+| `brew-cli relationships upsert` | write | `POST /v1/relationships` | Create or update a relationship edge between two records |
+| `brew-cli relationships delete` | destructive | `DELETE /v1/relationships` | Delete a relationship edge between two records |
+| `brew-cli query run` | read | `POST /v1/query` | Execute a structured CDP query |
+| `brew-cli query batch` | read | `POST /v1/query/batch` | Execute a batch of structured CDP queries |
+| `brew-cli query funnel` | read | `POST /v1/query/funnel` | Run a multi-step CDP conversion funnel query |
+| `brew-cli search run` | read | `POST /v1/search` | Run smart search across contacts and custom objects |
+| `brew-cli schema get` | read | `GET /v1/schema` | Read the brand CDP schema catalog |
+| `brew-cli schema patch` | write | `PATCH /v1/schema` | Patch the brand CDP schema catalog |
 | `brew-cli fields list` | read | `GET /v1/fields` | List custom contact fields |
 | `brew-cli fields get` | read | `GET /v1/fields/{fieldName}` | Fetch one contact field definition by name — the bare row |
 | `brew-cli fields create` | write | `POST /v1/fields` | Create a custom contact field |
@@ -604,6 +625,51 @@ brew-cli contacts delete-many --input '{"emails":["a@x.com","b@x.com"]}' --yes
 cat emails.json | brew-cli contacts delete-many --input - --yes
 ```
 
+### brew-cli contacts timeline
+
+Read a contact profile with chronological CDP events and recency
+
+- Route: `GET /v1/contacts/{email}/timeline`
+- Class: read
+- Argument `email` — Contact email address
+- `--event-kinds <kinds>` — Comma-separated event kinds to filter
+- `--engagement <mode>` — Engagement filter: countable | all
+- `--include-recency-for <kinds>` — Comma-separated event kinds to include recency metadata for
+- `--from <iso>` — Lower ISO-8601 timestamp bound
+- `--to <iso>` — Upper ISO-8601 timestamp bound
+- `--limit <n>` — Maximum timeline events to return
+
+```bash
+brew-cli contacts timeline jane@example.com
+brew-cli contacts timeline jane@example.com --event-kinds purchase,email_opened --limit 25
+```
+
+### brew-cli contacts merge
+
+Merge a source contact into a target contact
+
+- Route: `POST /v1/contacts/merge`
+- Class: destructive
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli contacts merge --input '{"source":{"email":"old@example.com"},"target":{"email":"jane@example.com"}}' --yes
+```
+
+### brew-cli contacts erase
+
+Permanently erase a contact and redact their CDP history
+
+- Route: `POST /v1/contacts/{email}/erase`
+- Class: destructive
+- Argument `email` — Email address of the contact to erase
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli contacts erase jane@example.com --yes
+```
+
 ### brew-cli contacts validate
 
 Batch-validate email deliverability (no contacts created)
@@ -669,6 +735,288 @@ cat contacts.csv | brew-cli contacts import-csv --file - --mapping Email=email
 brew-cli contacts import-csv --file eu-signups.csv --date-order day_first --consent-source import
 brew-cli contacts import-csv --file contacts.csv --dry-run
 brew-cli contacts import-csv --file contacts.csv --on-conflict skip
+```
+
+### brew-cli collect identify
+
+Identify a contact and update their profile traits
+
+- Route: `POST /v1/collect/identify`
+- Class: write
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+- `--email <email>` — Contact email address
+- `--user-id <id>` — External user identifier
+- `--anonymous-id <id>` — Anonymous identifier
+
+```bash
+brew-cli collect identify --email jane@example.com --user-id usr_1
+brew-cli collect identify --input '{"email":"jane@example.com","traits":{"plan":"pro"}}'
+```
+
+### brew-cli collect track
+
+Track a CDP event for a contact
+
+- Route: `POST /v1/collect/track`
+- Class: write
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+- `--event <name>` — Event name
+- `--email <email>` — Contact email address
+- `--user-id <id>` — External user identifier
+- `--anonymous-id <id>` — Anonymous identifier
+
+```bash
+brew-cli collect track --event checkout_completed --email jane@example.com
+brew-cli collect track --input '{"event":"checkout_completed","email":"jane@example.com","properties":{"total":99}}'
+```
+
+### brew-cli collect group
+
+Associate a contact with a custom object group
+
+- Route: `POST /v1/collect/group`
+- Class: write
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+- `--group-id <id>` — Group record identifier
+- `--object-type <type>` — Target object type
+- `--email <email>` — Contact email address
+- `--user-id <id>` — External user identifier
+- `--anonymous-id <id>` — Anonymous identifier
+
+```bash
+brew-cli collect group --group-id co_1 --object-type company --email jane@example.com
+brew-cli collect group --input '{"groupId":"co_1","objectType":"company","email":"jane@example.com","traits":{"name":"Acme"}}'
+```
+
+### brew-cli collect alias
+
+Alias a previous anonymous or external identity onto a contact
+
+- Route: `POST /v1/collect/alias`
+- Class: write
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+- `--previous-id <id>` — Previous anonymous or external ID
+- `--user-id <id>` — Target external user identifier
+- `--email <email>` — Target contact email address
+
+```bash
+brew-cli collect alias --previous-id anon_1 --user-id usr_1
+brew-cli collect alias --input '{"previousId":"anon_1","email":"jane@example.com"}'
+```
+
+### brew-cli collect batch
+
+Ingest a batch of identify, track, group, and alias CDP calls
+
+- Route: `POST /v1/collect/batch`
+- Class: write
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli collect batch --input '{"batch":[{"type":"track","event":"page_viewed","email":"jane@example.com"}]}'
+```
+
+### brew-cli objects list
+
+List custom object records for an object type
+
+- Route: `GET /v1/objects/{objectType}`
+- Class: read
+- Argument `objectType` — Custom object type key (for example company or subscription)
+- `--search <query>` — Optional text search filter
+- `--limit <n>` — Page size, 1-100 (default 100)
+- `--cursor <cursor>` — Opaque pagination cursor from a previous page
+- `--all` — Follow the cursor and return every page as one result
+
+```bash
+brew-cli objects list company
+brew-cli objects list company --search acme --limit 20
+```
+
+### brew-cli objects upsert
+
+Create or update a custom object record
+
+- Route: `POST /v1/objects/{objectType}`
+- Class: write
+- Argument `objectType` — Custom object type key (for example company)
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+- `--record-id <id>` — Custom object record identifier
+- `--source-namespace <ns>` — External source namespace
+- `--source-key <key>` — External source key
+
+```bash
+brew-cli objects upsert company --input '{"recordId":"co_1","attributes":{"name":"Acme"}}'
+```
+
+### brew-cli objects get
+
+Fetch a single custom object record
+
+- Route: `GET /v1/objects/{objectType}/{recordId}`
+- Class: read
+- Argument `objectType` — Custom object type key
+- Argument `recordId` — Custom object record identifier
+
+```bash
+brew-cli objects get company co_1
+```
+
+### brew-cli objects delete
+
+Delete a custom object record
+
+- Route: `DELETE /v1/objects/{objectType}/{recordId}`
+- Class: destructive
+- Argument `objectType` — Custom object type key
+- Argument `recordId` — Custom object record identifier
+
+```bash
+brew-cli objects delete company co_1 --yes
+```
+
+### brew-cli relationships list
+
+List relationship edges between contacts and custom objects
+
+- Route: `GET /v1/relationships`
+- Class: read
+- `--relationship <name>` — Relationship type key
+- `--from-type <type>` — Source object type
+- `--from-id <id>` — Source record identifier
+- `--to-type <type>` — Target object type
+- `--to-id <id>` — Target record identifier
+- `--limit <n>` — Page size, 1-100 (default 100)
+- `--cursor <cursor>` — Opaque pagination cursor from a previous page
+- `--all` — Follow the cursor and return every page as one result
+
+```bash
+brew-cli relationships list --relationship member_of
+brew-cli relationships list --from-type contact --from-id con_1 --all
+```
+
+### brew-cli relationships upsert
+
+Create or update a relationship edge between two records
+
+- Route: `POST /v1/relationships`
+- Class: write
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+- `--relationship <name>` — Relationship type key
+- `--from-type <type>` — Source object type
+- `--from-id <id>` — Source record identifier
+- `--to-type <type>` — Target object type
+- `--to-id <id>` — Target record identifier
+
+```bash
+brew-cli relationships upsert --relationship member_of --from-type contact --from-id con_1 --to-type company --to-id co_1
+brew-cli relationships upsert --input '{"relationship":"member_of","fromType":"contact","fromId":"con_1","toType":"company","toId":"co_1","properties":{"role":"owner"}}'
+```
+
+### brew-cli relationships delete
+
+Delete a relationship edge between two records
+
+- Route: `DELETE /v1/relationships`
+- Class: destructive
+- `--relationship <name>` — Relationship type key
+- `--from-type <type>` — Source object type
+- `--from-id <id>` — Source record identifier
+- `--to-type <type>` — Target object type
+- `--to-id <id>` — Target record identifier
+
+```bash
+brew-cli relationships delete --relationship member_of --from-type contact --from-id con_1 --to-type company --to-id co_1 --yes
+```
+
+### brew-cli query run
+
+Execute a structured CDP query
+
+- Route: `POST /v1/query`
+- Class: read
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--explain` — Include query execution plan metadata
+- `--dry-run` — Compile and validate without executing
+
+```bash
+brew-cli query run --input '{"query":{"mode":"count","target":"contact"}}'
+```
+
+### brew-cli query batch
+
+Execute a batch of structured CDP queries
+
+- Route: `POST /v1/query/batch`
+- Class: read
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+
+```bash
+brew-cli query batch --input '{"queries":[{"id":"total","query":{"mode":"count","target":"contact"}}]}'
+```
+
+### brew-cli query funnel
+
+Run a multi-step CDP conversion funnel query
+
+- Route: `POST /v1/query/funnel`
+- Class: read
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+
+```bash
+brew-cli query funnel --input '{"steps":[{"name":"Signup","eventKind":"user_signed_up"},{"name":"Purchase","eventKind":"purchase"}]}'
+```
+
+### brew-cli search run
+
+Run smart search across contacts and custom objects
+
+- Route: `POST /v1/search`
+- Class: read
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--query <text>` — Search text or smart query
+- `--target <type>` — Target entity type (default contact)
+- `--search-mode <mode>` — Matching mode: fuzzy | exact
+- `--limit <n>` — Page size, 1-100 (default 100)
+- `--cursor <cursor>` — Opaque pagination cursor from a previous page
+- `--include-total` — Include total matched count in the response
+
+```bash
+brew-cli search run --query "acme" --target company
+brew-cli search run --input '{"query":"jane@example.com","searchMode":"exact","limit":10}'
+```
+
+### brew-cli schema get
+
+Read the brand CDP schema catalog
+
+- Route: `GET /v1/schema`
+- Class: read
+
+```bash
+brew-cli schema get
+```
+
+### brew-cli schema patch
+
+Patch the brand CDP schema catalog
+
+- Route: `PATCH /v1/schema`
+- Class: write
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--expected-generation <n>` — Expected schema generation for optimistic concurrency
+- `--brand-time-zone <tz>` — IANA brand timezone identifier (for example America/New_York)
+
+```bash
+brew-cli schema patch --expected-generation 1 --brand-time-zone America/New_York
+brew-cli schema patch --input '{"expectedGeneration":1,"upsertObjectTypes":[{"key":"company","label":"Company"}]}'
 ```
 
 ### brew-cli fields list
