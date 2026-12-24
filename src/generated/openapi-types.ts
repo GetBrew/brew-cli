@@ -1986,6 +1986,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/website-tracking/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWebsiteTrackingRuns"];
+        put?: never;
+        post: operations["createWebsiteTrackingRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWebsiteTrackingRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWebsiteTrackingArtifacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWebsiteTrackingInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}/emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWebsiteTrackingEmails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retryWebsiteTrackingRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelWebsiteTrackingRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["setWebsiteTrackingCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/website-tracking/runs/{runId}/insights/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refreshWebsiteTrackingInsights"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3695,6 +3839,850 @@ export interface components {
             }[];
             messagesCursor?: string | null;
         };
+        WebsiteTrackingCreateRunRequest: {
+            url: string;
+            /**
+             * @enum {string}
+             */
+            preset?: "newsletter" | "signup" | "platform_insights" | "public_audit";
+            overrides?: {
+                /** @enum {string} */
+                priority?: "interactive" | "batch";
+                /** @enum {string} */
+                provider?: "browser_use";
+                target?: {
+                    /** @enum {string} */
+                    entryStrategy?: "exact_url" | "discover_from_homepage";
+                    displayName?: string;
+                };
+                preAuth?: {
+                    enabled?: boolean;
+                    captureScreenshots?: boolean;
+                    inspectPricing?: boolean;
+                    inspectAuthSurface?: boolean;
+                    inspectNewsletterSurface?: boolean;
+                    maxPages?: number;
+                };
+                auth?: {
+                    /** @enum {string} */
+                    kind?: "none" | "newsletter_only" | "account_signup";
+                    preferredMethods?: ("email_password" | "magic_link" | "email_otp")[];
+                    /** @enum {string} */
+                    onboardingMode?: "skip" | "minimal" | "complete_and_observe";
+                    /** @enum {string} */
+                    postVerificationWallPolicy?: "succeed_if_verified" | "park_for_review";
+                    /** @enum {string} */
+                    phonePolicy?: "refuse_sms_only" | "placeholder_when_required" | "never_enter_phone";
+                    /** @enum {string} */
+                    workspaceNameStrategy?: "unique_per_run" | "persona_org";
+                    passwordPolicy?: {
+                        length?: number;
+                        safeSymbols?: string;
+                    };
+                };
+                verification?: {
+                    /** @enum {string} */
+                    mode?: "auto" | "link_only" | "code_only" | "none";
+                    /** @enum {string} */
+                    senderPolicy?: "same_registrable_domain" | "trusted_authentication" | "target_or_authenticated_sender" | "any";
+                    /** @enum {string} */
+                    originPolicy?: "same_registrable_domain" | "https_only" | "target_or_authenticated_sender" | "any";
+                    /** @enum {string} */
+                    keepSessionPolicy?: "always" | "code_only" | "never";
+                    maxWaitMs?: number;
+                    maxRounds?: number;
+                };
+                exploration?: {
+                    enabled?: boolean;
+                    targetSurfaces?: ("app_home" | "onboarding" | "empty_state" | "primary_workflow" | "pricing_upgrade" | "settings" | "billing")[];
+                    maxPages?: number;
+                    maxSteps?: number;
+                    captureCleanScreenshots?: boolean;
+                    /** @enum {string} */
+                    viewportPreset?: "desktop_1440" | "mobile_390";
+                };
+                artifacts?: {
+                    captureScreenshots?: boolean;
+                    captureRecording?: boolean;
+                    captureDomSnapshots?: boolean;
+                    /** @enum {string} */
+                    viewportPreset?: "desktop_1440" | "mobile_390";
+                    maxScreenshots?: number;
+                };
+                collection?: {
+                    enabled?: boolean;
+                    retainEmailBodies?: boolean;
+                    autoEndAfterDays?: number | null;
+                };
+                insights?: {
+                    enabled?: boolean;
+                    includeWeb?: boolean;
+                    includeProduct?: boolean;
+                    includeFlow?: boolean;
+                    includeOpportunities?: boolean;
+                    waitForInitialEmailsMs?: number;
+                };
+                budgets?: {
+                    maxBrowserSteps?: number;
+                    maxTotalDurationMs?: number;
+                    maxCostCents?: number;
+                };
+            };
+            submissionKey?: string;
+            name?: string;
+        } | {
+            targets: (string | {
+                url: string;
+                /** @enum {string} */
+                preset?: "newsletter" | "signup" | "platform_insights" | "public_audit";
+                overrides?: {
+                    /** @enum {string} */
+                    priority?: "interactive" | "batch";
+                    /** @enum {string} */
+                    provider?: "browser_use";
+                    target?: {
+                        /** @enum {string} */
+                        entryStrategy?: "exact_url" | "discover_from_homepage";
+                        displayName?: string;
+                    };
+                    preAuth?: {
+                        enabled?: boolean;
+                        captureScreenshots?: boolean;
+                        inspectPricing?: boolean;
+                        inspectAuthSurface?: boolean;
+                        inspectNewsletterSurface?: boolean;
+                        maxPages?: number;
+                    };
+                    auth?: {
+                        /** @enum {string} */
+                        kind?: "none" | "newsletter_only" | "account_signup";
+                        preferredMethods?: ("email_password" | "magic_link" | "email_otp")[];
+                        /** @enum {string} */
+                        onboardingMode?: "skip" | "minimal" | "complete_and_observe";
+                        /** @enum {string} */
+                        postVerificationWallPolicy?: "succeed_if_verified" | "park_for_review";
+                        /** @enum {string} */
+                        phonePolicy?: "refuse_sms_only" | "placeholder_when_required" | "never_enter_phone";
+                        /** @enum {string} */
+                        workspaceNameStrategy?: "unique_per_run" | "persona_org";
+                        passwordPolicy?: {
+                            length?: number;
+                            safeSymbols?: string;
+                        };
+                    };
+                    verification?: {
+                        /** @enum {string} */
+                        mode?: "auto" | "link_only" | "code_only" | "none";
+                        /** @enum {string} */
+                        senderPolicy?: "same_registrable_domain" | "trusted_authentication" | "target_or_authenticated_sender" | "any";
+                        /** @enum {string} */
+                        originPolicy?: "same_registrable_domain" | "https_only" | "target_or_authenticated_sender" | "any";
+                        /** @enum {string} */
+                        keepSessionPolicy?: "always" | "code_only" | "never";
+                        maxWaitMs?: number;
+                        maxRounds?: number;
+                    };
+                    exploration?: {
+                        enabled?: boolean;
+                        targetSurfaces?: ("app_home" | "onboarding" | "empty_state" | "primary_workflow" | "pricing_upgrade" | "settings" | "billing")[];
+                        maxPages?: number;
+                        maxSteps?: number;
+                        captureCleanScreenshots?: boolean;
+                        /** @enum {string} */
+                        viewportPreset?: "desktop_1440" | "mobile_390";
+                    };
+                    artifacts?: {
+                        captureScreenshots?: boolean;
+                        captureRecording?: boolean;
+                        captureDomSnapshots?: boolean;
+                        /** @enum {string} */
+                        viewportPreset?: "desktop_1440" | "mobile_390";
+                        maxScreenshots?: number;
+                    };
+                    collection?: {
+                        enabled?: boolean;
+                        retainEmailBodies?: boolean;
+                        autoEndAfterDays?: number | null;
+                    };
+                    insights?: {
+                        enabled?: boolean;
+                        includeWeb?: boolean;
+                        includeProduct?: boolean;
+                        includeFlow?: boolean;
+                        includeOpportunities?: boolean;
+                        waitForInitialEmailsMs?: number;
+                    };
+                    budgets?: {
+                        maxBrowserSteps?: number;
+                        maxTotalDurationMs?: number;
+                        maxCostCents?: number;
+                    };
+                };
+                displayName?: string;
+            })[];
+            /**
+             * @enum {string}
+             */
+            preset?: "newsletter" | "signup" | "platform_insights" | "public_audit";
+            overrides?: {
+                /** @enum {string} */
+                priority?: "interactive" | "batch";
+                /** @enum {string} */
+                provider?: "browser_use";
+                target?: {
+                    /** @enum {string} */
+                    entryStrategy?: "exact_url" | "discover_from_homepage";
+                    displayName?: string;
+                };
+                preAuth?: {
+                    enabled?: boolean;
+                    captureScreenshots?: boolean;
+                    inspectPricing?: boolean;
+                    inspectAuthSurface?: boolean;
+                    inspectNewsletterSurface?: boolean;
+                    maxPages?: number;
+                };
+                auth?: {
+                    /** @enum {string} */
+                    kind?: "none" | "newsletter_only" | "account_signup";
+                    preferredMethods?: ("email_password" | "magic_link" | "email_otp")[];
+                    /** @enum {string} */
+                    onboardingMode?: "skip" | "minimal" | "complete_and_observe";
+                    /** @enum {string} */
+                    postVerificationWallPolicy?: "succeed_if_verified" | "park_for_review";
+                    /** @enum {string} */
+                    phonePolicy?: "refuse_sms_only" | "placeholder_when_required" | "never_enter_phone";
+                    /** @enum {string} */
+                    workspaceNameStrategy?: "unique_per_run" | "persona_org";
+                    passwordPolicy?: {
+                        length?: number;
+                        safeSymbols?: string;
+                    };
+                };
+                verification?: {
+                    /** @enum {string} */
+                    mode?: "auto" | "link_only" | "code_only" | "none";
+                    /** @enum {string} */
+                    senderPolicy?: "same_registrable_domain" | "trusted_authentication" | "target_or_authenticated_sender" | "any";
+                    /** @enum {string} */
+                    originPolicy?: "same_registrable_domain" | "https_only" | "target_or_authenticated_sender" | "any";
+                    /** @enum {string} */
+                    keepSessionPolicy?: "always" | "code_only" | "never";
+                    maxWaitMs?: number;
+                    maxRounds?: number;
+                };
+                exploration?: {
+                    enabled?: boolean;
+                    targetSurfaces?: ("app_home" | "onboarding" | "empty_state" | "primary_workflow" | "pricing_upgrade" | "settings" | "billing")[];
+                    maxPages?: number;
+                    maxSteps?: number;
+                    captureCleanScreenshots?: boolean;
+                    /** @enum {string} */
+                    viewportPreset?: "desktop_1440" | "mobile_390";
+                };
+                artifacts?: {
+                    captureScreenshots?: boolean;
+                    captureRecording?: boolean;
+                    captureDomSnapshots?: boolean;
+                    /** @enum {string} */
+                    viewportPreset?: "desktop_1440" | "mobile_390";
+                    maxScreenshots?: number;
+                };
+                collection?: {
+                    enabled?: boolean;
+                    retainEmailBodies?: boolean;
+                    autoEndAfterDays?: number | null;
+                };
+                insights?: {
+                    enabled?: boolean;
+                    includeWeb?: boolean;
+                    includeProduct?: boolean;
+                    includeFlow?: boolean;
+                    includeOpportunities?: boolean;
+                    waitForInitialEmailsMs?: number;
+                };
+                budgets?: {
+                    maxBrowserSteps?: number;
+                    maxTotalDurationMs?: number;
+                    maxCostCents?: number;
+                };
+            };
+            submissionKey?: string;
+            name?: string;
+        };
+        WebsiteTrackingRunSummary: {
+            runId: string;
+            /** @enum {string} */
+            ownerScope: "platform" | "tenant";
+            /** @enum {string} */
+            preset: "newsletter" | "signup" | "platform_insights" | "public_audit";
+            /** @enum {string} */
+            flowType: "newsletter" | "signup";
+            targetUrl: string;
+            targetHost: string;
+            registrableDomain: string;
+            displayName: string;
+            /** @enum {string} */
+            outcome: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+            /** @enum {string} */
+            collectionState: "provisioned" | "active" | "paused" | "quarantined" | "ended";
+            /** @enum {string|null} */
+            workflowState: "queued" | "claimed" | "running" | "submitted" | "awaiting_verification" | "verified" | "reconciling" | "needs_operator" | "succeeded" | "failed" | "cancelled" | null;
+            /** @enum {string|null} */
+            insightStatus: "pending" | "running" | "ready" | "failed" | null;
+            capturedEmailCount: number;
+            artifactCount: number;
+            errorCode?: string | null;
+            errorMessage?: string | null;
+            createdAt: number;
+            updatedAt: number;
+            submittedAt: number | null;
+            verifiedAt: number | null;
+            succeededAt: number | null;
+            collectionEndedAt: number | null;
+        };
+        WebsiteTrackingRunDetail: {
+            runId: string;
+            /** @enum {string} */
+            ownerScope: "platform" | "tenant";
+            /** @enum {string} */
+            preset: "newsletter" | "signup" | "platform_insights" | "public_audit";
+            /** @enum {string} */
+            flowType: "newsletter" | "signup";
+            targetUrl: string;
+            targetHost: string;
+            registrableDomain: string;
+            displayName: string;
+            /** @enum {string} */
+            outcome: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+            /** @enum {string} */
+            collectionState: "provisioned" | "active" | "paused" | "quarantined" | "ended";
+            /** @enum {string|null} */
+            workflowState: "queued" | "claimed" | "running" | "submitted" | "awaiting_verification" | "verified" | "reconciling" | "needs_operator" | "succeeded" | "failed" | "cancelled" | null;
+            /** @enum {string|null} */
+            insightStatus: "pending" | "running" | "ready" | "failed" | null;
+            capturedEmailCount: number;
+            artifactCount: number;
+            errorCode?: string | null;
+            errorMessage?: string | null;
+            createdAt: number;
+            updatedAt: number;
+            submittedAt: number | null;
+            verifiedAt: number | null;
+            succeededAt: number | null;
+            collectionEndedAt: number | null;
+            spec: {
+                /** @enum {string} */
+                preset: "newsletter" | "signup" | "platform_insights" | "public_audit";
+                /** @enum {string} */
+                priority: "interactive" | "batch";
+                /** @enum {string} */
+                provider: "browser_use";
+                target: {
+                    url: string;
+                    /** @enum {string} */
+                    entryStrategy: "exact_url" | "discover_from_homepage";
+                    displayName?: string;
+                };
+                preAuth: {
+                    enabled: boolean;
+                    captureScreenshots: boolean;
+                    inspectPricing: boolean;
+                    inspectAuthSurface: boolean;
+                    inspectNewsletterSurface: boolean;
+                    maxPages: number;
+                };
+                auth: {
+                    /** @enum {string} */
+                    kind: "none" | "newsletter_only" | "account_signup";
+                    preferredMethods: ("email_password" | "magic_link" | "email_otp")[];
+                    /** @enum {string} */
+                    onboardingMode: "skip" | "minimal" | "complete_and_observe";
+                    /** @enum {string} */
+                    postVerificationWallPolicy: "succeed_if_verified" | "park_for_review";
+                    /** @enum {string} */
+                    phonePolicy: "refuse_sms_only" | "placeholder_when_required" | "never_enter_phone";
+                    /** @enum {string} */
+                    workspaceNameStrategy: "unique_per_run" | "persona_org";
+                    passwordPolicy: {
+                        length: number;
+                        safeSymbols: string;
+                    };
+                };
+                verification: {
+                    /** @enum {string} */
+                    mode: "auto" | "link_only" | "code_only" | "none";
+                    /** @enum {string} */
+                    senderPolicy: "same_registrable_domain" | "trusted_authentication" | "target_or_authenticated_sender" | "any";
+                    /** @enum {string} */
+                    originPolicy: "same_registrable_domain" | "https_only" | "target_or_authenticated_sender" | "any";
+                    /** @enum {string} */
+                    keepSessionPolicy: "always" | "code_only" | "never";
+                    maxWaitMs: number;
+                    maxRounds: number;
+                };
+                exploration: {
+                    enabled: boolean;
+                    targetSurfaces: ("app_home" | "onboarding" | "empty_state" | "primary_workflow" | "pricing_upgrade" | "settings" | "billing")[];
+                    maxPages: number;
+                    maxSteps: number;
+                    captureCleanScreenshots: boolean;
+                    /** @enum {string} */
+                    viewportPreset: "desktop_1440" | "mobile_390";
+                };
+                artifacts: {
+                    captureScreenshots: boolean;
+                    captureRecording: boolean;
+                    captureDomSnapshots: boolean;
+                    /** @enum {string} */
+                    viewportPreset: "desktop_1440" | "mobile_390";
+                    maxScreenshots: number;
+                };
+                collection: {
+                    enabled: boolean;
+                    retainEmailBodies: boolean;
+                    autoEndAfterDays: number | null;
+                };
+                insights: {
+                    enabled: boolean;
+                    includeWeb: boolean;
+                    includeProduct: boolean;
+                    includeFlow: boolean;
+                    includeOpportunities: boolean;
+                    waitForInitialEmailsMs: number;
+                };
+                budgets: {
+                    maxBrowserSteps: number;
+                    maxTotalDurationMs: number;
+                    maxCostCents?: number;
+                };
+            };
+            /** @enum {string|null} */
+            importItemStatus?: "invalid" | "materializing" | "queued" | "waiting_for_domain" | "starting" | "running" | "awaiting_verification" | "reconciling" | "needs_operator" | "enrolled" | "failed" | "cancel_requested" | "cancelled" | null;
+            /** @enum {string|null} */
+            captureAttemptState?: "queued" | "claimed" | "running" | "awaiting_verification" | "succeeded" | "failed" | "cancelled" | null;
+            /** @enum {string|null} */
+            reconciliationState?: "clean" | "needed" | "running" | "resolved" | null;
+            inboxAddress?: string | null;
+            liveSessionUrl?: string | null;
+            stages: {
+                /** @enum {string} */
+                key: "pre_auth" | "eligibility" | "signup" | "verification" | "onboarding" | "exploration" | "insights" | "collecting";
+                label: string;
+                /** @enum {string} */
+                state: "done" | "active" | "failed" | "pending" | "skipped";
+                at: number | null;
+            }[];
+            insights?: {
+                runId: string;
+                /** @enum {string} */
+                status: "pending" | "running" | "ready" | "failed";
+                generatedAt: number | null;
+                modelVersion?: string | null;
+                error?: string | null;
+                web: {
+                    landingUrl: string;
+                    finalUrl: string;
+                    title: string | null;
+                    valueProposition: string | null;
+                    /** @enum {string} */
+                    pricingModel: "freemium" | "free_trial" | "sales_led" | "paid_only" | "unknown";
+                    pricingPageUrl: string | null;
+                    hasFreeTier: boolean | null;
+                    hasFreeTrial: boolean | null;
+                    trialDays: number | null;
+                    requiresCreditCardForSignup: boolean | null;
+                    detectedAuthMethods: ("email_password" | "magic_link" | "email_otp" | "google_sso" | "github_sso" | "microsoft_sso" | "apple_sso" | "sso_enterprise")[];
+                    /** @enum {string} */
+                    detectedAuthVendor: "clerk" | "auth0" | "supabase" | "workos" | "cognito" | "firebase" | "okta" | "stytch" | "descope" | "kinde" | "frontegg" | "magic" | "custom" | "unknown";
+                    signupUrl: string | null;
+                    hasNewsletterOptIn: boolean | null;
+                    newsletterSurfaceUrl: string | null;
+                    ctaLabels: string[];
+                    notes?: string[];
+                } | null;
+                product: {
+                    reachedAppHome: boolean;
+                    appHomeUrl: string | null;
+                    onboardingStepCount: number | null;
+                    onboardingCompleted: boolean;
+                    visitedSurfaces: ("app_home" | "onboarding" | "empty_state" | "primary_workflow" | "pricing_upgrade" | "settings" | "billing")[];
+                    observedActivationActions: string[];
+                    emptyStatesObserved: string[];
+                    upgradeWallsObserved: string[];
+                    ahaMomentSummary: string | null;
+                    productSummary: string | null;
+                } | null;
+                flow: {
+                    /** @enum {string} */
+                    outcome: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+                    /** @enum {string|null} */
+                    authMethodUsed: "email_password" | "magic_link" | "email_otp" | "google_sso" | "github_sso" | "microsoft_sso" | "apple_sso" | "sso_enterprise" | null;
+                    /** @enum {string} */
+                    verificationModeObserved: "auto" | "link_only" | "code_only" | "none";
+                    timeToSubmitMs: number | null;
+                    timeToVerificationEmailMs: number | null;
+                    timeToVerifiedMs: number | null;
+                    timeToAppHomeMs: number | null;
+                    welcomeEmailReceived: boolean;
+                    welcomeEmailDelayMs: number | null;
+                    initialEmailsCapturedCount: number;
+                    timeline: {
+                        id: string;
+                        /** @enum {string} */
+                        kind: "page_visit" | "form_submit" | "auth_handoff" | "verification_requested" | "email_received" | "verification_completed" | "onboarding_step" | "screen_captured" | "friction_hit" | "run_settled";
+                        at: number;
+                        /** @enum {string|null} */
+                        stage?: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked" | null;
+                        title: string;
+                        detail?: string | null;
+                        url?: string | null;
+                        artifactId?: string | null;
+                        emailId?: string | null;
+                        durationMs?: number | null;
+                    }[];
+                    frictionPoints: {
+                        id: string;
+                        /** @enum {string} */
+                        kind: "sso_wall" | "captcha_wall" | "card_required" | "sms_wall" | "slow_verification" | "missing_welcome_email" | "broken_redirect" | "strict_password_wall" | "long_onboarding" | "no_newsletter_opt_in" | "work_email_wall" | "mfa_wall";
+                        /** @enum {string} */
+                        severity: "high" | "medium" | "low";
+                        /** @enum {string} */
+                        stage: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked";
+                        title: string;
+                        evidence: string;
+                        url?: string | null;
+                        artifactId?: string | null;
+                        observedAt?: number | null;
+                    }[];
+                    summary: string | null;
+                } | null;
+                opportunities: {
+                    id: string;
+                    /** @enum {string} */
+                    archetype: "welcome" | "verification_rescue" | "onboarding_checklist_nudge" | "activation_milestone" | "empty_state_nudge" | "trial_conversion" | "feature_adoption" | "upgrade_wall_followup" | "win_back" | "newsletter_nurture";
+                    /** @enum {string} */
+                    gapKind: "missing_email" | "delayed_email" | "high_friction_dropoff" | "weak_activation_nudge" | "unlinked_onboarding_step";
+                    /** @enum {string} */
+                    priority: "high" | "medium" | "low";
+                    title: string;
+                    rationale: string;
+                    suggestedTrigger: string;
+                    suggestedTiming: string;
+                    handoffPrompt: string;
+                    evidenceArtifactIds?: string[];
+                    evidenceEmailIds?: string[];
+                    frictionPointIds?: string[];
+                }[];
+            } | null;
+            recentArtifacts?: {
+                artifactId: string;
+                runId: string;
+                attemptId?: string | null;
+                /** @enum {string} */
+                kind: "screenshot" | "recording" | "dom_snapshot";
+                /** @enum {string} */
+                stage: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked";
+                /** @enum {string} */
+                source: "pre_auth" | "cdp_clean" | "browser_use_step" | "provider_recording";
+                url: string | null;
+                pageUrl?: string | null;
+                contentType?: string | null;
+                width?: number | null;
+                height?: number | null;
+                stepIndex?: number | null;
+                caption?: string | null;
+                capturedAt: number;
+            }[];
+            recentEmails?: {
+                emailId: string;
+                runId: string;
+                sequenceNumber: number;
+                /** @enum {string|null} */
+                stage: "sequence" | "pre_validation" | "transactional" | null;
+                category?: string | null;
+                subject: string | null;
+                fromAddress: string;
+                fromDisplayName?: string | null;
+                /** @enum {string} */
+                senderTrust: "trusted" | "suspect" | "unknown";
+                isVerificationCandidate: boolean;
+                receivedAt: number;
+                signupRelativeOffsetMs?: number | null;
+                previewUrl?: string | null;
+                htmlUrl?: string | null;
+                textPreview?: string | null;
+            }[];
+        };
+        WebsiteTrackingCreateRunResponse: {
+            runs: {
+                runId: string;
+                /** @enum {string} */
+                ownerScope: "platform" | "tenant";
+                /** @enum {string} */
+                preset: "newsletter" | "signup" | "platform_insights" | "public_audit";
+                /** @enum {string} */
+                flowType: "newsletter" | "signup";
+                targetUrl: string;
+                targetHost: string;
+                registrableDomain: string;
+                displayName: string;
+                /** @enum {string} */
+                outcome: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+                /** @enum {string} */
+                collectionState: "provisioned" | "active" | "paused" | "quarantined" | "ended";
+                /** @enum {string|null} */
+                workflowState: "queued" | "claimed" | "running" | "submitted" | "awaiting_verification" | "verified" | "reconciling" | "needs_operator" | "succeeded" | "failed" | "cancelled" | null;
+                /** @enum {string|null} */
+                insightStatus: "pending" | "running" | "ready" | "failed" | null;
+                capturedEmailCount: number;
+                artifactCount: number;
+                errorCode?: string | null;
+                errorMessage?: string | null;
+                createdAt: number;
+                updatedAt: number;
+                submittedAt: number | null;
+                verifiedAt: number | null;
+                succeededAt: number | null;
+                collectionEndedAt: number | null;
+            }[];
+            created: boolean;
+            dispatched?: boolean;
+        };
+        WebsiteTrackingRunListResponse: {
+            runs: {
+                runId: string;
+                /** @enum {string} */
+                ownerScope: "platform" | "tenant";
+                /** @enum {string} */
+                preset: "newsletter" | "signup" | "platform_insights" | "public_audit";
+                /** @enum {string} */
+                flowType: "newsletter" | "signup";
+                targetUrl: string;
+                targetHost: string;
+                registrableDomain: string;
+                displayName: string;
+                /** @enum {string} */
+                outcome: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+                /** @enum {string} */
+                collectionState: "provisioned" | "active" | "paused" | "quarantined" | "ended";
+                /** @enum {string|null} */
+                workflowState: "queued" | "claimed" | "running" | "submitted" | "awaiting_verification" | "verified" | "reconciling" | "needs_operator" | "succeeded" | "failed" | "cancelled" | null;
+                /** @enum {string|null} */
+                insightStatus: "pending" | "running" | "ready" | "failed" | null;
+                capturedEmailCount: number;
+                artifactCount: number;
+                errorCode?: string | null;
+                errorMessage?: string | null;
+                createdAt: number;
+                updatedAt: number;
+                submittedAt: number | null;
+                verifiedAt: number | null;
+                succeededAt: number | null;
+                collectionEndedAt: number | null;
+            }[];
+            nextCursor: string | null;
+            isDone: boolean;
+        };
+        WebsiteTrackingArtifact: {
+            artifactId: string;
+            runId: string;
+            attemptId?: string | null;
+            /** @enum {string} */
+            kind: "screenshot" | "recording" | "dom_snapshot";
+            /** @enum {string} */
+            stage: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked";
+            /** @enum {string} */
+            source: "pre_auth" | "cdp_clean" | "browser_use_step" | "provider_recording";
+            url: string | null;
+            pageUrl?: string | null;
+            contentType?: string | null;
+            width?: number | null;
+            height?: number | null;
+            stepIndex?: number | null;
+            caption?: string | null;
+            capturedAt: number;
+        };
+        WebsiteTrackingArtifactListResponse: {
+            artifacts: {
+                artifactId: string;
+                runId: string;
+                attemptId?: string | null;
+                /** @enum {string} */
+                kind: "screenshot" | "recording" | "dom_snapshot";
+                /** @enum {string} */
+                stage: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked";
+                /** @enum {string} */
+                source: "pre_auth" | "cdp_clean" | "browser_use_step" | "provider_recording";
+                url: string | null;
+                pageUrl?: string | null;
+                contentType?: string | null;
+                width?: number | null;
+                height?: number | null;
+                stepIndex?: number | null;
+                caption?: string | null;
+                capturedAt: number;
+            }[];
+            nextCursor: string | null;
+            isDone: boolean;
+        };
+        WebsiteTrackingEmail: {
+            emailId: string;
+            runId: string;
+            sequenceNumber: number;
+            /** @enum {string|null} */
+            stage: "sequence" | "pre_validation" | "transactional" | null;
+            category?: string | null;
+            subject: string | null;
+            fromAddress: string;
+            fromDisplayName?: string | null;
+            /** @enum {string} */
+            senderTrust: "trusted" | "suspect" | "unknown";
+            isVerificationCandidate: boolean;
+            receivedAt: number;
+            signupRelativeOffsetMs?: number | null;
+            previewUrl?: string | null;
+            htmlUrl?: string | null;
+            textPreview?: string | null;
+        };
+        WebsiteTrackingEmailListResponse: {
+            emails: {
+                emailId: string;
+                runId: string;
+                sequenceNumber: number;
+                /** @enum {string|null} */
+                stage: "sequence" | "pre_validation" | "transactional" | null;
+                category?: string | null;
+                subject: string | null;
+                fromAddress: string;
+                fromDisplayName?: string | null;
+                /** @enum {string} */
+                senderTrust: "trusted" | "suspect" | "unknown";
+                isVerificationCandidate: boolean;
+                receivedAt: number;
+                signupRelativeOffsetMs?: number | null;
+                previewUrl?: string | null;
+                htmlUrl?: string | null;
+                textPreview?: string | null;
+            }[];
+            nextCursor: string | null;
+            isDone: boolean;
+        };
+        WebsiteTrackingInsightsBundle: {
+            runId: string;
+            /** @enum {string} */
+            status: "pending" | "running" | "ready" | "failed";
+            generatedAt: number | null;
+            modelVersion?: string | null;
+            error?: string | null;
+            web: {
+                landingUrl: string;
+                finalUrl: string;
+                title: string | null;
+                valueProposition: string | null;
+                /** @enum {string} */
+                pricingModel: "freemium" | "free_trial" | "sales_led" | "paid_only" | "unknown";
+                pricingPageUrl: string | null;
+                hasFreeTier: boolean | null;
+                hasFreeTrial: boolean | null;
+                trialDays: number | null;
+                requiresCreditCardForSignup: boolean | null;
+                detectedAuthMethods: ("email_password" | "magic_link" | "email_otp" | "google_sso" | "github_sso" | "microsoft_sso" | "apple_sso" | "sso_enterprise")[];
+                /** @enum {string} */
+                detectedAuthVendor: "clerk" | "auth0" | "supabase" | "workos" | "cognito" | "firebase" | "okta" | "stytch" | "descope" | "kinde" | "frontegg" | "magic" | "custom" | "unknown";
+                signupUrl: string | null;
+                hasNewsletterOptIn: boolean | null;
+                newsletterSurfaceUrl: string | null;
+                ctaLabels: string[];
+                notes?: string[];
+            } | null;
+            product: {
+                reachedAppHome: boolean;
+                appHomeUrl: string | null;
+                onboardingStepCount: number | null;
+                onboardingCompleted: boolean;
+                visitedSurfaces: ("app_home" | "onboarding" | "empty_state" | "primary_workflow" | "pricing_upgrade" | "settings" | "billing")[];
+                observedActivationActions: string[];
+                emptyStatesObserved: string[];
+                upgradeWallsObserved: string[];
+                ahaMomentSummary: string | null;
+                productSummary: string | null;
+            } | null;
+            flow: {
+                /** @enum {string} */
+                outcome: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+                /** @enum {string|null} */
+                authMethodUsed: "email_password" | "magic_link" | "email_otp" | "google_sso" | "github_sso" | "microsoft_sso" | "apple_sso" | "sso_enterprise" | null;
+                /** @enum {string} */
+                verificationModeObserved: "auto" | "link_only" | "code_only" | "none";
+                timeToSubmitMs: number | null;
+                timeToVerificationEmailMs: number | null;
+                timeToVerifiedMs: number | null;
+                timeToAppHomeMs: number | null;
+                welcomeEmailReceived: boolean;
+                welcomeEmailDelayMs: number | null;
+                initialEmailsCapturedCount: number;
+                timeline: {
+                    id: string;
+                    /** @enum {string} */
+                    kind: "page_visit" | "form_submit" | "auth_handoff" | "verification_requested" | "email_received" | "verification_completed" | "onboarding_step" | "screen_captured" | "friction_hit" | "run_settled";
+                    at: number;
+                    /** @enum {string|null} */
+                    stage?: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked" | null;
+                    title: string;
+                    detail?: string | null;
+                    url?: string | null;
+                    artifactId?: string | null;
+                    emailId?: string | null;
+                    durationMs?: number | null;
+                }[];
+                frictionPoints: {
+                    id: string;
+                    /** @enum {string} */
+                    kind: "sso_wall" | "captcha_wall" | "card_required" | "sms_wall" | "slow_verification" | "missing_welcome_email" | "broken_redirect" | "strict_password_wall" | "long_onboarding" | "no_newsletter_opt_in" | "work_email_wall" | "mfa_wall";
+                    /** @enum {string} */
+                    severity: "high" | "medium" | "low";
+                    /** @enum {string} */
+                    stage: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked";
+                    title: string;
+                    evidence: string;
+                    url?: string | null;
+                    artifactId?: string | null;
+                    observedAt?: number | null;
+                }[];
+                summary: string | null;
+            } | null;
+            opportunities: {
+                id: string;
+                /** @enum {string} */
+                archetype: "welcome" | "verification_rescue" | "onboarding_checklist_nudge" | "activation_milestone" | "empty_state_nudge" | "trial_conversion" | "feature_adoption" | "upgrade_wall_followup" | "win_back" | "newsletter_nurture";
+                /** @enum {string} */
+                gapKind: "missing_email" | "delayed_email" | "high_friction_dropoff" | "weak_activation_nudge" | "unlinked_onboarding_step";
+                /** @enum {string} */
+                priority: "high" | "medium" | "low";
+                title: string;
+                rationale: string;
+                suggestedTrigger: string;
+                suggestedTiming: string;
+                handoffPrompt: string;
+                evidenceArtifactIds?: string[];
+                evidenceEmailIds?: string[];
+                frictionPointIds?: string[];
+            }[];
+        };
+        WebsiteTrackingActionResult: {
+            /** @enum {boolean} */
+            ok: true;
+            runId: string;
+            status?: string;
+            dispatched?: boolean;
+        };
+        WebsiteTrackingRunCollectionRequest: {
+            /**
+             * @enum {string}
+             */
+            collectionState: "active" | "paused" | "ended";
+        };
         Webhook: {
             id: string;
             endpoint: string;
@@ -3720,7 +4708,7 @@ export interface components {
             };
         };
         /** @enum {string} */
-        ApiErrorCode: "ACCOUNT_SUSPENDED" | "API_KEY_REVOKED" | "AUDIENCE_BUILD_ACTIVE" | "AUDIENCE_BUILD_ALREADY_ACTIVE" | "AUDIENCE_EDIT_CONFLICT" | "AUDIENCE_MEMBERSHIP_NOT_EXPRESSIBLE" | "AUDIENCE_NOT_FOUND" | "AUDIENCE_RUN_NOT_FOUND" | "AUDIT_NOT_FOUND" | "AUTHENTICATION_REQUIRED" | "AUTOMATION_GRAPH_INVALID" | "AUTOMATION_IN_PROGRESS" | "AUTOMATION_NOT_FOUND" | "AUTOMATION_NOT_PAUSABLE" | "AUTOMATION_NOT_PUBLISHED" | "AUTOMATION_NOT_READY" | "AUTOMATION_NOT_RUNNABLE" | "AUTOMATION_PAUSE_CHANGED" | "AUTOMATION_RUN_NOT_FOUND" | "AUTOMATION_VERSION_CONFLICT" | "AUTOMATION_VERSION_NOT_FOUND" | "BATCH_TOO_LARGE" | "BRAND_DOMAIN_CONFLICT" | "BRAND_ID_REQUIRED" | "BRAND_LIMIT_REACHED" | "BRAND_NOT_FOUND" | "BRAND_NOT_READY" | "BRAND_SCOPE_MISMATCH" | "CHAT_NOT_FOUND" | "COMMENT_NOT_FOUND" | "CONSENT_REQUIRED" | "CONTACT_NOT_FOUND" | "CONTENT_OPERATION_FAILED" | "CONTRACT_LOCKED_BY_PUBLISHED_AUTOMATIONS" | "CORE_FIELD_IMMUTABLE" | "DOMAIN_ALREADY_EXISTS" | "DOMAIN_CLAIMED_ELSEWHERE" | "DOMAIN_NOT_FOUND" | "DOMAIN_NOT_READY" | "DOMAIN_OTHER_BRAND" | "DOMAIN_PROVIDER_ERROR" | "DOMAIN_PURPOSE_NOT_ALLOWED" | "DOMAIN_VERIFICATION_FAILED" | "DOMAIN_VERIFIED_ELSEWHERE" | "EMAIL_GENERATION_FAILED" | "EMAIL_GROUP_NAME_CONFLICT" | "EMAIL_GROUP_NOT_FOUND" | "EMAIL_IMAGES_MISSING" | "EMAIL_IMPORT_FAILED" | "EMAIL_IMPORT_PERSISTENCE_FAILED" | "EMAIL_IN_PROGRESS" | "EMAIL_IN_USE_BY_AUTOMATION" | "EMAIL_NOT_FOUND" | "EMAIL_NOT_READY" | "EMAIL_RESULT_UNAVAILABLE" | "EMAIL_RUN_AMBIGUOUS" | "EMAIL_TEMPLATE_INVALID" | "EMAIL_VERSION_NOT_FOUND" | "EXPORT_PROVIDER_ERROR" | "EXPORT_UNSUPPORTED" | "FIELD_NAME_AMBIGUOUS" | "FIELD_NAME_COLLISION" | "FIELD_NAME_INVALID" | "FIELD_NOT_FOUND" | "FIELD_TYPE_MISMATCH" | "FIGMA_ACCESS_DENIED" | "FIGMA_CONVERSION_FAILED" | "FIGMA_FRAME_NOT_FOUND" | "FIGMA_NOT_CONNECTED" | "FIGMA_UNAVAILABLE" | "FIGMA_URL_INVALID" | "FLOW_NOT_FOUND" | "GATEWAY_CAPABILITY_UNSUPPORTED" | "GATEWAY_DNS_ACTION_REQUIRED" | "GATEWAY_DOMAIN_NOT_FOUND" | "GATEWAY_NOT_ENABLED" | "GATEWAY_NOT_READY" | "GATEWAY_PROVIDER_LIMIT_REACHED" | "GATEWAY_PROVIDER_NOT_AVAILABLE" | "GATEWAY_RECIPIENT_INELIGIBLE" | "GATEWAY_RECIPIENT_SUPPRESSED" | "GATEWAY_STATE_CONFLICT" | "IDEMPOTENCY_CONFLICT" | "IDEMPOTENCY_IN_PROGRESS" | "IMAGE_CONVERSION_FAILED" | "IMAGE_URL_INVALID" | "INSIGHT_NOT_FOUND" | "INSUFFICIENT_CREDITS" | "INSUFFICIENT_PERMISSIONS" | "INSUFFICIENT_ROLE" | "INTEGRATION_EVENT_NOT_FOUND" | "INTEGRATION_NOT_CONNECTED" | "INTEGRATION_RECONNECT_REQUIRED" | "INTERNAL_ERROR" | "INVALID_API_KEY" | "INVALID_EMAIL" | "INVALID_PAYLOAD" | "INVALID_REQUEST" | "LIQUID_RENDER_ERROR" | "METHOD_NOT_ALLOWED" | "MISSING_EMAIL" | "NO_ACTIVE_PLAN" | "NO_ELIGIBLE_RECIPIENTS" | "NO_PUBLISHED_AUTOMATION" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "ORG_SCOPE_REQUIRED" | "PAYLOAD_SCHEMA_EMAIL_REQUIRED" | "PAYLOAD_TOO_LARGE" | "PREVIEW_NOT_FOUND" | "PUBLISH_VALIDATION_FAILED" | "RATE_LIMITED" | "RECIPIENT_UNSUBSCRIBED" | "REFERENCE_EMAIL_NOT_FOUND" | "RESUBSCRIBE_NOT_ALLOWED" | "RUN_IN_PROGRESS" | "RUN_NOT_CANCELLABLE" | "RUN_NOT_PAUSABLE" | "RUN_NOT_PAUSED" | "RUN_NOT_RESUMABLE" | "RUN_START_FAILED" | "RUN_STOP_FAILED" | "SEND_NOT_CANCELLABLE" | "SEND_NOT_FOUND" | "SEND_NOT_PAUSABLE" | "SEND_NOT_RESUMABLE" | "SEND_QUOTA_EXCEEDED" | "SERVICE_UNAVAILABLE" | "TEMPLATE_NOT_FOUND" | "TEST_RECIPIENT_NOT_ALLOWED" | "TRIGGER_ALREADY_EXISTS" | "TRIGGER_EVENT_NOT_FOUND" | "TRIGGER_HAS_DEPENDENT_AUTOMATIONS" | "TRIGGER_IMMUTABLE" | "TRIGGER_INSTANCE_NOT_FOUND" | "TRIGGER_LIMIT_REACHED" | "TRIGGER_NOT_FIREABLE" | "UPLOAD_IN_PROGRESS" | "UPLOAD_NOT_FOUND" | "UPLOAD_NOT_RECEIVED" | "WRITE_CONFLICT";
+        ApiErrorCode: "ACCOUNT_SUSPENDED" | "API_KEY_REVOKED" | "AUDIENCE_BUILD_ACTIVE" | "AUDIENCE_BUILD_ALREADY_ACTIVE" | "AUDIENCE_EDIT_CONFLICT" | "AUDIENCE_MEMBERSHIP_NOT_EXPRESSIBLE" | "AUDIENCE_NOT_FOUND" | "AUDIENCE_RUN_NOT_FOUND" | "AUDIT_NOT_FOUND" | "AUTHENTICATION_REQUIRED" | "AUTOMATION_GRAPH_INVALID" | "AUTOMATION_IN_PROGRESS" | "AUTOMATION_NOT_FOUND" | "AUTOMATION_NOT_PAUSABLE" | "AUTOMATION_NOT_PUBLISHED" | "AUTOMATION_NOT_READY" | "AUTOMATION_NOT_RUNNABLE" | "AUTOMATION_PAUSE_CHANGED" | "AUTOMATION_RUN_NOT_FOUND" | "AUTOMATION_VERSION_CONFLICT" | "AUTOMATION_VERSION_NOT_FOUND" | "BATCH_TOO_LARGE" | "BRAND_DOMAIN_CONFLICT" | "BRAND_ID_REQUIRED" | "BRAND_LIMIT_REACHED" | "BRAND_NOT_FOUND" | "BRAND_NOT_READY" | "BRAND_SCOPE_MISMATCH" | "CHAT_NOT_FOUND" | "COMMENT_NOT_FOUND" | "CONSENT_REQUIRED" | "CONTACT_NOT_FOUND" | "CONTENT_OPERATION_FAILED" | "CONTRACT_LOCKED_BY_PUBLISHED_AUTOMATIONS" | "CORE_FIELD_IMMUTABLE" | "DOMAIN_ALREADY_EXISTS" | "DOMAIN_CLAIMED_ELSEWHERE" | "DOMAIN_NOT_FOUND" | "DOMAIN_NOT_READY" | "DOMAIN_OTHER_BRAND" | "DOMAIN_PROVIDER_ERROR" | "DOMAIN_PURPOSE_NOT_ALLOWED" | "DOMAIN_VERIFICATION_FAILED" | "DOMAIN_VERIFIED_ELSEWHERE" | "EMAIL_GENERATION_FAILED" | "EMAIL_GROUP_NAME_CONFLICT" | "EMAIL_GROUP_NOT_FOUND" | "EMAIL_IMAGES_MISSING" | "EMAIL_IMPORT_FAILED" | "EMAIL_IMPORT_PERSISTENCE_FAILED" | "EMAIL_IN_PROGRESS" | "EMAIL_IN_USE_BY_AUTOMATION" | "EMAIL_NOT_FOUND" | "EMAIL_NOT_READY" | "EMAIL_RESULT_UNAVAILABLE" | "EMAIL_RUN_AMBIGUOUS" | "EMAIL_TEMPLATE_INVALID" | "EMAIL_VERSION_NOT_FOUND" | "EXPORT_PROVIDER_ERROR" | "EXPORT_UNSUPPORTED" | "FIELD_NAME_AMBIGUOUS" | "FIELD_NAME_COLLISION" | "FIELD_NAME_INVALID" | "FIELD_NOT_FOUND" | "FIELD_TYPE_MISMATCH" | "FIGMA_ACCESS_DENIED" | "FIGMA_CONVERSION_FAILED" | "FIGMA_FRAME_NOT_FOUND" | "FIGMA_NOT_CONNECTED" | "FIGMA_UNAVAILABLE" | "FIGMA_URL_INVALID" | "FLOW_NOT_FOUND" | "GATEWAY_CAPABILITY_UNSUPPORTED" | "GATEWAY_DNS_ACTION_REQUIRED" | "GATEWAY_DOMAIN_NOT_FOUND" | "GATEWAY_NOT_ENABLED" | "GATEWAY_NOT_READY" | "GATEWAY_PROVIDER_LIMIT_REACHED" | "GATEWAY_PROVIDER_NOT_AVAILABLE" | "GATEWAY_RECIPIENT_INELIGIBLE" | "GATEWAY_RECIPIENT_SUPPRESSED" | "GATEWAY_STATE_CONFLICT" | "IDEMPOTENCY_CONFLICT" | "IDEMPOTENCY_IN_PROGRESS" | "IMAGE_CONVERSION_FAILED" | "IMAGE_URL_INVALID" | "INSIGHT_NOT_FOUND" | "INSUFFICIENT_CREDITS" | "INSUFFICIENT_PERMISSIONS" | "INSUFFICIENT_ROLE" | "INTEGRATION_EVENT_NOT_FOUND" | "INTEGRATION_NOT_CONNECTED" | "INTEGRATION_RECONNECT_REQUIRED" | "INTERNAL_ERROR" | "INVALID_API_KEY" | "INVALID_EMAIL" | "INVALID_PAYLOAD" | "INVALID_REQUEST" | "LIQUID_RENDER_ERROR" | "METHOD_NOT_ALLOWED" | "MISSING_EMAIL" | "NO_ACTIVE_PLAN" | "NO_ELIGIBLE_RECIPIENTS" | "NO_PUBLISHED_AUTOMATION" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "ORG_SCOPE_REQUIRED" | "PAYLOAD_SCHEMA_EMAIL_REQUIRED" | "PAYLOAD_TOO_LARGE" | "PREVIEW_NOT_FOUND" | "PUBLISH_VALIDATION_FAILED" | "RATE_LIMITED" | "RECIPIENT_UNSUBSCRIBED" | "REFERENCE_EMAIL_NOT_FOUND" | "RESOURCE_CONFLICT" | "RESUBSCRIBE_NOT_ALLOWED" | "RUN_IN_PROGRESS" | "RUN_NOT_CANCELLABLE" | "RUN_NOT_PAUSABLE" | "RUN_NOT_PAUSED" | "RUN_NOT_RESUMABLE" | "RUN_START_FAILED" | "RUN_STOP_FAILED" | "SEND_NOT_CANCELLABLE" | "SEND_NOT_FOUND" | "SEND_NOT_PAUSABLE" | "SEND_NOT_RESUMABLE" | "SEND_QUOTA_EXCEEDED" | "SERVICE_UNAVAILABLE" | "TEMPLATE_NOT_FOUND" | "TEST_RECIPIENT_NOT_ALLOWED" | "TRIGGER_ALREADY_EXISTS" | "TRIGGER_EVENT_NOT_FOUND" | "TRIGGER_HAS_DEPENDENT_AUTOMATIONS" | "TRIGGER_IMMUTABLE" | "TRIGGER_INSTANCE_NOT_FOUND" | "TRIGGER_LIMIT_REACHED" | "TRIGGER_NOT_FIREABLE" | "UPLOAD_IN_PROGRESS" | "UPLOAD_NOT_FOUND" | "UPLOAD_NOT_RECEIVED" | "WRITE_CONFLICT";
         CdpCollectIdentifyResponse: {
             contactId: string;
             /** @enum {string} */
@@ -5783,6 +6771,7 @@ export interface components {
                 recipients?: number;
             }[];
             otherCount: number;
+            timeZone?: string;
             range: {
                 from: string;
                 to: string;
@@ -12828,6 +13817,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorEnvelope"];
                 };
             };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
             413: {
                 headers: {
                     "x-request-id": string;
@@ -16700,6 +17698,7 @@ export interface operations {
                 cursor?: string;
                 groupBy?: string;
                 bucket?: "day" | "week" | "month";
+                timeZone?: string;
             };
             header?: {
                 "X-Brand-Id"?: string;
@@ -26133,6 +27132,1101 @@ export interface operations {
             500: {
                 headers: {
                     "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listWebsiteTrackingRuns: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                preset?: "newsletter" | "signup" | "platform_insights" | "public_audit";
+                outcome?: "pending" | "running" | "succeeded" | "failed" | "cancelled";
+                collectionState?: "provisioned" | "active" | "paused" | "quarantined" | "ended";
+                domain?: string;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingRunListResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    createWebsiteTrackingRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteTrackingCreateRunRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "X-Credit-Cost": number;
+                    "X-Credits-Remaining": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingCreateRunResponse"];
+                };
+            };
+            202: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "X-Credit-Cost": number;
+                    "X-Credits-Remaining": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingCreateRunResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            402: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getWebsiteTrackingRun: {
+        parameters: {
+            query?: {
+                include?: string;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingRunDetail"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listWebsiteTrackingArtifacts: {
+        parameters: {
+            query?: {
+                stage?: "landing" | "pricing" | "signup" | "verification" | "onboarding" | "app_home" | "empty_state" | "feature_surface" | "upgrade_wall" | "wall_blocked";
+                kind?: "screenshot" | "recording" | "dom_snapshot";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingArtifactListResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getWebsiteTrackingInsights: {
+        parameters: {
+            query?: {
+                version?: number;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingInsightsBundle"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listWebsiteTrackingEmails: {
+        parameters: {
+            query?: {
+                stage?: "sequence" | "pre_validation" | "transactional";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingEmailListResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    retryWebsiteTrackingRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingActionResult"];
+                };
+            };
+            202: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingActionResult"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            402: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    cancelWebsiteTrackingRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingActionResult"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    setWebsiteTrackingCollection: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteTrackingRunCollectionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingActionResult"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    refreshWebsiteTrackingInsights: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "X-Credit-Cost": number;
+                    "X-Credits-Remaining": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingActionResult"];
+                };
+            };
+            202: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "X-Credit-Cost": number;
+                    "X-Credits-Remaining": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteTrackingActionResult"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            402: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
                     [name: string]: unknown;
                 };
                 content: {

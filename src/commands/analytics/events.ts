@@ -17,7 +17,7 @@ import {
   LIMIT_FLAG,
 } from '../../lib/paginate'
 
-const COUNT_ONLY_KEYS = ['groupBy', 'bucket'] as const
+const COUNT_ONLY_KEYS = ['groupBy', 'bucket', 'timeZone'] as const
 
 export const analyticsEventsCommand = defineCommand({
   path: ['analytics', 'events'],

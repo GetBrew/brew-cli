@@ -11,10 +11,12 @@ import {
 } from '../../lib/input'
 import { renderTable } from '../../lib/output'
 
-const ROW_ONLY_KEYS: Readonly<Record<string, string>> = {
+const REFUSED_KEYS: Readonly<Record<string, string>> = {
   cursor: 'A grouped count is not paged; drop `cursor`.',
   automationRunId:
     '`groupBy` and `bucket` count email events and do not combine with `automationRunId`.',
+  timeZone:
+    'This CLI version counts periods in UTC only; drop `timeZone`, or send it to `GET /v1/analytics/events` directly.',
 }
 
 export const analyticsEventCountsCommand = defineCommand({
@@ -75,7 +77,7 @@ export const analyticsEventCountsCommand = defineCommand({
         'Pass --group-by, --bucket, or both (`analytics events` lists the rows).'
       )
     }
-    for (const [key, reason] of Object.entries(ROW_ONLY_KEYS)) {
+    for (const [key, reason] of Object.entries(REFUSED_KEYS)) {
       if (input[key] !== undefined) {
         throw new CliUsageError(reason)
       }

@@ -3355,3 +3355,13 @@ SDK methods intentionally without a dedicated command:
 
 Public API operations not yet available (tracked by the spec parity test):
 
+- `POST /v1/website-tracking/runs` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `GET /v1/website-tracking/runs` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `GET /v1/website-tracking/runs/{runId}` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `GET /v1/website-tracking/runs/{runId}/artifacts` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `GET /v1/website-tracking/runs/{runId}/insights` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `GET /v1/website-tracking/runs/{runId}/emails` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `POST /v1/website-tracking/runs/{runId}/retry` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `POST /v1/website-tracking/runs/{runId}/cancel` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `POST /v1/website-tracking/runs/{runId}/collection` — website tracking has no SDK resource yet; add its commands when the SDK ships one
+- `POST /v1/website-tracking/runs/{runId}/insights/refresh` — website tracking has no SDK resource yet; add its commands when the SDK ships one

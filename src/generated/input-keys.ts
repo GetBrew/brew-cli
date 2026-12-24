@@ -74,6 +74,7 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "recipient",
     "sendId",
     "source",
+    "timeZone",
     "to",
     "triggerEventId"
   ],
@@ -403,6 +404,35 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "eventId",
     "limit",
     "webhookId"
+  ],
+  "GET /v1/website-tracking/runs": [
+    "collectionState",
+    "cursor",
+    "domain",
+    "limit",
+    "outcome",
+    "preset"
+  ],
+  "GET /v1/website-tracking/runs/{runId}": [
+    "include",
+    "runId"
+  ],
+  "GET /v1/website-tracking/runs/{runId}/artifacts": [
+    "cursor",
+    "kind",
+    "limit",
+    "runId",
+    "stage"
+  ],
+  "GET /v1/website-tracking/runs/{runId}/emails": [
+    "cursor",
+    "limit",
+    "runId",
+    "stage"
+  ],
+  "GET /v1/website-tracking/runs/{runId}/insights": [
+    "runId",
+    "version"
   ],
   "PATCH /v1/audiences/{audienceId}": [
     "addEmails",
@@ -941,6 +971,27 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
   "POST /v1/webhooks/{webhookId}/test": [
     "type",
     "webhookId"
+  ],
+  "POST /v1/website-tracking/runs": [
+    "name",
+    "overrides",
+    "preset",
+    "submissionKey",
+    "targets",
+    "url"
+  ],
+  "POST /v1/website-tracking/runs/{runId}/cancel": [
+    "runId"
+  ],
+  "POST /v1/website-tracking/runs/{runId}/collection": [
+    "collectionState",
+    "runId"
+  ],
+  "POST /v1/website-tracking/runs/{runId}/insights/refresh": [
+    "runId"
+  ],
+  "POST /v1/website-tracking/runs/{runId}/retry": [
+    "runId"
   ],
   "PUT /v1/automations/triggers/{triggerEventId}/contract": [
     "enforcement",

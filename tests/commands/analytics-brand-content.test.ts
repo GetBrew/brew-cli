@@ -229,6 +229,7 @@ describe('analytics events', () => {
     ['groupBy', { from: '2026-10-15T00:00:00Z', groupBy: 'eventType' }],
     ['bucket', { eventType: 'delivered', bucket: 'day' }],
     ['groupBy', { groupBy: 'eventType', bucket: 'day' }],
+    ['timeZone', { eventType: 'delivered', timeZone: 'America/New_York' }],
   ])('refuses %s in --input and points at event-counts', async (key, body) => {
     for (const extra of [[], ['--all']]) {
       const result = await cli([
