@@ -11,6 +11,12 @@ const env = {
   BREW_BRAND_ID: 'brand_test',
 }
 
+const ROWS_KEYS: Readonly<Record<string, string>> = {
+  'website-tracking list': 'runs',
+  'website-tracking artifacts': 'artifacts',
+  'website-tracking emails': 'emails',
+}
+
 describe('paginated output', () => {
   for (const spec of ALL_COMMANDS) {
     if (
@@ -24,15 +30,18 @@ describe('paginated output', () => {
       const render = vi.spyOn(output, 'renderTable')
       const data = [{ brand: { name: 'Acme' }, target: { kind: 'email' } }]
       const pagination = { cursor: null, hasMore: false }
+      const rowsKey = ROWS_KEYS[spec.path.join(' ')]
+      const page =
+        rowsKey === undefined
+          ? { data, pagination }
+          : { [rowsKey]: data, nextCursor: null, isDone: true }
       server.use(
-        http.all('https://brew.test/api/v1/*', () =>
-          HttpResponse.json({ data, pagination })
-        )
+        http.all('https://brew.test/api/v1/*', () => HttpResponse.json(page))
       )
       const args = (spec.args ?? []).map((arg) => arg.name)
       const result = await runCli([...spec.path, ...args, '--all'], { env })
       expect(result.code, result.stderr).toBe(0)
-      expect(result.json).toMatchObject({ data, pagination })
+      expect(result.json).toMatchObject(page)
       expect(render).not.toHaveBeenCalled()
     })
   }

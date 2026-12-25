@@ -33,6 +33,7 @@ const kebab = (name: string): string =>
 
 const RENAMED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'analytics overview': { from: '--since', to: '--until' },
+  'website-tracking insights': { version: '--snapshot-version' },
 }
 
 const EXEMPT: Readonly<Record<string, string>> = {}

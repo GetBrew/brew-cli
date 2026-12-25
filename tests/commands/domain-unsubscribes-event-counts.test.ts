@@ -33,6 +33,21 @@ function env(): Record<string, string | undefined> {
 }
 
 describe('analytics event-counts', () => {
+  it('refuses timeZone instead of counting in UTC without saying so', async () => {
+    const result = await runCli(
+      [
+        'analytics',
+        'event-counts',
+        '--input',
+        '{"bucket":"day","timeZone":"America/New_York"}',
+      ],
+      { env: env(), extraCommands: EXTRA }
+    )
+    expect(result.code).toBe(2)
+    expect(result.stderr).toContain('`timeZone`')
+    expect(result.stderr).toContain('UTC')
+  })
+
   it('sends groupBy, bucket and the filters to the events read, never a page', async () => {
     let url: URL | undefined
     server.use(

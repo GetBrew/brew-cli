@@ -31,8 +31,8 @@ export const relationshipsUpsertCommand = defineCommand({
     { flag: '--to-id <id>', summary: 'Target record identifier' },
   ],
   examples: [
-    'brew-cli relationships upsert --relationship member_of --from-type contact --from-id con_1 --to-type company --to-id co_1',
-    'brew-cli relationships upsert --input \'{"relationship":"member_of","fromType":"contact","fromId":"con_1","toType":"company","toId":"co_1","properties":{"role":"owner"}}\'',
+    'brew-cli relationships upsert --relationship member_of --from-type contact --from-id a9546d0a-1f90-41f4-9290-760f5986b5f6 --to-type company --to-id 7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d',
+    'brew-cli relationships upsert --input \'{"relationship":"member_of","fromType":"contact","fromId":"a9546d0a-1f90-41f4-9290-760f5986b5f6","toType":"company","toId":"7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d","properties":{"role":"owner"}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
   run: cdpJsonRunner<Output, Input>({ route, inputOptions }),

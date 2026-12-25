@@ -30,7 +30,9 @@ export const objectsDeleteCommand = defineCommand({
     },
   ],
   flags: [],
-  examples: ['brew-cli objects delete company co_1 --yes'],
+  examples: [
+    'brew-cli objects delete company 7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d --yes',
+  ],
   confirmSummary: ({ args }) =>
     `Delete ${args.objectType ?? 'object'} record ${args.recordId ?? ''}.`,
   run: async ({ ctx, args }) => ({

@@ -33,7 +33,7 @@ export const relationshipsListCommand = defineCommand({
   ],
   examples: [
     'brew-cli relationships list --relationship member_of',
-    'brew-cli relationships list --from-type contact --from-id con_1 --all',
+    'brew-cli relationships list --from-type contact --from-id a9546d0a-1f90-41f4-9290-760f5986b5f6 --all',
   ],
   run: async ({ ctx, flags }) => {
     const limit = flagInt(flags.limit, '--limit')

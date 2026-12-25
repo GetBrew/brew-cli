@@ -8,6 +8,10 @@ before publishing the CLI.
 
 ### Added
 
+- `website-tracking` starts and reads website tracking runs: `create`, `list`,
+  `get`, `artifacts`, `insights`, `emails`, `retry`, `cancel`,
+  `set-collection` and `refresh-insights`. `create` costs 15 credits per new
+  target and `refresh-insights` 5. `cancel`, and ending collection, ask first.
 - `contacts list --all --ndjson` streams one contact per line. Omit `--json`
   and check the exit status before using the output. On failure,
   `error.progress` on stderr distinguishes fetched pages and rows from
