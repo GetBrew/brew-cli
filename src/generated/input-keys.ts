@@ -36,6 +36,17 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
   "DELETE /v1/fields/{fieldName}": [
     "fieldName"
   ],
+  "DELETE /v1/objects/{objectType}/{recordId}": [
+    "objectType",
+    "recordId"
+  ],
+  "DELETE /v1/relationships": [
+    "fromId",
+    "fromType",
+    "relationship",
+    "toId",
+    "toType"
+  ],
   "DELETE /v1/webhooks/{webhookId}": [
     "webhookId"
   ],
@@ -184,6 +195,15 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "email",
     "include"
   ],
+  "GET /v1/contacts/{email}/timeline": [
+    "email",
+    "engagement",
+    "eventKinds",
+    "from",
+    "includeRecencyFor",
+    "limit",
+    "to"
+  ],
   "GET /v1/domains": [
     "cursor",
     "limit",
@@ -311,6 +331,26 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "limit",
     "type"
   ],
+  "GET /v1/objects/{objectType}": [
+    "cursor",
+    "limit",
+    "objectType",
+    "search"
+  ],
+  "GET /v1/objects/{objectType}/{recordId}": [
+    "objectType",
+    "recordId"
+  ],
+  "GET /v1/relationships": [
+    "cursor",
+    "fromId",
+    "fromType",
+    "limit",
+    "relationship",
+    "toId",
+    "toType"
+  ],
+  "GET /v1/schema": [],
   "GET /v1/sends": [
     "audienceRunId",
     "automationId",
@@ -421,10 +461,20 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "emailId",
     "emailVersionId",
     "groupId",
+    "imageUrls",
     "lang",
     "prompt",
     "subjectLine",
     "title"
+  ],
+  "PATCH /v1/schema": [
+    "brandTimeZone",
+    "expectedGeneration",
+    "removeAttributes",
+    "upsertAttributes",
+    "upsertEdgeTypes",
+    "upsertEventTypes",
+    "upsertObjectTypes"
   ],
   "PATCH /v1/webhooks/{webhookId}": [
     "description",
@@ -521,6 +571,67 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
   "POST /v1/canvas/sessions/{sessionId}/refresh": [
     "sessionId"
   ],
+  "POST /v1/collect/alias": [
+    "contactId",
+    "email",
+    "external",
+    "mergePolicy",
+    "previousId",
+    "previousKind",
+    "previousNamespace",
+    "userId"
+  ],
+  "POST /v1/collect/batch": [
+    "batch"
+  ],
+  "POST /v1/collect/group": [
+    "anonymousId",
+    "contactId",
+    "email",
+    "groupId",
+    "objectType",
+    "recordId",
+    "relationship",
+    "relationshipProperties",
+    "sourceNamespace",
+    "traits",
+    "userId"
+  ],
+  "POST /v1/collect/identify": [
+    "allowResubscribe",
+    "anonymous",
+    "anonymousId",
+    "consent",
+    "contactId",
+    "createIfMissing",
+    "email",
+    "external",
+    "firstName",
+    "lastName",
+    "locale",
+    "mergePolicy",
+    "subscribed",
+    "timezone",
+    "traits",
+    "unsetTraits",
+    "userId"
+  ],
+  "POST /v1/collect/track": [
+    "anonymousId",
+    "autoRegister",
+    "category",
+    "contactId",
+    "createIfMissing",
+    "email",
+    "event",
+    "external",
+    "messageId",
+    "objectRefs",
+    "properties",
+    "sentAt",
+    "timestamp",
+    "userId"
+  ],
   "POST /v1/contacts": [
     "consent",
     "contacts",
@@ -530,6 +641,9 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "lastName",
     "subscribed",
     "validate"
+  ],
+  "POST /v1/contacts/{email}/erase": [
+    "email"
   ],
   "POST /v1/contacts/batch-delete": [
     "emails"
@@ -551,6 +665,10 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "mapping",
     "onConflict",
     "validate"
+  ],
+  "POST /v1/contacts/merge": [
+    "source",
+    "target"
   ],
   "POST /v1/contacts/search": [
     "audienceId",
@@ -657,6 +775,7 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "contentUrls",
     "groupId",
     "groupName",
+    "imageUrls",
     "lang",
     "prompt",
     "referenceEmailId",
@@ -733,9 +852,52 @@ export const INPUT_KEYS: Readonly<Record<string, readonly string[]>> = {
     "fieldName",
     "fieldType"
   ],
+  "POST /v1/objects/{objectType}": [
+    "allowRestore",
+    "attributes",
+    "objectType",
+    "recordId",
+    "sourceKey",
+    "sourceNamespace",
+    "unsetAttributes"
+  ],
   "POST /v1/payload-contracts/infer": [
     "example",
     "subjectKind"
+  ],
+  "POST /v1/query": [
+    "dryRun",
+    "explain",
+    "query",
+    "timeoutMs"
+  ],
+  "POST /v1/query/batch": [
+    "queries"
+  ],
+  "POST /v1/query/funnel": [
+    "cohort",
+    "engagement",
+    "maxConversionWindow",
+    "steps",
+    "window"
+  ],
+  "POST /v1/relationships": [
+    "fromId",
+    "fromType",
+    "properties",
+    "relationship",
+    "toId",
+    "toType",
+    "unsetProperties"
+  ],
+  "POST /v1/search": [
+    "cursor",
+    "includeTotal",
+    "limit",
+    "query",
+    "searchMode",
+    "select",
+    "target"
   ],
   "POST /v1/sends": [
     "audienceId",

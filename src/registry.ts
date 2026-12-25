@@ -63,6 +63,11 @@ import { canvasSessionsRefreshCommand } from './commands/canvas/sessions/refresh
 import { canvasSessionsRevokeCommand } from './commands/canvas/sessions/revoke'
 import { chatsGetCommand } from './commands/chats/get'
 import { chatsListCommand } from './commands/chats/list'
+import { collectAliasCommand } from './commands/collect/alias'
+import { collectBatchCommand } from './commands/collect/batch'
+import { collectGroupCommand } from './commands/collect/group'
+import { collectIdentifyCommand } from './commands/collect/identify'
+import { collectTrackCommand } from './commands/collect/track'
 import {
   configGetCommand,
   configListCommand,
@@ -73,11 +78,14 @@ import { contactsCountCommand } from './commands/contacts/count'
 import { contactsCountByCommand } from './commands/contacts/count-by'
 import { contactsDeleteCommand } from './commands/contacts/delete'
 import { contactsDeleteManyCommand } from './commands/contacts/delete-many'
+import { contactsEraseCommand } from './commands/contacts/erase'
 import { contactsGetCommand } from './commands/contacts/get'
 import { contactsImportCommand } from './commands/contacts/import'
 import { contactsImportCsvCommand } from './commands/contacts/import-csv'
 import { contactsListCommand } from './commands/contacts/list'
+import { contactsMergeCommand } from './commands/contacts/merge'
 import { contactsSearchCommand } from './commands/contacts/search'
+import { contactsTimelineCommand } from './commands/contacts/timeline'
 import { contactsUpdateCommand } from './commands/contacts/update'
 import { contactsUpsertCommand } from './commands/contacts/upsert'
 import { contactsUpsertManyCommand } from './commands/contacts/upsert-many'
@@ -145,6 +153,19 @@ import { integrationsListCommand } from './commands/integrations/list'
 import { loginCommand } from './commands/login'
 import { logoutCommand } from './commands/logout'
 import { notificationsListCommand } from './commands/notifications/list'
+import { objectsDeleteCommand } from './commands/objects/delete'
+import { objectsGetCommand } from './commands/objects/get'
+import { objectsListCommand } from './commands/objects/list'
+import { objectsUpsertCommand } from './commands/objects/upsert'
+import { queryBatchCommand } from './commands/query/batch'
+import { queryFunnelCommand } from './commands/query/funnel'
+import { queryRunCommand } from './commands/query/run'
+import { relationshipsDeleteCommand } from './commands/relationships/delete'
+import { relationshipsListCommand } from './commands/relationships/list'
+import { relationshipsUpsertCommand } from './commands/relationships/upsert'
+import { schemaGetCommand } from './commands/schema/get'
+import { schemaPatchCommand } from './commands/schema/patch'
+import { searchRunCommand } from './commands/search/run'
 import { sendsCancelCommand } from './commands/sends/cancel'
 import { sendsGetCommand } from './commands/sends/get'
 import { sendsListCommand } from './commands/sends/list'
@@ -196,9 +217,30 @@ export const ALL_COMMANDS: readonly CommandSpec[] = [
   contactsUpdateCommand,
   contactsDeleteCommand,
   contactsDeleteManyCommand,
+  contactsTimelineCommand,
+  contactsMergeCommand,
+  contactsEraseCommand,
   contactsValidateCommand,
   contactsImportCommand,
   contactsImportCsvCommand,
+  collectIdentifyCommand,
+  collectTrackCommand,
+  collectGroupCommand,
+  collectAliasCommand,
+  collectBatchCommand,
+  objectsListCommand,
+  objectsUpsertCommand,
+  objectsGetCommand,
+  objectsDeleteCommand,
+  relationshipsListCommand,
+  relationshipsUpsertCommand,
+  relationshipsDeleteCommand,
+  queryRunCommand,
+  queryBatchCommand,
+  queryFunnelCommand,
+  searchRunCommand,
+  schemaGetCommand,
+  schemaPatchCommand,
   fieldsListCommand,
   fieldsGetCommand,
   fieldsCreateCommand,

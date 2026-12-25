@@ -114,6 +114,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/collect/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectIdentify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/collect/track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectTrack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/collect/group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/collect/alias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/collect/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/contacts/{email}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCdpContactTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/contacts/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mergeCdpContacts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/contacts/{email}/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["eraseCdpContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/objects/{objectType}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCdpObjects"];
+        put?: never;
+        post: operations["upsertCdpObject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/objects/{objectType}/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCdpObject"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteCdpObject"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/relationships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCdpRelationships"];
+        put?: never;
+        post: operations["upsertCdpRelationship"];
+        delete: operations["deleteCdpRelationship"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["queryCdpData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/query/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["queryCdpDataBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/query/funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["queryCdpFunnel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["searchCdpData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCdpSchema"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["patchCdpSchema"];
+        trace?: never;
+    };
     "/v1/emails": {
         parameters: {
             query?: never;
@@ -2828,7 +3084,7 @@ export interface components {
             title: string;
             description?: string;
             /** @enum {string} */
-            provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot";
+            provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot" | "attio" | "intercom" | "neon" | "klaviyo" | "calendly" | "airtable" | "mailchimp" | "square" | "linear" | "sentry" | "optimizely";
             providerEventKey?: string;
             brewEvent?: {
                 /**
@@ -2856,10 +3112,6 @@ export interface components {
             type: "string" | "int" | "boolean" | "object" | "array";
             required: boolean;
             fallbackValue?: string | number | boolean;
-            /**
-             * @enum {string}
-             */
-            pii?: "none" | "low" | "high";
             secret?: boolean;
             children?: components["schemas"]["TriggerPayloadField"][];
             /**
@@ -3388,7 +3640,7 @@ export interface components {
         Notification: {
             notificationId: string;
             /** @enum {string} */
-            type: "webhook_attention" | "chat_stream" | "import_job" | "brand_image_import" | "validation_job" | "email_sent" | "email_scheduled" | "preview_email" | "brand_extracted" | "domain_status" | "domain_score_run" | "api_key_created" | "email_send_failed" | "gradual_send_paused" | "gradual_send_completed" | "send_limit_reached" | "trial_ending" | "trial_expired" | "payment_failed" | "automation_pause_window_closed" | "job_schedule_paused" | "job_review_requested" | "job_review_expired" | "send_review_rejected" | "comment_mention" | "comment_reply" | "integration_attention";
+            type: "webhook_attention" | "chat_stream" | "import_job" | "brand_image_import" | "validation_job" | "email_sent" | "email_scheduled" | "preview_email" | "brand_extracted" | "domain_status" | "domain_score_run" | "domain_warmup_attention" | "domain_warmup_graduated" | "api_key_created" | "email_send_failed" | "gradual_send_paused" | "gradual_send_completed" | "send_limit_reached" | "trial_ending" | "trial_expired" | "payment_failed" | "automation_pause_window_closed" | "job_schedule_paused" | "job_review_requested" | "job_review_expired" | "send_review_rejected" | "comment_mention" | "comment_reply" | "integration_attention" | "insight_alert";
             /** @enum {string} */
             status: "uploading" | "preparing" | "processing" | "finalizing" | "streaming" | "background_finalizing" | "completed" | "partial" | "failed" | "interrupted" | "stopped" | "persistence_failed";
             title: string;
@@ -3469,6 +3721,1043 @@ export interface components {
         };
         /** @enum {string} */
         ApiErrorCode: "ACCOUNT_SUSPENDED" | "API_KEY_REVOKED" | "AUDIENCE_BUILD_ACTIVE" | "AUDIENCE_BUILD_ALREADY_ACTIVE" | "AUDIENCE_EDIT_CONFLICT" | "AUDIENCE_MEMBERSHIP_NOT_EXPRESSIBLE" | "AUDIENCE_NOT_FOUND" | "AUDIENCE_RUN_NOT_FOUND" | "AUDIT_NOT_FOUND" | "AUTHENTICATION_REQUIRED" | "AUTOMATION_GRAPH_INVALID" | "AUTOMATION_IN_PROGRESS" | "AUTOMATION_NOT_FOUND" | "AUTOMATION_NOT_PAUSABLE" | "AUTOMATION_NOT_PUBLISHED" | "AUTOMATION_NOT_READY" | "AUTOMATION_NOT_RUNNABLE" | "AUTOMATION_PAUSE_CHANGED" | "AUTOMATION_RUN_NOT_FOUND" | "AUTOMATION_VERSION_CONFLICT" | "AUTOMATION_VERSION_NOT_FOUND" | "BATCH_TOO_LARGE" | "BRAND_DOMAIN_CONFLICT" | "BRAND_ID_REQUIRED" | "BRAND_LIMIT_REACHED" | "BRAND_NOT_FOUND" | "BRAND_NOT_READY" | "BRAND_SCOPE_MISMATCH" | "CHAT_NOT_FOUND" | "COMMENT_NOT_FOUND" | "CONSENT_REQUIRED" | "CONTACT_NOT_FOUND" | "CONTENT_OPERATION_FAILED" | "CONTRACT_LOCKED_BY_PUBLISHED_AUTOMATIONS" | "CORE_FIELD_IMMUTABLE" | "DOMAIN_ALREADY_EXISTS" | "DOMAIN_CLAIMED_ELSEWHERE" | "DOMAIN_NOT_FOUND" | "DOMAIN_NOT_READY" | "DOMAIN_OTHER_BRAND" | "DOMAIN_PROVIDER_ERROR" | "DOMAIN_PURPOSE_NOT_ALLOWED" | "DOMAIN_VERIFICATION_FAILED" | "DOMAIN_VERIFIED_ELSEWHERE" | "EMAIL_GENERATION_FAILED" | "EMAIL_GROUP_NAME_CONFLICT" | "EMAIL_GROUP_NOT_FOUND" | "EMAIL_IMAGES_MISSING" | "EMAIL_IMPORT_FAILED" | "EMAIL_IMPORT_PERSISTENCE_FAILED" | "EMAIL_IN_PROGRESS" | "EMAIL_IN_USE_BY_AUTOMATION" | "EMAIL_NOT_FOUND" | "EMAIL_NOT_READY" | "EMAIL_RESULT_UNAVAILABLE" | "EMAIL_RUN_AMBIGUOUS" | "EMAIL_TEMPLATE_INVALID" | "EMAIL_VERSION_NOT_FOUND" | "EXPORT_PROVIDER_ERROR" | "EXPORT_UNSUPPORTED" | "FIELD_NAME_AMBIGUOUS" | "FIELD_NAME_COLLISION" | "FIELD_NAME_INVALID" | "FIELD_NOT_FOUND" | "FIELD_TYPE_MISMATCH" | "FIGMA_ACCESS_DENIED" | "FIGMA_CONVERSION_FAILED" | "FIGMA_FRAME_NOT_FOUND" | "FIGMA_NOT_CONNECTED" | "FIGMA_UNAVAILABLE" | "FIGMA_URL_INVALID" | "FLOW_NOT_FOUND" | "GATEWAY_CAPABILITY_UNSUPPORTED" | "GATEWAY_DNS_ACTION_REQUIRED" | "GATEWAY_DOMAIN_NOT_FOUND" | "GATEWAY_NOT_ENABLED" | "GATEWAY_NOT_READY" | "GATEWAY_PROVIDER_LIMIT_REACHED" | "GATEWAY_PROVIDER_NOT_AVAILABLE" | "GATEWAY_RECIPIENT_INELIGIBLE" | "GATEWAY_RECIPIENT_SUPPRESSED" | "GATEWAY_STATE_CONFLICT" | "IDEMPOTENCY_CONFLICT" | "IDEMPOTENCY_IN_PROGRESS" | "IMAGE_CONVERSION_FAILED" | "IMAGE_URL_INVALID" | "INSIGHT_NOT_FOUND" | "INSUFFICIENT_CREDITS" | "INSUFFICIENT_PERMISSIONS" | "INSUFFICIENT_ROLE" | "INTEGRATION_EVENT_NOT_FOUND" | "INTEGRATION_NOT_CONNECTED" | "INTEGRATION_RECONNECT_REQUIRED" | "INTERNAL_ERROR" | "INVALID_API_KEY" | "INVALID_EMAIL" | "INVALID_PAYLOAD" | "INVALID_REQUEST" | "LIQUID_RENDER_ERROR" | "METHOD_NOT_ALLOWED" | "MISSING_EMAIL" | "NO_ACTIVE_PLAN" | "NO_ELIGIBLE_RECIPIENTS" | "NO_PUBLISHED_AUTOMATION" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "ORG_SCOPE_REQUIRED" | "PAYLOAD_SCHEMA_EMAIL_REQUIRED" | "PAYLOAD_TOO_LARGE" | "PREVIEW_NOT_FOUND" | "PUBLISH_VALIDATION_FAILED" | "RATE_LIMITED" | "RECIPIENT_UNSUBSCRIBED" | "REFERENCE_EMAIL_NOT_FOUND" | "RESUBSCRIBE_NOT_ALLOWED" | "RUN_IN_PROGRESS" | "RUN_NOT_CANCELLABLE" | "RUN_NOT_PAUSABLE" | "RUN_NOT_PAUSED" | "RUN_NOT_RESUMABLE" | "RUN_START_FAILED" | "RUN_STOP_FAILED" | "SEND_NOT_CANCELLABLE" | "SEND_NOT_FOUND" | "SEND_NOT_PAUSABLE" | "SEND_NOT_RESUMABLE" | "SEND_QUOTA_EXCEEDED" | "SERVICE_UNAVAILABLE" | "TEMPLATE_NOT_FOUND" | "TEST_RECIPIENT_NOT_ALLOWED" | "TRIGGER_ALREADY_EXISTS" | "TRIGGER_EVENT_NOT_FOUND" | "TRIGGER_HAS_DEPENDENT_AUTOMATIONS" | "TRIGGER_IMMUTABLE" | "TRIGGER_INSTANCE_NOT_FOUND" | "TRIGGER_LIMIT_REACHED" | "TRIGGER_NOT_FIREABLE" | "UPLOAD_IN_PROGRESS" | "UPLOAD_NOT_FOUND" | "UPLOAD_NOT_RECEIVED" | "WRITE_CONFLICT";
+        CdpCollectIdentifyResponse: {
+            contactId: string;
+            /** @enum {string} */
+            upsertResult: "created" | "updated" | "unchanged";
+            mergedContactIds: string[];
+            contact: {
+                contactId: string;
+                email: string | null;
+                firstName: string | null;
+                lastName: string | null;
+                timezone: string | null;
+                locale: string | null;
+                subscribed: boolean;
+                suppressed: boolean;
+                attributes: {
+                    [key: string]: unknown;
+                };
+                version: number;
+                createdAt: string;
+                updatedAt: string;
+            } | null;
+        };
+        CdpCollectIdentifyRequest: {
+            contactId?: string;
+            email?: string;
+            userId?: string;
+            external?: {
+                namespace?: string;
+                value: string;
+            };
+            anonymousId?: string;
+            anonymous?: {
+                namespace?: string;
+                value: string;
+            };
+            /** @enum {string} */
+            mergePolicy?: "strict_email" | "canonical_wins" | "no_merge";
+            createIfMissing?: boolean;
+            firstName?: string | null;
+            lastName?: string | null;
+            timezone?: string | null;
+            locale?: string | null;
+            subscribed?: boolean;
+            allowResubscribe?: boolean;
+            consent?: {
+                /** @enum {string} */
+                source: "api" | "app" | "form" | "import" | "integration";
+                capturedAt: string;
+                policyVersion?: string;
+                evidence?: string;
+            } | null;
+            traits?: {
+                [key: string]: unknown;
+            };
+            unsetTraits?: string[];
+        };
+        CdpCollectTrackResponse: {
+            eventId: string;
+            contactId: string | null;
+            event: string;
+            accepted: boolean;
+            occurredAt: string;
+        };
+        CdpCollectTrackRequest: {
+            event: string;
+            category?: string;
+            contactId?: string;
+            email?: string;
+            userId?: string;
+            external?: {
+                namespace?: string;
+                value: string;
+            };
+            anonymousId?: string;
+            createIfMissing?: boolean;
+            properties?: {
+                [key: string]: unknown;
+            };
+            objectRefs?: {
+                [key: string]: string;
+            };
+            timestamp?: string;
+            sentAt?: string;
+            messageId?: string;
+            autoRegister?: boolean;
+        };
+        CdpCollectGroupResponse: {
+            objectType: string;
+            recordId: string;
+            contactId: string | null;
+            relationship: string | null;
+            created: boolean;
+        };
+        CdpCollectGroupRequest: {
+            objectType?: string;
+            groupId?: string;
+            recordId?: string;
+            sourceNamespace?: string;
+            relationship?: string;
+            contactId?: string;
+            email?: string;
+            userId?: string;
+            anonymousId?: string;
+            traits?: {
+                [key: string]: unknown;
+            };
+            relationshipProperties?: {
+                [key: string]: unknown;
+            };
+        };
+        CdpCollectAliasResponse: {
+            contactId: string;
+            previousId: string;
+            /** @enum {string} */
+            previousKind: "anonymous" | "external";
+            mergedContactIds: string[];
+            contact: {
+                contactId: string;
+                email: string | null;
+                firstName: string | null;
+                lastName: string | null;
+                timezone: string | null;
+                locale: string | null;
+                subscribed: boolean;
+                suppressed: boolean;
+                attributes: {
+                    [key: string]: unknown;
+                };
+                version: number;
+                createdAt: string;
+                updatedAt: string;
+            } | null;
+        };
+        CdpCollectAliasRequest: {
+            previousId: string;
+            /** @enum {string} */
+            previousKind?: "anonymous" | "external";
+            previousNamespace?: string;
+            contactId?: string;
+            email?: string;
+            userId?: string;
+            external?: {
+                namespace?: string;
+                value: string;
+            };
+            /** @enum {string} */
+            mergePolicy?: "strict_email" | "canonical_wins" | "no_merge";
+        };
+        CdpCollectBatchResponse: {
+            accepted: number;
+            rejected: number;
+            results: {
+                index: number;
+                /** @enum {string} */
+                type: "identify" | "track" | "group" | "alias";
+                ok: boolean;
+                data?: {
+                    [key: string]: unknown;
+                };
+                error?: {
+                    code: string;
+                    message: string;
+                };
+            }[];
+        };
+        CdpCollectBatchRequest: {
+            batch: ({
+                contactId?: string;
+                email?: string;
+                userId?: string;
+                external?: {
+                    namespace?: string;
+                    value: string;
+                };
+                anonymousId?: string;
+                anonymous?: {
+                    namespace?: string;
+                    value: string;
+                };
+                /** @enum {string} */
+                mergePolicy?: "strict_email" | "canonical_wins" | "no_merge";
+                createIfMissing?: boolean;
+                firstName?: string | null;
+                lastName?: string | null;
+                timezone?: string | null;
+                locale?: string | null;
+                subscribed?: boolean;
+                allowResubscribe?: boolean;
+                consent?: {
+                    /** @enum {string} */
+                    source: "api" | "app" | "form" | "import" | "integration";
+                    capturedAt: string;
+                    policyVersion?: string;
+                    evidence?: string;
+                } | null;
+                traits?: {
+                    [key: string]: unknown;
+                };
+                unsetTraits?: string[];
+                /** @enum {string} */
+                type: "identify";
+            } | {
+                event: string;
+                category?: string;
+                contactId?: string;
+                email?: string;
+                userId?: string;
+                external?: {
+                    namespace?: string;
+                    value: string;
+                };
+                anonymousId?: string;
+                createIfMissing?: boolean;
+                properties?: {
+                    [key: string]: unknown;
+                };
+                objectRefs?: {
+                    [key: string]: string;
+                };
+                timestamp?: string;
+                sentAt?: string;
+                messageId?: string;
+                autoRegister?: boolean;
+                /** @enum {string} */
+                type: "track";
+            } | {
+                objectType?: string;
+                groupId?: string;
+                recordId?: string;
+                sourceNamespace?: string;
+                relationship?: string;
+                contactId?: string;
+                email?: string;
+                userId?: string;
+                anonymousId?: string;
+                traits?: {
+                    [key: string]: unknown;
+                };
+                relationshipProperties?: {
+                    [key: string]: unknown;
+                };
+                /** @enum {string} */
+                type: "group";
+            } | {
+                previousId: string;
+                /** @enum {string} */
+                previousKind?: "anonymous" | "external";
+                previousNamespace?: string;
+                contactId?: string;
+                email?: string;
+                userId?: string;
+                external?: {
+                    namespace?: string;
+                    value: string;
+                };
+                /** @enum {string} */
+                mergePolicy?: "strict_email" | "canonical_wins" | "no_merge";
+                /** @enum {string} */
+                type: "alias";
+            })[];
+        };
+        CdpContactTimelineResponse: {
+            contactId: string;
+            contact: {
+                contactId: string;
+                email: string | null;
+                firstName: string | null;
+                lastName: string | null;
+                timezone: string | null;
+                locale: string | null;
+                subscribed: boolean;
+                suppressed: boolean;
+                attributes: {
+                    [key: string]: unknown;
+                };
+                version: number;
+                createdAt: string;
+                updatedAt: string;
+            };
+            recency: {
+                [key: string]: {
+                    lastAt: string | null;
+                    secondsSince: number | null;
+                };
+            };
+            events: {
+                [key: string]: unknown;
+            }[];
+        };
+        CdpContactsMergeResponse: {
+            contactId: string;
+            absorbedContactId: string;
+            merged: boolean;
+            aliasIds: string[];
+            contact: {
+                contactId: string;
+                email: string | null;
+                firstName: string | null;
+                lastName: string | null;
+                timezone: string | null;
+                locale: string | null;
+                subscribed: boolean;
+                suppressed: boolean;
+                attributes: {
+                    [key: string]: unknown;
+                };
+                version: number;
+                createdAt: string;
+                updatedAt: string;
+            } | null;
+        };
+        CdpContactsMergeRequest: {
+            source: {
+                contactId?: string;
+                email?: string;
+                userId?: string;
+                external?: {
+                    namespace?: string;
+                    value: string;
+                };
+                anonymousId?: string;
+                anonymous?: {
+                    namespace?: string;
+                    value: string;
+                };
+            };
+            target: {
+                contactId?: string;
+                email?: string;
+                userId?: string;
+                external?: {
+                    namespace?: string;
+                    value: string;
+                };
+                anonymousId?: string;
+                anonymous?: {
+                    namespace?: string;
+                    value: string;
+                };
+            };
+        };
+        CdpContactEraseResponse: {
+            contactId: string;
+            erased: boolean;
+            erasedContactIds: string[];
+            erasedEvents: number;
+        };
+        CdpObjectsListResponse: {
+            data: {
+                [key: string]: unknown;
+            }[];
+            pagination: {
+                limit: number;
+                cursor: string | null;
+                hasMore: boolean;
+            };
+        };
+        CdpObjectUpsertResponse: {
+            objectType: string;
+            recordId: string;
+            /** @enum {string} */
+            upsertResult: "created" | "updated";
+            version: number;
+            object: {
+                objectType: string;
+                recordId: string;
+                sourceNamespace: string | null;
+                sourceKey: string | null;
+                attributes: {
+                    [key: string]: unknown;
+                };
+                version: number;
+                createdAt: string;
+                updatedAt: string;
+            } | null;
+        };
+        CdpObjectUpsertRequest: {
+            recordId?: string;
+            sourceNamespace?: string;
+            sourceKey?: string;
+            attributes?: {
+                [key: string]: unknown;
+            };
+            unsetAttributes?: string[];
+            allowRestore?: boolean;
+        };
+        CdpObjectRecord: {
+            objectType: string;
+            recordId: string;
+            sourceNamespace: string | null;
+            sourceKey: string | null;
+            attributes: {
+                [key: string]: unknown;
+            };
+            version: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        CdpObjectDeleteResponse: {
+            recordId: string;
+            objectType: string;
+            deleted: boolean;
+        };
+        CdpRelationshipsListResponse: {
+            data: {
+                relationship: string;
+                fromType: string;
+                fromId: string;
+                toType: string;
+                toId: string;
+                properties: {
+                    [key: string]: unknown;
+                };
+                version: number;
+            }[];
+            pagination: {
+                limit: number;
+                cursor: string | null;
+                hasMore: boolean;
+            };
+        };
+        CdpRelationshipUpsertResponse: {
+            relationship: string;
+            fromType: string;
+            fromId: string;
+            toType: string;
+            toId: string;
+            upserted: boolean;
+        };
+        CdpRelationshipUpsertRequest: {
+            relationship: string;
+            fromType: string;
+            fromId: string;
+            toType: string;
+            toId: string;
+            properties?: {
+                [key: string]: unknown;
+            };
+            unsetProperties?: string[];
+        };
+        CdpRelationshipDeleteResponse: {
+            relationship: string;
+            fromId: string;
+            toId: string;
+            deleted: boolean;
+        };
+        CdpDataQueryResponse: {
+            result?: {
+                [key: string]: unknown;
+            };
+            explain?: {
+                [key: string]: unknown;
+            };
+            stats?: {
+                [key: string]: unknown;
+            };
+        };
+        CdpDataQueryRequest: {
+            query: components["schemas"]["CdpDataQuery"];
+            explain?: boolean;
+            dryRun?: boolean;
+            timeoutMs?: number;
+        };
+        CdpDataQuery: {
+            /** @enum {string} */
+            op: "find";
+            target: string;
+            search?: string;
+            /** @enum {string} */
+            searchMode?: "exact" | "fuzzy";
+            cohort?: components["schemas"]["CdpFilterNode"];
+            where?: components["schemas"]["CdpFilterNode"];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            select?: string[];
+            compute?: ({
+                as: string;
+                /** @enum {string} */
+                kind: "time_since_last_event";
+                eventKinds: string[];
+                /** @enum {string} */
+                engagement?: "countable" | "all";
+                /** @enum {string} */
+                unit: "seconds" | "minutes" | "hours" | "days";
+            } | {
+                as: string;
+                /** @enum {string} */
+                kind: "event_metric";
+                eventKinds: string[];
+                /** @enum {string} */
+                engagement?: "countable" | "all";
+                window: {
+                    /** @enum {string} */
+                    kind: "all_time";
+                } | {
+                    /** @enum {string} */
+                    kind: "last";
+                    amount: number;
+                    /** @enum {string} */
+                    unit: "minutes" | "hours" | "days" | "weeks";
+                } | {
+                    /** @enum {string} */
+                    kind: "between";
+                    from: string;
+                    to: string;
+                };
+                timePart?: {
+                    /** @enum {string} */
+                    part: "hour_of_day" | "day_of_week";
+                    timezone?: {
+                        /** @enum {string} */
+                        kind: "contact_or_brand";
+                        timezoneField?: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "brand";
+                    } | {
+                        /** @enum {string} */
+                        kind: "utc";
+                    } | {
+                        /** @enum {string} */
+                        kind: "iana";
+                        zone: string;
+                    };
+                    values: number[];
+                    negated?: boolean;
+                };
+                where?: components["schemas"]["CdpFieldPredicate"][];
+                metric: {
+                    /** @enum {string} */
+                    op: "count";
+                } | {
+                    /** @enum {string} */
+                    op: "count_distinct";
+                    field: string;
+                } | {
+                    /** @enum {string} */
+                    op: "sum" | "avg" | "min" | "max";
+                    field: string;
+                };
+            })[];
+            includeRelated?: {
+                as: string;
+                edge: string;
+                /** @enum {string} */
+                direction: "outgoing" | "incoming";
+                targetObject: string;
+                select?: string[];
+                limit?: number;
+            }[];
+            orderBy?: {
+                field: string;
+                /** @enum {string} */
+                dir: "asc" | "desc";
+            }[];
+            limit?: number;
+            offset?: number;
+            cursor?: string;
+            includeTotal?: boolean;
+        } | {
+            /** @enum {string} */
+            op: "count";
+            target: string;
+            search?: string;
+            /** @enum {string} */
+            searchMode?: "exact" | "fuzzy";
+            cohort?: components["schemas"]["CdpFilterNode"];
+            where?: components["schemas"]["CdpFilterNode"];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            breakdownBy?: string;
+        } | {
+            /** @enum {string} */
+            op: "aggregate";
+            from: string;
+            search?: string;
+            /** @enum {string} */
+            searchMode?: "exact" | "fuzzy";
+            cohort?: components["schemas"]["CdpFilterNode"];
+            where?: components["schemas"]["CdpFieldPredicate"][] | components["schemas"]["CdpFilterNode"];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            groupBy: ({
+                as: string;
+                /** @enum {string} */
+                kind: "field";
+                field: string;
+            } | {
+                as: string;
+                /** @enum {string} */
+                kind: "time_bucket";
+                field: string;
+                /** @enum {string} */
+                bucket: "5m" | "hour" | "day" | "week" | "month";
+                timezone?: {
+                    /** @enum {string} */
+                    kind: "contact_or_brand";
+                    timezoneField?: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "brand";
+                } | {
+                    /** @enum {string} */
+                    kind: "utc";
+                } | {
+                    /** @enum {string} */
+                    kind: "iana";
+                    zone: string;
+                };
+            } | {
+                as: string;
+                /** @enum {string} */
+                kind: "time_part";
+                field: string;
+                /** @enum {string} */
+                part: "hour_of_day" | "day_of_week";
+                timezone?: {
+                    /** @enum {string} */
+                    kind: "contact_or_brand";
+                    timezoneField?: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "brand";
+                } | {
+                    /** @enum {string} */
+                    kind: "utc";
+                } | {
+                    /** @enum {string} */
+                    kind: "iana";
+                    zone: string;
+                };
+            })[];
+            metrics: ({
+                as: string;
+                /** @enum {string} */
+                op: "count";
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "count_distinct" | "sum" | "avg" | "min" | "max";
+                field: string;
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "top_k";
+                field: string;
+                k: number;
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "quantile";
+                field: string;
+                quantile: number;
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "count_if";
+                where: components["schemas"]["CdpFieldPredicate"][];
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "sum_if" | "avg_if" | "count_distinct_if";
+                field: string;
+                where: components["schemas"]["CdpFieldPredicate"][];
+            } | {
+                as: string;
+                /** @enum {string} */
+                op: "ratio";
+                numerator: string;
+                denominator: string;
+            })[];
+            having?: {
+                field: string;
+                /** @enum {string} */
+                op: "gte" | "gt" | "lte" | "lt" | "eq" | "neq";
+                value: number;
+            }[];
+            orderBy?: {
+                field: string;
+                /** @enum {string} */
+                dir: "asc" | "desc";
+            }[];
+            limit?: number;
+            offset?: number;
+            fillMissing?: boolean;
+        } | {
+            /** @enum {string} */
+            op: "timeline";
+            target: string;
+            ref: {
+                /** @enum {string} */
+                kind: "id";
+                id: string;
+            } | {
+                /** @enum {string} */
+                kind: "email";
+                email: string;
+            } | {
+                /** @enum {string} */
+                kind: "source";
+                namespace: string;
+                key: string;
+            };
+            eventKinds?: string[];
+            window?: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            includeRecencyFor?: string[];
+            limit?: number;
+        };
+        CdpFilterNode: {
+            /** @enum {string} */
+            kind: "and" | "or";
+            children: components["schemas"]["CdpFilterNode"][];
+        } | {
+            /** @enum {string} */
+            kind: "not";
+            child: components["schemas"]["CdpFilterNode"];
+        } | {
+            /** @enum {string} */
+            kind: "attribute";
+            field: string;
+            /** @enum {string} */
+            op: "eq" | "neq" | "in" | "not_in" | "gt" | "gte" | "lt" | "lte" | "between" | "contains" | "not_contains" | "contains_any" | "not_contains_any" | "starts_with" | "ends_with" | "fuzzy" | "has" | "has_any" | "has_all" | "exists" | "not_exists" | "within_last" | "older_than";
+            value?: unknown;
+        } | {
+            /** @enum {string} */
+            kind: "audience";
+            audienceId: string;
+            negated?: boolean;
+        } | {
+            /** @enum {string} */
+            kind: "audience_membership";
+            /** @enum {string} */
+            op: "in_none" | "in_any";
+        } | {
+            /** @enum {string} */
+            kind: "event";
+            eventKinds: string[];
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            window: {
+                /** @enum {string} */
+                kind: "all_time";
+            } | {
+                /** @enum {string} */
+                kind: "last";
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            } | {
+                /** @enum {string} */
+                kind: "between";
+                from: string;
+                to: string;
+            };
+            timePart?: {
+                /** @enum {string} */
+                part: "hour_of_day" | "day_of_week";
+                timezone?: {
+                    /** @enum {string} */
+                    kind: "contact_or_brand";
+                    timezoneField?: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "brand";
+                } | {
+                    /** @enum {string} */
+                    kind: "utc";
+                } | {
+                    /** @enum {string} */
+                    kind: "iana";
+                    zone: string;
+                };
+                values: number[];
+                negated?: boolean;
+            };
+            where?: components["schemas"]["CdpFieldPredicate"][];
+            metric: {
+                /** @enum {string} */
+                op: "count";
+            } | {
+                /** @enum {string} */
+                op: "count_distinct";
+                field: string;
+            } | {
+                /** @enum {string} */
+                op: "sum" | "avg" | "min" | "max";
+                field: string;
+            };
+            having: {
+                /** @enum {string} */
+                op: "gte" | "gt" | "lte" | "lt" | "eq" | "neq";
+                value: number;
+            };
+        } | {
+            /** @enum {string} */
+            kind: "related";
+            edge: string;
+            /** @enum {string} */
+            direction: "outgoing" | "incoming";
+            targetObject: string;
+            where?: components["schemas"]["CdpFilterNode"];
+            edgeWhere?: components["schemas"]["CdpFieldPredicate"][];
+            count?: {
+                /** @enum {string} */
+                op: "gte" | "gt" | "lte" | "lt" | "eq" | "neq";
+                value: number;
+            };
+        } | {
+            /** @enum {string} */
+            kind: "time_part";
+            field: string;
+            /** @enum {string} */
+            part: "hour_of_day" | "day_of_week";
+            timezone?: {
+                /** @enum {string} */
+                kind: "contact_or_brand";
+                timezoneField?: string;
+            } | {
+                /** @enum {string} */
+                kind: "brand";
+            } | {
+                /** @enum {string} */
+                kind: "utc";
+            } | {
+                /** @enum {string} */
+                kind: "iana";
+                zone: string;
+            };
+            values: number[];
+            negated?: boolean;
+        };
+        CdpFieldPredicate: {
+            field: string;
+            /** @enum {string} */
+            op: "eq" | "neq" | "in" | "not_in" | "gt" | "gte" | "lt" | "lte" | "between" | "contains" | "not_contains" | "contains_any" | "not_contains_any" | "starts_with" | "ends_with" | "fuzzy" | "has" | "has_any" | "has_all" | "exists" | "not_exists" | "within_last" | "older_than";
+            value?: unknown;
+            negated?: boolean;
+        };
+        CdpDataQueryBatchResponse: {
+            succeeded: number;
+            failed: number;
+            results: {
+                index: number;
+                id?: string;
+                ok: boolean;
+                result?: {
+                    [key: string]: unknown;
+                };
+                explain?: {
+                    [key: string]: unknown;
+                };
+                stats?: {
+                    [key: string]: unknown;
+                };
+                error?: {
+                    code: string;
+                    message: string;
+                };
+            }[];
+        };
+        CdpDataQueryBatchRequest: {
+            queries: {
+                id?: string;
+                query: components["schemas"]["CdpDataQuery"];
+                explain?: boolean;
+                dryRun?: boolean;
+                timeoutMs?: number;
+            }[];
+        };
+        CdpDataFunnelResponse: {
+            steps: {
+                name: string;
+                eventKind: string;
+                eventKinds?: string[];
+                uniquePersons: number;
+                conversionRateFromPrevious: number;
+                conversionRateFromFirst: number;
+            }[];
+            overallConversionRate: number;
+            truncated?: boolean;
+        };
+        CdpDataFunnelRequest: {
+            steps: {
+                name: string;
+                eventKind?: string;
+                eventKinds?: string[];
+                /** @enum {string} */
+                engagement?: "countable" | "all";
+                where?: components["schemas"]["CdpFieldPredicate"][];
+            }[];
+            window?: components["schemas"]["CdpTimeWindow"];
+            /** @enum {string} */
+            engagement?: "countable" | "all";
+            cohort?: components["schemas"]["CdpFilterNode"];
+            maxConversionWindow?: {
+                amount: number;
+                /** @enum {string} */
+                unit: "minutes" | "hours" | "days" | "weeks";
+            };
+        };
+        CdpTimeWindow: {
+            /** @enum {string} */
+            kind: "all_time";
+        } | {
+            /** @enum {string} */
+            kind: "last";
+            amount: number;
+            /** @enum {string} */
+            unit: "minutes" | "hours" | "days" | "weeks";
+        } | {
+            /** @enum {string} */
+            kind: "between";
+            from: string;
+            to: string;
+        };
+        CdpDataSearchResponse: {
+            data: {
+                [key: string]: unknown;
+            }[];
+            pagination: {
+                limit: number;
+                cursor: string | null;
+                hasMore: boolean;
+            };
+            totalMatched: number;
+            warnings: string[];
+        };
+        CdpDataSearchRequest: {
+            target?: string;
+            query: string;
+            /** @enum {string} */
+            searchMode?: "fuzzy" | "exact";
+            select?: string[];
+            limit?: number;
+            cursor?: string;
+            includeTotal?: boolean;
+        };
+        CdpSchemaResponse: {
+            generation: number;
+            brandTimeZone: string;
+            objects: {
+                [key: string]: unknown;
+            }[];
+            edges: {
+                [key: string]: unknown;
+            }[];
+            audiences: {
+                [key: string]: unknown;
+            }[];
+            eventKinds: {
+                [key: string]: unknown;
+            }[];
+        };
+        CdpSchemaPatchRequest: {
+            expectedGeneration?: number;
+            brandTimeZone?: string;
+            upsertObjectTypes?: {
+                [key: string]: unknown;
+            }[];
+            upsertAttributes?: {
+                objectType: string;
+                attribute: {
+                    [key: string]: unknown;
+                };
+            }[];
+            removeAttributes?: {
+                objectType: string;
+                key: string;
+            }[];
+            upsertEdgeTypes?: {
+                [key: string]: unknown;
+            }[];
+            upsertEventTypes?: {
+                [key: string]: unknown;
+            }[];
+        };
         EmailsListResponse: {
             data: {
                 emailId: string;
@@ -3525,6 +4814,7 @@ export interface components {
         EmailGenerateRequest: {
             prompt: string;
             contentUrls?: string[];
+            imageUrls?: string[];
             referenceEmailId?: string;
             /**
              * @enum {string}
@@ -3669,6 +4959,7 @@ export interface components {
             prompt?: string;
             emailVersionId?: string;
             contentUrls?: string[];
+            imageUrls?: string[];
             title?: string;
             subjectLine?: string;
             /**
@@ -5622,7 +6913,7 @@ export interface components {
             title: string;
             description?: string;
             /** @enum {string} */
-            provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot";
+            provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot" | "attio" | "intercom" | "neon" | "klaviyo" | "calendly" | "airtable" | "mailchimp" | "square" | "linear" | "sentry" | "optimizely";
             providerEventKey?: string;
             brewEvent?: {
                 /**
@@ -5661,7 +6952,7 @@ export interface components {
             title: string;
             description?: string;
             /** @enum {string} */
-            provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot";
+            provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot" | "attio" | "intercom" | "neon" | "klaviyo" | "calendly" | "airtable" | "mailchimp" | "square" | "linear" | "sentry" | "optimizely";
             providerEventKey?: string;
             payloadSchema: {
                 /** @enum {string} */
@@ -5695,7 +6986,7 @@ export interface components {
                 title: string;
                 description?: string;
                 /** @enum {string} */
-                provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot";
+                provider: "brew_api" | "custom" | "brew_event" | "clerk" | "stytch" | "supabase" | "workos" | "stripe" | "shopify" | "revenuecat" | "framer" | "posthog" | "typeform" | "webflow" | "hubspot" | "attio" | "intercom" | "neon" | "klaviyo" | "calendly" | "airtable" | "mailchimp" | "square" | "linear" | "sentry" | "optimizely";
                 providerEventKey?: string;
                 brewEvent?: {
                     /**
@@ -5853,8 +7144,6 @@ export interface components {
             description?: string;
             exampleValue?: string | number | boolean;
             fallbackValue?: string | number | boolean;
-            /** @enum {string} */
-            pii?: "none" | "low" | "high";
             secret?: boolean;
             syncToContact?: boolean;
             enumValues?: string[];
@@ -5896,8 +7185,6 @@ export interface components {
             description?: string;
             exampleValue?: string | number | boolean;
             fallbackValue?: string | number | boolean;
-            /** @enum {string} */
-            pii?: "none" | "low" | "high";
             secret?: boolean;
             syncToContact?: boolean;
             enumValues?: string[];
@@ -7570,7 +8857,7 @@ export interface components {
         IntegrationsListResponse: {
             data: {
                 /** @enum {string} */
-                provider: "braze" | "brevo" | "clerk" | "customerio" | "figma" | "framer" | "slack" | "hubspot" | "typeform" | "klaviyo" | "iterable" | "postmark" | "onesignal" | "mailgun" | "sendgrid" | "mailjet" | "mailchimp" | "loops" | "stripe" | "stytch" | "supabase" | "workos" | "shopify" | "revenuecat" | "notion" | "posthog" | "webflow" | "campaignmonitor";
+                provider: "braze" | "brevo" | "clerk" | "customerio" | "figma" | "framer" | "slack" | "hubspot" | "typeform" | "klaviyo" | "iterable" | "postmark" | "onesignal" | "mailgun" | "sendgrid" | "mailjet" | "mailchimp" | "loops" | "stripe" | "stytch" | "supabase" | "workos" | "shopify" | "revenuecat" | "notion" | "posthog" | "webflow" | "campaignmonitor" | "attio" | "intercom" | "neon" | "calendly" | "airtable" | "square" | "linear" | "sentry" | "optimizely" | "bigquery" | "google_analytics";
                 name: string;
                 /** @enum {string} */
                 category: "data_in" | "data_out";
@@ -7735,7 +9022,7 @@ export interface components {
             data: {
                 notificationId: string;
                 /** @enum {string} */
-                type: "webhook_attention" | "chat_stream" | "import_job" | "brand_image_import" | "validation_job" | "email_sent" | "email_scheduled" | "preview_email" | "brand_extracted" | "domain_status" | "domain_score_run" | "api_key_created" | "email_send_failed" | "gradual_send_paused" | "gradual_send_completed" | "send_limit_reached" | "trial_ending" | "trial_expired" | "payment_failed" | "automation_pause_window_closed" | "job_schedule_paused" | "job_review_requested" | "job_review_expired" | "send_review_rejected" | "comment_mention" | "comment_reply" | "integration_attention";
+                type: "webhook_attention" | "chat_stream" | "import_job" | "brand_image_import" | "validation_job" | "email_sent" | "email_scheduled" | "preview_email" | "brand_extracted" | "domain_status" | "domain_score_run" | "domain_warmup_attention" | "domain_warmup_graduated" | "api_key_created" | "email_send_failed" | "gradual_send_paused" | "gradual_send_completed" | "send_limit_reached" | "trial_ending" | "trial_expired" | "payment_failed" | "automation_pause_window_closed" | "job_schedule_paused" | "job_review_requested" | "job_review_expired" | "send_review_rejected" | "comment_mention" | "comment_reply" | "integration_attention" | "insight_alert";
                 /** @enum {string} */
                 status: "uploading" | "preparing" | "processing" | "finalizing" | "streaming" | "background_finalizing" | "completed" | "partial" | "failed" | "interrupted" | "stopped" | "persistence_failed";
                 title: string;
@@ -9186,6 +10473,2371 @@ export interface operations {
                 };
             };
             413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    collectIdentify: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpCollectIdentifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpCollectIdentifyResponse"];
+                };
+            };
+            201: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contactId: string;
+                        /** @enum {string} */
+                        upsertResult: "created" | "updated" | "unchanged";
+                        mergedContactIds: string[];
+                        contact: {
+                            contactId: string;
+                            email: string | null;
+                            firstName: string | null;
+                            lastName: string | null;
+                            timezone: string | null;
+                            locale: string | null;
+                            subscribed: boolean;
+                            suppressed: boolean;
+                            attributes: {
+                                [key: string]: unknown;
+                            };
+                            version: number;
+                            createdAt: string;
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            422: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    collectTrack: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpCollectTrackRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpCollectTrackResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    collectGroup: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpCollectGroupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpCollectGroupResponse"];
+                };
+            };
+            201: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        objectType: string;
+                        recordId: string;
+                        contactId: string | null;
+                        relationship: string | null;
+                        created: boolean;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    collectAlias: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpCollectAliasRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpCollectAliasResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    collectBatch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpCollectBatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpCollectBatchResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getCdpContactTimeline: {
+        parameters: {
+            query?: {
+                eventKinds?: string;
+                engagement?: "countable" | "all";
+                includeRecencyFor?: string;
+                from?: string;
+                to?: string;
+                limit?: number;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                email: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpContactTimelineResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    mergeCdpContacts: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpContactsMergeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpContactsMergeResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    eraseCdpContact: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                email: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpContactEraseResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listCdpObjects: {
+        parameters: {
+            query?: {
+                search?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                objectType: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpObjectsListResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    upsertCdpObject: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                objectType: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpObjectUpsertRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpObjectUpsertResponse"];
+                };
+            };
+            201: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        objectType: string;
+                        recordId: string;
+                        /** @enum {string} */
+                        upsertResult: "created" | "updated";
+                        version: number;
+                        object: {
+                            objectType: string;
+                            recordId: string;
+                            sourceNamespace: string | null;
+                            sourceKey: string | null;
+                            attributes: {
+                                [key: string]: unknown;
+                            };
+                            version: number;
+                            createdAt: string;
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getCdpObject: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                objectType: string;
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpObjectRecord"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    deleteCdpObject: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path: {
+                objectType: string;
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpObjectDeleteResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listCdpRelationships: {
+        parameters: {
+            query?: {
+                relationship?: string;
+                fromType?: string;
+                fromId?: string;
+                toType?: string;
+                toId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpRelationshipsListResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    upsertCdpRelationship: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpRelationshipUpsertRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpRelationshipUpsertResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    deleteCdpRelationship: {
+        parameters: {
+            query: {
+                relationship: string;
+                fromType: string;
+                fromId: string;
+                toType: string;
+                toId: string;
+            };
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpRelationshipDeleteResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queryCdpData: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpDataQueryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpDataQueryResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queryCdpDataBatch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpDataQueryBatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpDataQueryBatchResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    queryCdpFunnel: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpDataFunnelRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpDataFunnelResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    searchCdpData: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpDataSearchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpDataSearchResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getCdpSchema: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdpSchemaResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            429: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            500: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    "x-request-id": string;
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patchCdpSchema: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Brand-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdpSchemaPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "x-request-id": string;
+                    "X-RateLimit-Limit": number;
+                    "X-RateLimit-Remaining": number;
+                    "X-RateLimit-Reset": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        generation: number;
+                        brandTimeZone: string;
+                        objects: {
+                            [key: string]: unknown;
+                        }[];
+                        edges: {
+                            [key: string]: unknown;
+                        }[];
+                        audiences: {
+                            [key: string]: unknown;
+                        }[];
+                        eventKinds: {
+                            [key: string]: unknown;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    "x-request-id": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            422: {
                 headers: {
                     "x-request-id": string;
                     [name: string]: unknown;
@@ -22314,7 +25966,7 @@ export interface operations {
     listNotifications: {
         parameters: {
             query?: {
-                type?: "webhook_attention" | "chat_stream" | "import_job" | "brand_image_import" | "validation_job" | "email_sent" | "email_scheduled" | "preview_email" | "brand_extracted" | "domain_status" | "domain_score_run" | "api_key_created" | "email_send_failed" | "gradual_send_paused" | "gradual_send_completed" | "send_limit_reached" | "trial_ending" | "trial_expired" | "payment_failed" | "automation_pause_window_closed" | "job_schedule_paused" | "job_review_requested" | "job_review_expired" | "send_review_rejected" | "comment_mention" | "comment_reply" | "integration_attention";
+                type?: "webhook_attention" | "chat_stream" | "import_job" | "brand_image_import" | "validation_job" | "email_sent" | "email_scheduled" | "preview_email" | "brand_extracted" | "domain_status" | "domain_score_run" | "domain_warmup_attention" | "domain_warmup_graduated" | "api_key_created" | "email_send_failed" | "gradual_send_paused" | "gradual_send_completed" | "send_limit_reached" | "trial_ending" | "trial_expired" | "payment_failed" | "automation_pause_window_closed" | "job_schedule_paused" | "job_review_requested" | "job_review_expired" | "send_review_rejected" | "comment_mention" | "comment_reply" | "integration_attention" | "insight_alert";
                 limit?: number;
                 cursor?: string;
             };
