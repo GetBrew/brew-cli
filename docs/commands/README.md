@@ -381,7 +381,7 @@ Start website inspection, signup or newsletter tracking (15 credits per new targ
 - `--name <name>` — Name for the submission
 
 ```bash
-brew-cli website-tracking create --url https://example.com --preset newsletter
+brew-cli website-tracking create --url "$SITE_URL" --preset newsletter
 ```
 
 ### brew-cli website-tracking list
