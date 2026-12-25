@@ -33,7 +33,7 @@ export const websiteTrackingCreateCommand = defineCommand({
     { flag: '--name <name>', summary: 'Name for the submission' },
   ],
   examples: [
-    'brew-cli website-tracking create --url https://example.com --preset newsletter',
+    'brew-cli website-tracking create --url "$SITE_URL" --preset newsletter',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
   run: cdpJsonRunner<Output, Input>({ route, inputOptions }),
