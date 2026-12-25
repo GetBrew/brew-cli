@@ -35,7 +35,7 @@ export const objectsUpsertCommand = defineCommand({
     { flag: '--source-key <key>', summary: 'External source key' },
   ],
   examples: [
-    'brew-cli objects upsert company --input \'{"recordId":"co_1","attributes":{"name":"Acme"}}\'',
+    'brew-cli objects upsert company --input \'{"recordId":"7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d","attributes":{"name":"Acme"}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
   run: cdpJsonRunner<Output, Input>({ route, inputOptions }),

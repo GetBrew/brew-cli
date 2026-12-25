@@ -17,7 +17,7 @@ import {
   LIMIT_FLAG,
 } from '../../lib/paginate'
 
-const COUNT_ONLY_KEYS = ['groupBy', 'bucket', 'timeZone'] as const
+const COUNT_ONLY_KEYS = ['groupBy', 'bucket'] as const
 
 export const analyticsEventsCommand = defineCommand({
   path: ['analytics', 'events'],
@@ -65,6 +65,11 @@ export const analyticsEventsCommand = defineCommand({
       limit: flagInt(flags.limit, '--limit'),
       cursor: flagString(flags.cursor),
     })
+    if (input.timeZone !== undefined) {
+      throw new CliUsageError(
+        '`timeZone` only applies to counts, and this CLI version counts in UTC only; drop it, or send it with `bucket` to `GET /v1/analytics/events` directly.'
+      )
+    }
     for (const key of COUNT_ONLY_KEYS) {
       if (input[key] !== undefined) {
         throw new CliUsageError(

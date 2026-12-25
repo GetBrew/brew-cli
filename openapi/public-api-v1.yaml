@@ -9416,6 +9416,8 @@ components:
         - EMAIL_VERSION_NOT_FOUND
         - EXPORT_PROVIDER_ERROR
         - EXPORT_UNSUPPORTED
+        - FIELD_DELETE_SCAN_INCOMPLETE
+        - FIELD_IN_USE
         - FIELD_NAME_AMBIGUOUS
         - FIELD_NAME_COLLISION
         - FIELD_NAME_INVALID
@@ -76028,13 +76030,13 @@ paths:
       description: |-
         Deletes a custom field and clears its value from every contact. The values cannot be recovered, and a field created later with the same name starts empty.
 
-        **Use when** a field and its values should go. To change a field's type, delete it, create it again with the new type and re-import the values. Check saved audiences first: afterwards a filter on the field sees no value, so `is_empty` and `not_exists` match every contact.
+        **Use when** a field and its values should go. To change a field's type, delete it, create it again with the new type and re-import the values. A field that a saved audience, a published automation, or an email design still uses is refused, so remove it there first.
 
         **Input** `fieldName` in the path.
 
         **Returns** `200` with `{ fieldName, deleted }`. A name with no custom field resolves `deleted: false` and clears nothing, so repeating the call is safe. The three legacy consent fields (`marketingConsentSource`, `marketingConsentCapturedAt`, `marketingConsentPolicyVersion`) lose only the definition: their values stay, because they still serve as consent evidence.
 
-        **Errors** `422 CORE_FIELD_IMMUTABLE` for a core column. `409 AUDIENCE_BUILD_ACTIVE` for the hidden field of an event-derived audience that is still building; retry once the build finishes. `400` for a name with a letter, digit or accent outside A-Z, a-z and 0-9 (`größe`), which is no field key: pass the key `listContactFields` returns.
+        **Errors** `422 CORE_FIELD_IMMUTABLE` for a core column. `409 AUDIENCE_BUILD_ACTIVE` for the hidden field of an event-derived audience that is still building; retry once the build finishes. `409 FIELD_IN_USE` when a saved audience, a published automation, or an email design uses the field; `message` names it. `409 FIELD_DELETE_SCAN_INCOMPLETE` when Brew could not check all of them. `400` for a name with a letter, digit or accent outside A-Z, a-z and 0-9 (`größe`), which is no field key: pass the key `listContactFields` returns.
 
         **See also** `listContactFields`, `getContactField`, `createContactField`.
       parameters:
@@ -76261,7 +76263,12 @@ paths:
                       suggestion: List the brands this credential can reach with GET /v1/brands.
                       docs: https://docs.brew.new/api-reference/api/errors
         "409":
-          description: "`AUDIENCE_BUILD_ACTIVE`: The audience is being built, so neither it nor the hidden field its build stamps can be changed, copied, or deleted yet."
+          description: |-
+            `AUDIENCE_BUILD_ACTIVE`: The audience is being built, so neither it nor the hidden field its build stamps can be changed, copied, or deleted yet.
+
+            `FIELD_DELETE_SCAN_INCOMPLETE`: Brew could not check every saved audience, published automation, and email design for the field, so it was not deleted.
+
+            `FIELD_IN_USE`: A saved audience, a published automation, or an email design uses the field, so it cannot be deleted; `message` names the first one found.
           headers:
             x-request-id:
               schema:
@@ -76283,6 +76290,24 @@ paths:
                       type: conflict
                       message: The audience is being built, so neither it nor the hidden field its build stamps can be changed, copied, or deleted yet.
                       suggestion: Wait for the build to finish (poll GET /v1/audiences/{audienceId}?include=build), then retry.
+                      docs: https://docs.brew.new/api-reference/api/errors
+                fieldDeleteScanIncomplete:
+                  summary: FIELD_DELETE_SCAN_INCOMPLETE
+                  value:
+                    error:
+                      code: FIELD_DELETE_SCAN_INCOMPLETE
+                      type: conflict
+                      message: Brew could not check every saved audience, published automation, and email design for the field, so it was not deleted.
+                      suggestion: "Wait a few minutes and retry the delete. If it is refused again, the workspace holds more audiences or automations than one check covers: remove the ones you no longer use first."
+                      docs: https://docs.brew.new/api-reference/api/errors
+                fieldInUse:
+                  summary: FIELD_IN_USE
+                  value:
+                    error:
+                      code: FIELD_IN_USE
+                      type: conflict
+                      message: A saved audience, a published automation, or an email design uses the field, so it cannot be deleted; `message` names the first one found.
+                      suggestion: Remove the field from the audience, automation, or design that `message` names, then retry the delete.
                       docs: https://docs.brew.new/api-reference/api/errors
         "422":
           description: "`CORE_FIELD_IMMUTABLE`: The field is a core contact column and cannot be created, changed, or deleted as a custom field."

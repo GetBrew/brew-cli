@@ -185,6 +185,16 @@ import { webhooksReplayCommand } from './commands/webhooks/replay'
 import { webhooksRotateSecretCommand } from './commands/webhooks/rotate-secret'
 import { webhooksTestCommand } from './commands/webhooks/test'
 import { webhooksUpdateCommand } from './commands/webhooks/update'
+import { websiteTrackingArtifactsCommand } from './commands/website-tracking/artifacts'
+import { websiteTrackingCancelCommand } from './commands/website-tracking/cancel'
+import { websiteTrackingCreateCommand } from './commands/website-tracking/create'
+import { websiteTrackingEmailsCommand } from './commands/website-tracking/emails'
+import { websiteTrackingGetCommand } from './commands/website-tracking/get'
+import { websiteTrackingInsightsCommand } from './commands/website-tracking/insights'
+import { websiteTrackingListCommand } from './commands/website-tracking/list'
+import { websiteTrackingRefreshInsightsCommand } from './commands/website-tracking/refresh-insights'
+import { websiteTrackingRetryCommand } from './commands/website-tracking/retry'
+import { websiteTrackingSetCollectionCommand } from './commands/website-tracking/set-collection'
 import { whoamiCommand } from './commands/whoami'
 import type { CommandSpec } from './lib/define-command'
 
@@ -199,6 +209,16 @@ export const ALL_COMMANDS: readonly CommandSpec[] = [
   webhooksAttemptsCommand,
   webhooksReplayCommand,
   webhooksTestCommand,
+  websiteTrackingCreateCommand,
+  websiteTrackingListCommand,
+  websiteTrackingGetCommand,
+  websiteTrackingArtifactsCommand,
+  websiteTrackingInsightsCommand,
+  websiteTrackingEmailsCommand,
+  websiteTrackingRetryCommand,
+  websiteTrackingCancelCommand,
+  websiteTrackingSetCollectionCommand,
+  websiteTrackingRefreshInsightsCommand,
 
   loginCommand,
   logoutCommand,

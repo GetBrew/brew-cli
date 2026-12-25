@@ -229,7 +229,6 @@ describe('analytics events', () => {
     ['groupBy', { from: '2026-10-15T00:00:00Z', groupBy: 'eventType' }],
     ['bucket', { eventType: 'delivered', bucket: 'day' }],
     ['groupBy', { groupBy: 'eventType', bucket: 'day' }],
-    ['timeZone', { eventType: 'delivered', timeZone: 'America/New_York' }],
   ])('refuses %s in --input and points at event-counts', async (key, body) => {
     for (const extra of [[], ['--all']]) {
       const result = await cli([
@@ -244,6 +243,25 @@ describe('analytics events', () => {
       expect(result.stderr).toContain('analytics event-counts')
     }
   })
+
+  it.each([
+    { eventType: 'delivered', timeZone: 'America/New_York' },
+    { bucket: 'day', timeZone: 'America/New_York' },
+  ])(
+    'refuses timeZone without pointing at a command that refuses it too',
+    async (body) => {
+      const result = await cli([
+        'analytics',
+        'events',
+        '--input',
+        JSON.stringify(body),
+      ])
+      expect(result.code).toBe(2)
+      expect(result.stderr).toContain('`timeZone`')
+      expect(result.stderr).toContain('GET /v1/analytics/events')
+      expect(result.stderr).not.toContain('analytics event-counts')
+    }
+  )
 })
 
 describe('analytics sends list', () => {

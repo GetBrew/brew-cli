@@ -30,7 +30,9 @@ export const objectsGetCommand = defineCommand({
     },
   ],
   flags: [],
-  examples: ['brew-cli objects get company co_1'],
+  examples: [
+    'brew-cli objects get company 7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d',
+  ],
   run: async ({ ctx, args }) => ({
     data: await rawRequest<Output>(ctx, {
       method: route.method,

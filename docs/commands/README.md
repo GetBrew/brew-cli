@@ -4,7 +4,7 @@ Official CLI for the Brew API. Manage email designs on Brew's creative marketing
 
 Generated from the command registry with `bun run docs:commands`.
 
-185 commands. Reads fetch data. Writes change it.
+195 commands. Reads fetch data. Writes change it.
 Check the operation's replay policy before retrying a write.
 Destructive commands prompt for confirmation on a TTY. Otherwise they
 exit with code 4 and return a JSON envelope with a `confirmCommand`.
@@ -35,6 +35,16 @@ Use `--yes` only after approval. `brew-cli emails send --test` skips confirmatio
 | `brew-cli webhooks attempts` | read | `GET /v1/webhooks/{webhookId}/events/{eventId}/attempts` | List HTTP delivery attempts for a webhook event |
 | `brew-cli webhooks replay` | destructive | `POST /v1/webhooks/{webhookId}/events/{eventId}/replay` | Replay a webhook event without resending the email |
 | `brew-cli webhooks test` | destructive | `POST /v1/webhooks/{webhookId}/test` | Send a synthetic webhook event to an endpoint |
+| `brew-cli website-tracking create` | write ($) | `POST /v1/website-tracking/runs` | Start website inspection, signup or newsletter tracking (15 credits per new target) |
+| `brew-cli website-tracking list` | read | `GET /v1/website-tracking/runs` | List website tracking runs, newest first |
+| `brew-cli website-tracking get` | read | `GET /v1/website-tracking/runs/{runId}` | Read one website tracking run |
+| `brew-cli website-tracking artifacts` | read | `GET /v1/website-tracking/runs/{runId}/artifacts` | List screenshots, recordings and DOM snapshots from a run |
+| `brew-cli website-tracking insights` | read | `GET /v1/website-tracking/runs/{runId}/insights` | Read the insights synthesized from a run |
+| `brew-cli website-tracking emails` | read | `GET /v1/website-tracking/runs/{runId}/emails` | List the emails a run has captured |
+| `brew-cli website-tracking retry` | write ($) | `POST /v1/website-tracking/runs/{runId}/retry` | Queue another attempt for a failed or cancelled run |
+| `brew-cli website-tracking cancel` | destructive | `POST /v1/website-tracking/runs/{runId}/cancel` | Cancel a queued or running website tracking run |
+| `brew-cli website-tracking set-collection` | destructive | `POST /v1/website-tracking/runs/{runId}/collection` | Resume, pause or permanently end email collection for a run |
+| `brew-cli website-tracking refresh-insights` | write ($) | `POST /v1/website-tracking/runs/{runId}/insights/refresh` | Synthesize fresh insights for a run (5 credits when dispatched) |
 | `brew-cli login` | write | — | Store an API key for this machine (validated against the API) |
 | `brew-cli logout` | write | — | Remove the stored API key from this machine |
 | `brew-cli whoami` | read | — | Show the resolved credential, brand, and API target |
@@ -355,6 +365,155 @@ Send a synthetic webhook event to an endpoint
 
 ```bash
 brew-cli webhooks test ep_example --input '{"type":"email.delivered"}' --yes
+```
+
+### brew-cli website-tracking create
+
+Start website inspection, signup or newsletter tracking (15 credits per new target)
+
+- Route: `POST /v1/website-tracking/runs`
+- Class: write
+- Can consume Brew credits
+- `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+- `--url <url>` — Website to track
+- `--preset <preset>` — newsletter | signup | platform_insights | public_audit (default platform_insights)
+- `--name <name>` — Name for the submission
+
+```bash
+brew-cli website-tracking create --url https://example.com --preset newsletter
+```
+
+### brew-cli website-tracking list
+
+List website tracking runs, newest first
+
+- Route: `GET /v1/website-tracking/runs`
+- Class: read
+- `--preset <preset>` — newsletter | signup | platform_insights | public_audit
+- `--outcome <outcome>` — pending | running | succeeded | failed | cancelled
+- `--collection-state <state>` — provisioned | active | paused | quarantined | ended
+- `--domain <domain>` — Only runs for this domain
+- `--limit <n>` — Page size, 1-100 (default 100)
+- `--cursor <cursor>` — Opaque pagination cursor from a previous page
+- `--all` — Follow the cursor and return every page as one result
+
+```bash
+brew-cli website-tracking list --outcome failed --limit 20
+```
+
+### brew-cli website-tracking get
+
+Read one website tracking run
+
+- Route: `GET /v1/website-tracking/runs/{runId}`
+- Class: read
+- Argument `runId` — Website tracking run ID
+- `--include <tokens>` — Comma-separated: artifacts, timeline, insights, opportunities, emails (default all)
+
+```bash
+brew-cli website-tracking get wtr_123 --include insights,emails
+```
+
+### brew-cli website-tracking artifacts
+
+List screenshots, recordings and DOM snapshots from a run
+
+- Route: `GET /v1/website-tracking/runs/{runId}/artifacts`
+- Class: read
+- Argument `runId` — Website tracking run ID
+- `--stage <stage>` — Only one capture stage (for example pricing, signup or onboarding)
+- `--kind <kind>` — screenshot | recording | dom_snapshot
+- `--limit <n>` — Page size, 1-100 (default 100)
+- `--cursor <cursor>` — Opaque pagination cursor from a previous page
+- `--all` — Follow the cursor and return every page as one result
+
+```bash
+brew-cli website-tracking artifacts wtr_123 --kind screenshot
+```
+
+### brew-cli website-tracking insights
+
+Read the insights synthesized from a run
+
+- Route: `GET /v1/website-tracking/runs/{runId}/insights`
+- Class: read
+- Argument `runId` — Website tracking run ID
+- `--snapshot-version <n>` — Read one insights version instead of the latest
+
+```bash
+brew-cli website-tracking insights wtr_123
+```
+
+### brew-cli website-tracking emails
+
+List the emails a run has captured
+
+- Route: `GET /v1/website-tracking/runs/{runId}/emails`
+- Class: read
+- Argument `runId` — Website tracking run ID
+- `--stage <stage>` — sequence | pre_validation | transactional
+- `--limit <n>` — Page size, 1-100 (default 100)
+- `--cursor <cursor>` — Opaque pagination cursor from a previous page
+- `--all` — Follow the cursor and return every page as one result
+
+```bash
+brew-cli website-tracking emails wtr_123 --stage sequence
+```
+
+### brew-cli website-tracking retry
+
+Queue another attempt for a failed or cancelled run
+
+- Route: `POST /v1/website-tracking/runs/{runId}/retry`
+- Class: write
+- Can consume Brew credits
+- Argument `runId` — Website tracking run ID
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli website-tracking retry wtr_123
+```
+
+### brew-cli website-tracking cancel
+
+Cancel a queued or running website tracking run
+
+- Route: `POST /v1/website-tracking/runs/{runId}/cancel`
+- Class: destructive
+- Argument `runId` — Website tracking run ID
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli website-tracking cancel wtr_123 --yes
+```
+
+### brew-cli website-tracking set-collection
+
+Resume, pause or permanently end email collection for a run
+
+- Route: `POST /v1/website-tracking/runs/{runId}/collection`
+- Class: destructive
+- Argument `runId` — Website tracking run ID
+- `--collection-state <state>` — active | paused | ended (ended is permanent)
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli website-tracking set-collection wtr_123 --collection-state paused
+```
+
+### brew-cli website-tracking refresh-insights
+
+Synthesize fresh insights for a run (5 credits when dispatched)
+
+- Route: `POST /v1/website-tracking/runs/{runId}/insights/refresh`
+- Class: write
+- Can consume Brew credits
+- Argument `runId` — Website tracking run ID
+- `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
+
+```bash
+brew-cli website-tracking refresh-insights wtr_123
 ```
 
 ### brew-cli login
@@ -852,7 +1011,7 @@ Create or update a custom object record
 - `--source-key <key>` — External source key
 
 ```bash
-brew-cli objects upsert company --input '{"recordId":"co_1","attributes":{"name":"Acme"}}'
+brew-cli objects upsert company --input '{"recordId":"7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d","attributes":{"name":"Acme"}}'
 ```
 
 ### brew-cli objects get
@@ -865,7 +1024,7 @@ Fetch a single custom object record
 - Argument `recordId` — Custom object record identifier
 
 ```bash
-brew-cli objects get company co_1
+brew-cli objects get company 7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d
 ```
 
 ### brew-cli objects delete
@@ -878,7 +1037,7 @@ Delete a custom object record
 - Argument `recordId` — Custom object record identifier
 
 ```bash
-brew-cli objects delete company co_1 --yes
+brew-cli objects delete company 7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d --yes
 ```
 
 ### brew-cli relationships list
@@ -898,7 +1057,7 @@ List relationship edges between contacts and custom objects
 
 ```bash
 brew-cli relationships list --relationship member_of
-brew-cli relationships list --from-type contact --from-id con_1 --all
+brew-cli relationships list --from-type contact --from-id a9546d0a-1f90-41f4-9290-760f5986b5f6 --all
 ```
 
 ### brew-cli relationships upsert
@@ -916,8 +1075,8 @@ Create or update a relationship edge between two records
 - `--to-id <id>` — Target record identifier
 
 ```bash
-brew-cli relationships upsert --relationship member_of --from-type contact --from-id con_1 --to-type company --to-id co_1
-brew-cli relationships upsert --input '{"relationship":"member_of","fromType":"contact","fromId":"con_1","toType":"company","toId":"co_1","properties":{"role":"owner"}}'
+brew-cli relationships upsert --relationship member_of --from-type contact --from-id a9546d0a-1f90-41f4-9290-760f5986b5f6 --to-type company --to-id 7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d
+brew-cli relationships upsert --input '{"relationship":"member_of","fromType":"contact","fromId":"a9546d0a-1f90-41f4-9290-760f5986b5f6","toType":"company","toId":"7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d","properties":{"role":"owner"}}'
 ```
 
 ### brew-cli relationships delete
@@ -933,7 +1092,7 @@ Delete a relationship edge between two records
 - `--to-id <id>` — Target record identifier
 
 ```bash
-brew-cli relationships delete --relationship member_of --from-type contact --from-id con_1 --to-type company --to-id co_1 --yes
+brew-cli relationships delete --relationship member_of --from-type contact --from-id a9546d0a-1f90-41f4-9290-760f5986b5f6 --to-type company --to-id 7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d --yes
 ```
 
 ### brew-cli query run
@@ -3355,13 +3514,3 @@ SDK methods intentionally without a dedicated command:
 
 Public API operations not yet available (tracked by the spec parity test):
 
-- `POST /v1/website-tracking/runs` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `GET /v1/website-tracking/runs` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `GET /v1/website-tracking/runs/{runId}` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `GET /v1/website-tracking/runs/{runId}/artifacts` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `GET /v1/website-tracking/runs/{runId}/insights` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `GET /v1/website-tracking/runs/{runId}/emails` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `POST /v1/website-tracking/runs/{runId}/retry` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `POST /v1/website-tracking/runs/{runId}/cancel` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `POST /v1/website-tracking/runs/{runId}/collection` — website tracking has no SDK resource yet; add its commands when the SDK ships one
-- `POST /v1/website-tracking/runs/{runId}/insights/refresh` — website tracking has no SDK resource yet; add its commands when the SDK ships one
