@@ -13407,6 +13407,7 @@ components:
                       - current_time_frozen
                       - element_dropped
                       - text_dropped
+                      - non_responsive_layout
                   location:
                     type: string
                     enum:
@@ -44082,6 +44083,8 @@ paths:
 
         **Returns** `201 { emailId, emailVersionId, html, previewImage?, assetReport, group, subjectLine? }`. Each source element with content that a design could not keep is listed once in `assetReport.warnings` as `{ code: "element_dropped", location: "markup", host: "<tag>" }`: inline `svg`, `math` and `canvas`, and `button`, `select`, `textarea` or table `caption` holding text are left out of the editable projection (the original source keeps them); `audio`, `video`, `iframe`, `object` and `embed` are removed from both, with `audio`/`video` fallback content kept. Email clients block SVG images, so an SVG image, hosted or inline (`data:image/svg+xml` in a `src` or `background` attribute or a CSS `url()`), becomes a hosted PNG: twice the pixel box its `<img>` sets (the SVG fitted as its `preserveAspectRatio` says), otherwise its own size so the layout holds. An inline one that will not render is removed (in JSX, its `src`) and listed as `element_dropped` with host `svg`; a hosted one that will not render, or whose URL has a `#` fragment, stays an SVG. Source words the editable design does not carry are named once as `{ code: "text_dropped", location: "markup", host: "<words>" }`; version 1 keeps the exact source. JSX clock reads are named as `{ code: "current_time_frozen", location: "module", host: "Date.now() (line 10)" }` (the first 20).
 
+        **Mobile safety** Rigid desktop-only HTML with fixed pixel widths and no responsive `@media` rules is flagged once as `{ code: "non_responsive_layout", location: "markup", host: "fixed-width-no-media" }`. Prefer fluid containers (`width: 100%; max-width: 600px`), `height: auto` on images, and run `auditEmail` before sending.
+
         **Errors** `400 INVALID_REQUEST` (naming the field in `param`) when `title`, `subjectLine` or `content` holds an unpaired surrogate (half of an emoji); `422 EMAIL_IMPORT_FAILED` when the markup cannot be compiled into a design or its editable model is over the size budget, with nothing persisted; `502 EMAIL_IMPORT_PERSISTENCE_FAILED` when the markup converted but the design could not be stored (nothing was created; the message carries the request id to give support); `404 EMAIL_GROUP_NOT_FOUND` for an unknown `groupId`; `413 PAYLOAD_TOO_LARGE` over the byte cap; `422 BRAND_NOT_READY` while the brand is still extracting.
 
         **See also** `generateEmail`, `importFigmaDesign`, `auditEmail`.
@@ -47148,7 +47151,7 @@ paths:
                 $ref: "#/components/schemas/EmailAuditResponse"
               example:
                 schemaVersion: 1
-                rulesetVersion: 2026-10-09.1
+                rulesetVersion: 2026-12-25.1
                 auditId: 00000000-0000-4000-8000-000000000001
                 contentHash: sha256:0000000000000000000000000000000000000000000000000000000000000000
                 auditedAt: '2026-08-23T00:00:00.000Z'

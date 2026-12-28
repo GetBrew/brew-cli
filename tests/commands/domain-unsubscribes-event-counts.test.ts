@@ -33,19 +33,80 @@ function env(): Record<string, string | undefined> {
 }
 
 describe('analytics event-counts', () => {
-  it('refuses timeZone instead of counting in UTC without saying so', async () => {
+  const filters = {
+    groupBy: ['eventType', 'link'],
+    from: '2026-09-01T00:00:00Z',
+    to: '2026-09-08T00:00:00Z',
+    eventType: 'clicked',
+    sendId: 'snd_1',
+    emailId: 'em_1',
+    recipient: '@clay.com,!ceo@clay.com',
+    includeMachineClicks: true,
+    limit: 5,
+  }
+
+  async function sentRequest(argv: readonly string[]) {
+    let sent: Request | undefined
+    server.use(
+      http.get(`${API}/v1/analytics/events`, ({ request }) => {
+        sent = request
+        return HttpResponse.json({
+          count: 9,
+          groups: [{ key: {}, bucket: '2026-09-01T00:00:00-04:00', count: 9 }],
+          otherCount: 0,
+          range: { from: 'a', to: 'b' },
+          truncated: false,
+        })
+      })
+    )
+    const result = await runCli(
+      ['--brand', 'brand_1', 'analytics', 'event-counts', ...argv],
+      { env: env(), extraCommands: EXTRA }
+    )
+    expect(result.stderr).toBe('')
+    expect(result.code).toBe(0)
+    if (sent === undefined) throw new Error('no request was sent')
+    return {
+      query: Object.fromEntries(new URL(sent.url).searchParams),
+      brand: sent.headers.get('x-brand-id'),
+      auth: sent.headers.get('authorization'),
+    }
+  }
+
+  it.each([
+    ['the flag', ['--bucket', 'day', '--time-zone', 'America/New_York']],
+    ['--input', ['--input', '{"bucket":"day","timeZone":"America/New_York"}']],
+  ])('counts days in the time zone from %s', async (_source, argv) => {
+    const { query } = await sentRequest(argv)
+    expect(query).toEqual({ bucket: 'day', timeZone: 'America/New_York' })
+  })
+
+  it('sends the same filters, brand and key with a time zone as without', async () => {
+    const argv = ['--bucket', 'day', '--input', JSON.stringify(filters)]
+    const utc = await sentRequest(argv)
+    const local = await sentRequest([...argv, '--time-zone', 'Asia/Tokyo'])
+    expect(utc.query.groupBy).toBe('eventType,link')
+    expect(utc.brand).toBe('brand_1')
+    expect(local).toEqual({
+      ...utc,
+      query: { ...utc.query, timeZone: 'Asia/Tokyo' },
+    })
+  })
+
+  it('refuses a time zone without --bucket, which the API would ignore', async () => {
     const result = await runCli(
       [
         'analytics',
         'event-counts',
-        '--input',
-        '{"bucket":"day","timeZone":"America/New_York"}',
+        '--group-by',
+        'eventType',
+        '--time-zone',
+        'America/New_York',
       ],
       { env: env(), extraCommands: EXTRA }
     )
     expect(result.code).toBe(2)
-    expect(result.stderr).toContain('`timeZone`')
-    expect(result.stderr).toContain('UTC')
+    expect(result.stderr).toContain('--bucket')
   })
 
   it('sends groupBy, bucket and the filters to the events read, never a page', async () => {

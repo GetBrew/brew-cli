@@ -2563,7 +2563,8 @@ Count email events per field and/or period (clicks per link, events per day, uns
 - Class: read
 - SDK: `brew.analytics.eventCounts(...)`
 - `--group-by <fields>` — One or two comma-separated fields: eventType, emailId, automationId, sendId, source, link, recipientDomain, unsubscribeReason, client, clientKind, device, os, country, timezone
-- `--bucket <period>` — Count per UTC day, week (Monday start) or month
+- `--bucket <period>` — Count per day, week (Monday start) or month, in UTC unless --time-zone is set
+- `--time-zone <tz>` — IANA time zone the --bucket periods start in, e.g. America/New_York
 - `--since <datetime>` — Window start (ISO-8601); default 7 days ago, or the whole send with --send-id
 - `--until <datetime>` — Window end (ISO-8601)
 - `--event-type <type>` — Only one email event type, spelled exactly (e.g. clicked, not click)
@@ -2575,6 +2576,7 @@ Count email events per field and/or period (clicks per link, events per day, uns
 ```bash
 brew-cli analytics event-counts --send-id snd_123 --event-type clicked --group-by link
 brew-cli analytics event-counts --group-by eventType --bucket day
+brew-cli analytics event-counts --bucket day --time-zone America/New_York
 brew-cli analytics event-counts --group-by unsubscribeReason --json
 ```
 
