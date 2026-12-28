@@ -1,13 +1,9 @@
-import type { operations } from '../../generated/openapi-types'
+import type { CollectAliasInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/collect/alias' } as const
-type Output =
-  operations['collectAlias']['responses'][200]['content']['application/json']
-type Input =
-  operations['collectAlias']['requestBody']['content']['application/json']
 
 const inputOptions = {
   stringKeys: ['previousId', 'userId', 'email'],
@@ -16,8 +12,7 @@ const inputOptions = {
 export const collectAliasCommand = defineCommand({
   path: ['collect', 'alias'],
   summary: 'Alias a previous anonymous or external identity onto a contact',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'collect.alias',
   route,
   commandClass: 'write',
   args: [],
@@ -36,5 +31,9 @@ export const collectAliasCommand = defineCommand({
     'brew-cli collect alias --input \'{"previousId":"anon_1","email":"jane@example.com"}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({ route, inputOptions }),
+  run: cdpJsonRunner({
+    inputOptions,
+    call: ({ client, input, options }) =>
+      client.collect.alias(asSdkInput<CollectAliasInput>(input), options),
+  }),
 })

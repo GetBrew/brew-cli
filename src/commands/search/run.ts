@@ -1,14 +1,10 @@
-import type { operations } from '../../generated/openapi-types'
+import type { SearchDataInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, INPUT_FLAG } from '../../lib/input'
 import { CURSOR_FLAG, LIMIT_FLAG } from '../../lib/paginate'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/search' } as const
-type Output =
-  operations['searchCdpData']['responses'][200]['content']['application/json']
-type Input =
-  operations['searchCdpData']['requestBody']['content']['application/json']
 
 const inputOptions = {
   stringKeys: ['query', 'target', 'searchMode', 'cursor'],
@@ -19,8 +15,7 @@ const inputOptions = {
 export const searchRunCommand = defineCommand({
   path: ['search', 'run'],
   summary: 'Run smart search across contacts and custom objects',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'search.run',
   route,
   commandClass: 'read',
   args: [],
@@ -44,9 +39,9 @@ export const searchRunCommand = defineCommand({
     'brew-cli search run --input \'{"query":"jane@example.com","searchMode":"exact","limit":10}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({
-    route,
+  run: cdpJsonRunner({
     inputOptions,
-    idempotency: 'none',
+    call: ({ client, input, options }) =>
+      client.search.run(asSdkInput<SearchDataInput>(input), options),
   }),
 })

@@ -1,14 +1,13 @@
-import type { CommandInvocation, HttpMethod } from '../../lib/define-command'
+import type { BrewClient } from '../../lib/client'
+import type { CommandInvocation } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
-  asSdkInput,
   flagInt,
   flagString,
   mergeInput,
   readJsonFlag,
   requestOptions,
 } from '../../lib/input'
-import { rawRequest } from '../../lib/raw-request'
 
 export type CdpInputOptions = {
   readonly stringKeys?: readonly string[]
@@ -39,15 +38,6 @@ function flagNonNegativeInt(
     throw new CliUsageError(`${flagName} must be a non-negative integer`)
   }
   return parsed
-}
-
-export function resolveRoutePath(
-  template: string,
-  args: Readonly<Record<string, string>>
-): string {
-  return template.replace(/\{(\w+)\}/g, (_match: string, key: string) =>
-    encodeURIComponent(args[key] ?? '')
-  )
 }
 
 export async function prepareCdpJsonInput(
@@ -82,25 +72,25 @@ export async function prepareCdpJsonInput(
   return mergeInput(await readJsonFlag(ctx, flags.input, '--input'), overrides)
 }
 
-export function cdpJsonRunner<Output, Input>(config: {
-  readonly route: {
-    readonly method: HttpMethod
-    readonly path: string
-  }
+export function cdpJsonRunner(config: {
   readonly inputOptions?: CdpInputOptions
-  readonly idempotency?: 'none'
+  readonly call: (request: {
+    readonly client: BrewClient
+    readonly args: CommandInvocation['args']
+    readonly input: Readonly<Record<string, unknown>>
+    readonly options: ReturnType<typeof requestOptions>
+  }) => Promise<unknown>
 }) {
   return async (invocation: CommandInvocation) => {
     const { ctx, args, flags } = invocation
     const input =
       invocation.input ??
       (await prepareCdpJsonInput(invocation, config.inputOptions))
-    const data = await rawRequest<Output>(ctx, {
-      method: config.route.method,
-      path: resolveRoutePath(config.route.path, args),
-      body: asSdkInput<Input>(input),
-      ...(config.idempotency ? { idempotency: config.idempotency } : {}),
-      ...requestOptions(flags),
+    const data = await config.call({
+      client: ctx.client(),
+      args,
+      input,
+      options: requestOptions(flags),
     })
     return { data }
   }

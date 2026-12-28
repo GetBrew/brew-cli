@@ -1,13 +1,9 @@
-import type { operations } from '../../generated/openapi-types'
+import type { PatchSchemaInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'PATCH', path: '/v1/schema' } as const
-type Output =
-  operations['patchCdpSchema']['responses'][200]['content']['application/json']
-type Input =
-  operations['patchCdpSchema']['requestBody']['content']['application/json']
 
 const inputOptions = {
   stringKeys: ['brandTimeZone'],
@@ -19,8 +15,7 @@ const inputOptions = {
 export const schemaPatchCommand = defineCommand({
   path: ['schema', 'patch'],
   summary: 'Patch the brand CDP schema catalog',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'schema.patch',
   route,
   commandClass: 'write',
   args: [],
@@ -40,5 +35,9 @@ export const schemaPatchCommand = defineCommand({
     'brew-cli schema patch --input \'{"expectedGeneration":1,"upsertObjectTypes":[{"key":"company","label":"Company"}]}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({ route, inputOptions }),
+  run: cdpJsonRunner({
+    inputOptions,
+    call: ({ client, input, options }) =>
+      client.schema.patch(asSdkInput<PatchSchemaInput>(input), options),
+  }),
 })

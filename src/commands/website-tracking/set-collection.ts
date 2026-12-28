@@ -1,31 +1,22 @@
-import type { operations } from '../../generated/openapi-types'
+import type { SetWebsiteTrackingCollectionInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import { flagString, IDEMPOTENCY_FLAG, requestOptions } from '../../lib/input'
-import { rawRequest } from '../../lib/raw-request'
-import { resolveRoutePath } from '../cdp/request'
 import { RUN_ID_ARG } from './request'
 
 const route = {
   method: 'POST',
   path: '/v1/website-tracking/runs/{runId}/collection',
 } as const
-type Output =
-  operations['setWebsiteTrackingCollection']['responses'][200]['content']['application/json']
-type Input =
-  operations['setWebsiteTrackingCollection']['requestBody']['content']['application/json']
 
-const COLLECTION_STATES: ReadonlyArray<Input['collectionState']> = [
-  'active',
-  'paused',
-  'ended',
-]
+const COLLECTION_STATES: ReadonlyArray<
+  SetWebsiteTrackingCollectionInput['collectionState']
+> = ['active', 'paused', 'ended']
 
 export const websiteTrackingSetCollectionCommand = defineCommand({
   path: ['website-tracking', 'set-collection'],
   summary: 'Resume, pause or permanently end email collection for a run',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'websiteTracking.setCollection',
   route,
   commandClass: 'destructive',
   args: [RUN_ID_ARG],
@@ -53,14 +44,13 @@ export const websiteTrackingSetCollectionCommand = defineCommand({
         '--collection-state must be active, paused or ended.'
       )
     }
-    const body: Input = { collectionState }
     return {
-      data: await rawRequest<Output>(ctx, {
-        method: route.method,
-        path: resolveRoutePath(route.path, args),
-        body,
-        ...requestOptions(flags),
-      }),
+      data: await ctx
+        .client()
+        .websiteTracking.setCollection(
+          { runId: args.runId ?? '', collectionState },
+          requestOptions(flags)
+        ),
     }
   },
 })

@@ -1,13 +1,9 @@
-import type { operations } from '../../generated/openapi-types'
+import type { UpsertRelationshipInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/relationships' } as const
-type Output =
-  operations['upsertCdpRelationship']['responses'][200]['content']['application/json']
-type Input =
-  operations['upsertCdpRelationship']['requestBody']['content']['application/json']
 
 const inputOptions = {
   stringKeys: ['relationship', 'fromType', 'fromId', 'toType', 'toId'],
@@ -16,8 +12,7 @@ const inputOptions = {
 export const relationshipsUpsertCommand = defineCommand({
   path: ['relationships', 'upsert'],
   summary: 'Create or update a relationship edge between two records',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'relationships.upsert',
   route,
   commandClass: 'write',
   args: [],
@@ -35,5 +30,12 @@ export const relationshipsUpsertCommand = defineCommand({
     'brew-cli relationships upsert --input \'{"relationship":"member_of","fromType":"contact","fromId":"a9546d0a-1f90-41f4-9290-760f5986b5f6","toType":"company","toId":"7b0c4c1e-6d1f-4a53-9d0e-0c5f5a1b2c3d","properties":{"role":"owner"}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({ route, inputOptions }),
+  run: cdpJsonRunner({
+    inputOptions,
+    call: ({ client, input, options }) =>
+      client.relationships.upsert(
+        asSdkInput<UpsertRelationshipInput>(input),
+        options
+      ),
+  }),
 })

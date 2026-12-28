@@ -1,13 +1,9 @@
-import type { operations } from '../../generated/openapi-types'
+import type { CollectTrackInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/collect/track' } as const
-type Output =
-  operations['collectTrack']['responses'][202]['content']['application/json']
-type Input =
-  operations['collectTrack']['requestBody']['content']['application/json']
 
 const inputOptions = {
   stringKeys: ['event', 'email', 'userId', 'anonymousId'],
@@ -16,8 +12,7 @@ const inputOptions = {
 export const collectTrackCommand = defineCommand({
   path: ['collect', 'track'],
   summary: 'Track a CDP event for a contact',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'collect.track',
   route,
   commandClass: 'write',
   args: [],
@@ -34,5 +29,9 @@ export const collectTrackCommand = defineCommand({
     'brew-cli collect track --input \'{"event":"checkout_completed","email":"jane@example.com","properties":{"total":99}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({ route, inputOptions }),
+  run: cdpJsonRunner({
+    inputOptions,
+    call: ({ client, input, options }) =>
+      client.collect.track(asSdkInput<CollectTrackInput>(input), options),
+  }),
 })

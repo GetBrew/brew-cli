@@ -1,22 +1,17 @@
-import type { operations } from '../../generated/openapi-types'
+import type { GetWebsiteTrackingRunInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { flagString } from '../../lib/input'
-import { rawRequest } from '../../lib/raw-request'
-import { resolveRoutePath } from '../cdp/request'
+import { asSdkInput, flagString } from '../../lib/input'
 import { RUN_ID_ARG } from './request'
 
 const route = {
   method: 'GET',
   path: '/v1/website-tracking/runs/{runId}',
 } as const
-type Output =
-  operations['getWebsiteTrackingRun']['responses'][200]['content']['application/json']
 
 export const websiteTrackingGetCommand = defineCommand({
   path: ['website-tracking', 'get'],
   summary: 'Read one website tracking run',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'websiteTracking.getRun',
   route,
   commandClass: 'read',
   args: [RUN_ID_ARG],
@@ -28,12 +23,12 @@ export const websiteTrackingGetCommand = defineCommand({
     },
   ],
   examples: ['brew-cli website-tracking get wtr_123 --include insights,emails'],
-  run: async ({ ctx, args, flags }) => {
-    const data = await rawRequest<Output>(ctx, {
-      method: route.method,
-      path: resolveRoutePath(route.path, args),
-      query: { include: flagString(flags.include) },
-    })
-    return { data }
-  },
+  run: async ({ ctx, args, flags }) => ({
+    data: await ctx.client().websiteTracking.getRun(
+      asSdkInput<GetWebsiteTrackingRunInput>({
+        runId: args.runId,
+        include: flagString(flags.include),
+      })
+    ),
+  }),
 })

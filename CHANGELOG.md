@@ -1,13 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.20.0
 
-Integration events, image import and animation require SDK methods added
-after 13.4.0. Follow the [SDK source dependency gate](./RELEASING.md#sdk-source-dependency-gate)
-before publishing the CLI.
+Uses `@brew.new/sdk` 14.0.0.
 
 ### Added
 
+- Customer data commands: `collect identify|track|group|alias|batch`,
+  `objects list|get|upsert|delete`, `relationships list|upsert|delete`,
+  `query run|batch|funnel`, `search run`, `schema get|patch` and
+  `contacts timeline|merge|erase`. `contacts merge` and `contacts erase`
+  cannot be undone; they and the `delete` commands ask first.
 - `website-tracking` starts and reads website tracking runs: `create`, `list`,
   `get`, `artifacts`, `insights`, `emails`, `retry`, `cancel`,
   `set-collection` and `refresh-insights`. `create` costs 15 credits per new
@@ -37,8 +40,7 @@ before publishing the CLI.
   command waits 1 to 6 minutes; the same image converted again within three
   weeks returns in seconds with the same design. `conversion` in the result
   is `layers` (flat credit price) or `model` (the fallback recreation,
-  metered by model usage). Needs an SDK release exposing
-  `emails.importImage`.
+  metered by model usage).
 - Live integration events (GetBrew/brew-v2#2411): the events a brand's
   connected live sources send, such as a PostHog project's own events or the
   Stripe and Shopify app catalogs. All three commands need the
@@ -64,8 +66,7 @@ before publishing the CLI.
   manage brand-scoped email webhooks (GetBrew/brew-v2#2398). `create` and
   `update` take `--endpoint`, `--events` (comma-separated) and
   `--description`, or `--input` JSON. `delete`, `rotate-secret`, `test` and
-  `replay` ask for confirmation (`--yes` skips it). The commands use raw
-  transport until the SDK's `webhooks` resource is published.
+  `replay` ask for confirmation (`--yes` skips it).
 
 ### Changed
 

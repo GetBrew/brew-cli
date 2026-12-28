@@ -1,13 +1,9 @@
-import type { operations } from '../../generated/openapi-types'
+import type { CollectGroupInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/collect/group' } as const
-type Output =
-  operations['collectGroup']['responses'][200]['content']['application/json']
-type Input =
-  operations['collectGroup']['requestBody']['content']['application/json']
 
 const inputOptions = {
   stringKeys: ['groupId', 'objectType', 'email', 'userId', 'anonymousId'],
@@ -16,8 +12,7 @@ const inputOptions = {
 export const collectGroupCommand = defineCommand({
   path: ['collect', 'group'],
   summary: 'Associate a contact with a custom object group',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'collect.group',
   route,
   commandClass: 'write',
   args: [],
@@ -35,5 +30,9 @@ export const collectGroupCommand = defineCommand({
     'brew-cli collect group --input \'{"groupId":"co_1","objectType":"company","email":"jane@example.com","traits":{"name":"Acme"}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({ route, inputOptions }),
+  run: cdpJsonRunner({
+    inputOptions,
+    call: ({ client, input, options }) =>
+      client.collect.group(asSdkInput<CollectGroupInput>(input), options),
+  }),
 })

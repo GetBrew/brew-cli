@@ -1,20 +1,14 @@
-import type { operations } from '../../generated/openapi-types'
 import { defineCommand } from '../../lib/define-command'
-import { rawRequest } from '../../lib/raw-request'
-import { resolveRoutePath } from '../cdp/request'
 
 const route = {
   method: 'DELETE',
   path: '/v1/objects/{objectType}/{recordId}',
 } as const
-type Output =
-  operations['deleteCdpObject']['responses'][200]['content']['application/json']
 
 export const objectsDeleteCommand = defineCommand({
   path: ['objects', 'delete'],
   summary: 'Delete a custom object record',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'objects.delete',
   route,
   commandClass: 'destructive',
   args: [
@@ -36,9 +30,9 @@ export const objectsDeleteCommand = defineCommand({
   confirmSummary: ({ args }) =>
     `Delete ${args.objectType ?? 'object'} record ${args.recordId ?? ''}.`,
   run: async ({ ctx, args }) => ({
-    data: await rawRequest<Output>(ctx, {
-      method: route.method,
-      path: resolveRoutePath(route.path, args),
+    data: await ctx.client().objects.delete({
+      objectType: args.objectType ?? '',
+      recordId: args.recordId ?? '',
     }),
   }),
 })

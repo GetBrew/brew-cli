@@ -1,10 +1,7 @@
-import type { CommandInvocation, HttpMethod } from '../../lib/define-command'
+import type { BrewClient } from '../../lib/client'
+import type { CommandInvocation } from '../../lib/define-command'
 import { flagInt, flagString, requestOptions } from '../../lib/input'
 import { collectAll } from '../../lib/paginate'
-import { rawRequest } from '../../lib/raw-request'
-import { resolveRoutePath } from '../cdp/request'
-
-type TrackingRoute = { readonly method: HttpMethod; readonly path: string }
 
 type TrackingPage<Key extends string> = {
   readonly [K in Key]: ReadonlyArray<unknown>
@@ -16,11 +13,11 @@ export const RUN_ID_ARG = {
   isRequired: true,
 } as const
 
-export function trackingListRunner<
-  Key extends string,
-  Output extends TrackingPage<Key>,
->(config: {
-  readonly route: TrackingRoute
+export function trackingListRunner<Key extends string>(config: {
+  readonly call: (
+    client: BrewClient,
+    input: Readonly<Record<string, unknown>>
+  ) => Promise<TrackingPage<Key>>
   readonly rowsKey: Key
   readonly filters: readonly string[]
 }) {
@@ -31,14 +28,11 @@ export function trackingListRunner<
       config.filters.map((key) => [key, flagString(flags[key])])
     )
     const fetchPage = (pageCursor: string | undefined) =>
-      rawRequest<Output>(ctx, {
-        method: config.route.method,
-        path: resolveRoutePath(config.route.path, args),
-        query: {
-          ...filters,
-          limit: limit === undefined ? undefined : String(limit),
-          cursor: pageCursor,
-        },
+      config.call(ctx.client(), {
+        ...args,
+        ...filters,
+        limit,
+        cursor: pageCursor,
       })
     if (flags.all !== true) {
       return { data: await fetchPage(cursor) }
@@ -58,12 +52,18 @@ export function trackingListRunner<
   }
 }
 
-export function trackingActionRunner<Output>(route: TrackingRoute) {
+export function trackingActionRunner(
+  call: (
+    client: BrewClient,
+    input: { readonly runId: string },
+    options: ReturnType<typeof requestOptions>
+  ) => Promise<unknown>
+) {
   return async ({ ctx, args, flags }: CommandInvocation) => ({
-    data: await rawRequest<Output>(ctx, {
-      method: route.method,
-      path: resolveRoutePath(route.path, args),
-      ...requestOptions(flags),
-    }),
+    data: await call(
+      ctx.client(),
+      { runId: args.runId ?? '' },
+      requestOptions(flags)
+    ),
   })
 }

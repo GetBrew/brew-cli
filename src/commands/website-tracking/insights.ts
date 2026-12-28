@@ -1,22 +1,17 @@
-import type { operations } from '../../generated/openapi-types'
+import type { GetWebsiteTrackingInsightsInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { flagInt } from '../../lib/input'
-import { rawRequest } from '../../lib/raw-request'
-import { resolveRoutePath } from '../cdp/request'
+import { asSdkInput, flagInt } from '../../lib/input'
 import { RUN_ID_ARG } from './request'
 
 const route = {
   method: 'GET',
   path: '/v1/website-tracking/runs/{runId}/insights',
 } as const
-type Output =
-  operations['getWebsiteTrackingInsights']['responses'][200]['content']['application/json']
 
 export const websiteTrackingInsightsCommand = defineCommand({
   path: ['website-tracking', 'insights'],
   summary: 'Read the insights synthesized from a run',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'websiteTracking.getInsights',
   route,
   commandClass: 'read',
   args: [RUN_ID_ARG],
@@ -27,13 +22,12 @@ export const websiteTrackingInsightsCommand = defineCommand({
     },
   ],
   examples: ['brew-cli website-tracking insights wtr_123'],
-  run: async ({ ctx, args, flags }) => {
-    const version = flagInt(flags.snapshotVersion, '--snapshot-version')
-    const data = await rawRequest<Output>(ctx, {
-      method: route.method,
-      path: resolveRoutePath(route.path, args),
-      query: { version: version === undefined ? undefined : String(version) },
-    })
-    return { data }
-  },
+  run: async ({ ctx, args, flags }) => ({
+    data: await ctx.client().websiteTracking.getInsights(
+      asSdkInput<GetWebsiteTrackingInsightsInput>({
+        runId: args.runId,
+        version: flagInt(flags.snapshotVersion, '--snapshot-version'),
+      })
+    ),
+  }),
 })

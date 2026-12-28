@@ -1,19 +1,14 @@
-import type { operations } from '../../generated/openapi-types'
+import type { CollectBatchInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/collect/batch' } as const
-type Output =
-  operations['collectBatch']['responses'][200]['content']['application/json']
-type Input =
-  operations['collectBatch']['requestBody']['content']['application/json']
 
 export const collectBatchCommand = defineCommand({
   path: ['collect', 'batch'],
   summary: 'Ingest a batch of identify, track, group, and alias CDP calls',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'collect.batch',
   route,
   commandClass: 'write',
   args: [],
@@ -22,5 +17,8 @@ export const collectBatchCommand = defineCommand({
     'brew-cli collect batch --input \'{"batch":[{"type":"track","event":"page_viewed","email":"jane@example.com"}]}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation),
-  run: cdpJsonRunner<Output, Input>({ route }),
+  run: cdpJsonRunner({
+    call: ({ client, input, options }) =>
+      client.collect.batch(asSdkInput<CollectBatchInput>(input), options),
+  }),
 })
