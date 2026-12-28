@@ -229,6 +229,7 @@ List webhook endpoints for the selected brand
 
 - Route: `GET /v1/webhooks`
 - Class: read
+- SDK: `brew.webhooks.list(...)`
 - `--limit <n>` — Page size, 1-100 (default 100)
 - `--cursor <cursor>` — Opaque pagination cursor from a previous page
 
@@ -242,6 +243,7 @@ Create a webhook endpoint for the selected brand
 
 - Route: `POST /v1/webhooks`
 - Class: write
+- SDK: `brew.webhooks.create(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 - `--endpoint <url>` — Public HTTPS endpoint URL
@@ -259,6 +261,7 @@ Get a webhook endpoint without revealing its signing secret
 
 - Route: `GET /v1/webhooks/{webhookId}`
 - Class: read
+- SDK: `brew.webhooks.get(...)`
 - Argument `webhookId` — Webhook endpoint ID
 
 ```bash
@@ -271,6 +274,7 @@ Update a webhook endpoint or its event subscriptions
 
 - Route: `PATCH /v1/webhooks/{webhookId}`
 - Class: write
+- SDK: `brew.webhooks.update(...)`
 - Argument `webhookId` — Webhook endpoint ID
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--endpoint <url>` — Public HTTPS endpoint URL
@@ -288,6 +292,7 @@ Delete a webhook endpoint and stop future deliveries
 
 - Route: `DELETE /v1/webhooks/{webhookId}`
 - Class: destructive
+- SDK: `brew.webhooks.delete(...)`
 - Argument `webhookId` — Webhook endpoint ID
 
 ```bash
@@ -300,6 +305,7 @@ Rotate the signing secret for a webhook endpoint
 
 - Route: `POST /v1/webhooks/{webhookId}/rotate-secret`
 - Class: destructive
+- SDK: `brew.webhooks.rotateSecret(...)`
 - Argument `webhookId` — Webhook endpoint ID
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
@@ -314,6 +320,7 @@ List delivery history and payloads for a webhook endpoint
 
 - Route: `GET /v1/webhooks/{webhookId}/events`
 - Class: read
+- SDK: `brew.webhooks.events(...)`
 - Argument `webhookId` — Webhook endpoint ID
 - `--limit <n>` — Page size, 1-100 (default 100)
 - `--cursor <cursor>` — Opaque pagination cursor from a previous page
@@ -328,6 +335,7 @@ List HTTP delivery attempts for a webhook event
 
 - Route: `GET /v1/webhooks/{webhookId}/events/{eventId}/attempts`
 - Class: read
+- SDK: `brew.webhooks.attempts(...)`
 - Argument `webhookId` — Webhook endpoint ID
 - Argument `eventId` — Webhook delivery event ID
 - `--limit <n>` — Page size, 1-100 (default 100)
@@ -343,6 +351,7 @@ Replay a webhook event without resending the email
 
 - Route: `POST /v1/webhooks/{webhookId}/events/{eventId}/replay`
 - Class: destructive
+- SDK: `brew.webhooks.replay(...)`
 - Argument `webhookId` — Webhook endpoint ID
 - Argument `eventId` — Webhook delivery event ID
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
@@ -358,6 +367,7 @@ Send a synthetic webhook event to an endpoint
 
 - Route: `POST /v1/webhooks/{webhookId}/test`
 - Class: destructive
+- SDK: `brew.webhooks.test(...)`
 - Argument `webhookId` — Webhook endpoint ID
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
@@ -374,6 +384,7 @@ Start website inspection, signup or newsletter tracking (15 credits per new targ
 - Route: `POST /v1/website-tracking/runs`
 - Class: write
 - Can consume Brew credits
+- SDK: `brew.websiteTracking.createRun(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 - `--url <url>` — Website to track
@@ -390,6 +401,7 @@ List website tracking runs, newest first
 
 - Route: `GET /v1/website-tracking/runs`
 - Class: read
+- SDK: `brew.websiteTracking.listRuns(...)`
 - `--preset <preset>` — newsletter | signup | platform_insights | public_audit
 - `--outcome <outcome>` — pending | running | succeeded | failed | cancelled
 - `--collection-state <state>` — provisioned | active | paused | quarantined | ended
@@ -408,6 +420,7 @@ Read one website tracking run
 
 - Route: `GET /v1/website-tracking/runs/{runId}`
 - Class: read
+- SDK: `brew.websiteTracking.getRun(...)`
 - Argument `runId` — Website tracking run ID
 - `--include <tokens>` — Comma-separated: artifacts, timeline, insights, opportunities, emails (default all)
 
@@ -421,6 +434,7 @@ List screenshots, recordings and DOM snapshots from a run
 
 - Route: `GET /v1/website-tracking/runs/{runId}/artifacts`
 - Class: read
+- SDK: `brew.websiteTracking.listArtifacts(...)`
 - Argument `runId` — Website tracking run ID
 - `--stage <stage>` — Only one capture stage (for example pricing, signup or onboarding)
 - `--kind <kind>` — screenshot | recording | dom_snapshot
@@ -438,6 +452,7 @@ Read the insights synthesized from a run
 
 - Route: `GET /v1/website-tracking/runs/{runId}/insights`
 - Class: read
+- SDK: `brew.websiteTracking.getInsights(...)`
 - Argument `runId` — Website tracking run ID
 - `--snapshot-version <n>` — Read one insights version instead of the latest
 
@@ -451,6 +466,7 @@ List the emails a run has captured
 
 - Route: `GET /v1/website-tracking/runs/{runId}/emails`
 - Class: read
+- SDK: `brew.websiteTracking.listEmails(...)`
 - Argument `runId` — Website tracking run ID
 - `--stage <stage>` — sequence | pre_validation | transactional
 - `--limit <n>` — Page size, 1-100 (default 100)
@@ -468,6 +484,7 @@ Queue another attempt for a failed or cancelled run
 - Route: `POST /v1/website-tracking/runs/{runId}/retry`
 - Class: write
 - Can consume Brew credits
+- SDK: `brew.websiteTracking.retryRun(...)`
 - Argument `runId` — Website tracking run ID
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
@@ -481,6 +498,7 @@ Cancel a queued or running website tracking run
 
 - Route: `POST /v1/website-tracking/runs/{runId}/cancel`
 - Class: destructive
+- SDK: `brew.websiteTracking.cancelRun(...)`
 - Argument `runId` — Website tracking run ID
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
@@ -494,6 +512,7 @@ Resume, pause or permanently end email collection for a run
 
 - Route: `POST /v1/website-tracking/runs/{runId}/collection`
 - Class: destructive
+- SDK: `brew.websiteTracking.setCollection(...)`
 - Argument `runId` — Website tracking run ID
 - `--collection-state <state>` — active | paused | ended (ended is permanent)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
@@ -509,6 +528,7 @@ Synthesize fresh insights for a run (5 credits when dispatched)
 - Route: `POST /v1/website-tracking/runs/{runId}/insights/refresh`
 - Class: write
 - Can consume Brew credits
+- SDK: `brew.websiteTracking.refreshInsights(...)`
 - Argument `runId` — Website tracking run ID
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
@@ -790,6 +810,7 @@ Read a contact profile with chronological CDP events and recency
 
 - Route: `GET /v1/contacts/{email}/timeline`
 - Class: read
+- SDK: `brew.contacts.timeline(...)`
 - Argument `email` — Contact email address
 - `--event-kinds <kinds>` — Comma-separated event kinds to filter
 - `--engagement <mode>` — Engagement filter: countable | all
@@ -809,6 +830,7 @@ Merge a source contact into a target contact
 
 - Route: `POST /v1/contacts/merge`
 - Class: destructive
+- SDK: `brew.contacts.merge(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
@@ -822,6 +844,7 @@ Permanently erase a contact and redact their CDP history
 
 - Route: `POST /v1/contacts/{email}/erase`
 - Class: destructive
+- SDK: `brew.contacts.erase(...)`
 - Argument `email` — Email address of the contact to erase
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
@@ -902,6 +925,7 @@ Identify a contact and update their profile traits
 
 - Route: `POST /v1/collect/identify`
 - Class: write
+- SDK: `brew.collect.identify(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 - `--email <email>` — Contact email address
@@ -919,6 +943,7 @@ Track a CDP event for a contact
 
 - Route: `POST /v1/collect/track`
 - Class: write
+- SDK: `brew.collect.track(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 - `--event <name>` — Event name
@@ -937,6 +962,7 @@ Associate a contact with a custom object group
 
 - Route: `POST /v1/collect/group`
 - Class: write
+- SDK: `brew.collect.group(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 - `--group-id <id>` — Group record identifier
@@ -956,6 +982,7 @@ Alias a previous anonymous or external identity onto a contact
 
 - Route: `POST /v1/collect/alias`
 - Class: write
+- SDK: `brew.collect.alias(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 - `--previous-id <id>` — Previous anonymous or external ID
@@ -973,6 +1000,7 @@ Ingest a batch of identify, track, group, and alias CDP calls
 
 - Route: `POST /v1/collect/batch`
 - Class: write
+- SDK: `brew.collect.batch(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 
@@ -986,6 +1014,7 @@ List custom object records for an object type
 
 - Route: `GET /v1/objects/{objectType}`
 - Class: read
+- SDK: `brew.objects.list(...)`
 - Argument `objectType` — Custom object type key (for example company or subscription)
 - `--search <query>` — Optional text search filter
 - `--limit <n>` — Page size, 1-100 (default 100)
@@ -1003,6 +1032,7 @@ Create or update a custom object record
 
 - Route: `POST /v1/objects/{objectType}`
 - Class: write
+- SDK: `brew.objects.upsert(...)`
 - Argument `objectType` — Custom object type key (for example company)
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
@@ -1020,6 +1050,7 @@ Fetch a single custom object record
 
 - Route: `GET /v1/objects/{objectType}/{recordId}`
 - Class: read
+- SDK: `brew.objects.get(...)`
 - Argument `objectType` — Custom object type key
 - Argument `recordId` — Custom object record identifier
 
@@ -1033,6 +1064,7 @@ Delete a custom object record
 
 - Route: `DELETE /v1/objects/{objectType}/{recordId}`
 - Class: destructive
+- SDK: `brew.objects.delete(...)`
 - Argument `objectType` — Custom object type key
 - Argument `recordId` — Custom object record identifier
 
@@ -1046,6 +1078,7 @@ List relationship edges between contacts and custom objects
 
 - Route: `GET /v1/relationships`
 - Class: read
+- SDK: `brew.relationships.list(...)`
 - `--relationship <name>` — Relationship type key
 - `--from-type <type>` — Source object type
 - `--from-id <id>` — Source record identifier
@@ -1066,6 +1099,7 @@ Create or update a relationship edge between two records
 
 - Route: `POST /v1/relationships`
 - Class: write
+- SDK: `brew.relationships.upsert(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--idempotency-key <key>` — Idempotency-Key for safe retries (auto-generated otherwise)
 - `--relationship <name>` — Relationship type key
@@ -1085,6 +1119,7 @@ Delete a relationship edge between two records
 
 - Route: `DELETE /v1/relationships`
 - Class: destructive
+- SDK: `brew.relationships.delete(...)`
 - `--relationship <name>` — Relationship type key
 - `--from-type <type>` — Source object type
 - `--from-id <id>` — Source record identifier
@@ -1101,6 +1136,7 @@ Execute a structured CDP query
 
 - Route: `POST /v1/query`
 - Class: read
+- SDK: `brew.query.run(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--explain` — Include query execution plan metadata
 - `--dry-run` — Compile and validate without executing
@@ -1115,6 +1151,7 @@ Execute a batch of structured CDP queries
 
 - Route: `POST /v1/query/batch`
 - Class: read
+- SDK: `brew.query.batch(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
@@ -1127,6 +1164,7 @@ Run a multi-step CDP conversion funnel query
 
 - Route: `POST /v1/query/funnel`
 - Class: read
+- SDK: `brew.query.funnel(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 
 ```bash
@@ -1139,6 +1177,7 @@ Run smart search across contacts and custom objects
 
 - Route: `POST /v1/search`
 - Class: read
+- SDK: `brew.search.run(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--query <text>` — Search text or smart query
 - `--target <type>` — Target entity type (default contact)
@@ -1158,6 +1197,7 @@ Read the brand CDP schema catalog
 
 - Route: `GET /v1/schema`
 - Class: read
+- SDK: `brew.schema.get(...)`
 
 ```bash
 brew-cli schema get
@@ -1169,6 +1209,7 @@ Patch the brand CDP schema catalog
 
 - Route: `PATCH /v1/schema`
 - Class: write
+- SDK: `brew.schema.patch(...)`
 - `--input <json>` — Full JSON request body, or - to read stdin (flags override it)
 - `--expected-generation <n>` — Expected schema generation for optimistic concurrency
 - `--brand-time-zone <tz>` — IANA brand timezone identifier (for example America/New_York)
@@ -3492,16 +3533,6 @@ brew-cli api GET /v1/llms.txt
 
 SDK methods intentionally without a dedicated command:
 
-- `webhooks.attempts` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.create` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.delete` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.events` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.get` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.list` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.replay` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.rotateSecret` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.test` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
-- `webhooks.update` — the `webhooks` commands send raw requests (they predate the SDK resource); bind them when the CLI moves to a released SDK
 - `webhooks.verify` — local signature check for webhook receivers; the CLI does not receive webhooks
 - `contacts.searchAll` — auto-pager covered by `contacts search --all`
 - `analytics.eventsAll` — auto-pager covered by `analytics events --all`

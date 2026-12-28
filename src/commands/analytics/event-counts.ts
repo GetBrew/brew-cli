@@ -10,7 +10,6 @@ import {
   readJsonFlag,
 } from '../../lib/input'
 import { renderTable } from '../../lib/output'
-import { rawRequest } from '../../lib/raw-request'
 
 const REFUSED_KEYS: Readonly<Record<string, string>> = {
   cursor: 'A grouped count is not paged; drop `cursor`.',
@@ -18,14 +17,12 @@ const REFUSED_KEYS: Readonly<Record<string, string>> = {
     '`groupBy` and `bucket` count email events and do not combine with `automationRunId`.',
 }
 
-const route = { method: 'GET', path: '/v1/analytics/events' } as const
-
 export const analyticsEventCountsCommand = defineCommand({
   path: ['analytics', 'event-counts'],
   summary:
     'Count email events per field and/or period (clicks per link, events per day, unsubscribe reasons)',
   sdkMethod: 'analytics.eventCounts',
-  route,
+  route: { method: 'GET', path: '/v1/analytics/events' },
   commandClass: 'read',
   flags: [
     {
@@ -97,21 +94,14 @@ export const analyticsEventCountsCommand = defineCommand({
       }
     }
     const { limit: _pageSize, ...counted } = input
-    const query = {
-      ...counted,
-      ...(counted.groupBy === undefined
-        ? {}
-        : { groupBy: toFieldList(counted.groupBy) }),
-    }
-    const body: EventCounts =
-      input.timeZone === undefined
-        ? await ctx
-            .client()
-            .analytics.eventCounts(asSdkInput<EventCountsInput>(query))
-        : await rawRequest<EventCounts>(ctx, {
-            ...route,
-            query: toQueryStrings(query),
-          })
+    const body: EventCounts = await ctx.client().analytics.eventCounts(
+      asSdkInput<EventCountsInput>({
+        ...counted,
+        ...(counted.groupBy === undefined
+          ? {}
+          : { groupBy: toFieldList(counted.groupBy) }),
+      })
+    )
     return { data: body, human: renderCounts(body) }
   },
 })
@@ -124,17 +114,6 @@ function toFieldList(value: unknown): unknown {
     .split(',')
     .map((field) => field.trim())
     .filter((field) => field !== '')
-}
-
-function toQueryStrings(
-  input: Readonly<Record<string, unknown>>
-): Readonly<Record<string, string | undefined>> {
-  return Object.fromEntries(
-    Object.entries(input).map(([key, value]) => [
-      key,
-      value === undefined ? undefined : String(value),
-    ])
-  )
 }
 
 type EventCounts = components['schemas']['EventsBreakdownResponse']

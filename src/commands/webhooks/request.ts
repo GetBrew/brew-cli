@@ -1,13 +1,13 @@
-import type { CommandInvocation, HttpMethod } from '../../lib/define-command'
+import type { BrewClient } from '../../lib/client'
+import type { CommandInvocation } from '../../lib/define-command'
 import { CliUsageError } from '../../lib/errors'
 import {
-  asSdkInput,
+  flagInt,
   flagString,
   mergeInput,
   readJsonFlag,
   requestOptions,
 } from '../../lib/input'
-import { rawRequest } from '../../lib/raw-request'
 
 export const WEBHOOK_ENDPOINT_FLAGS = [
   { flag: '--endpoint <url>', summary: 'Public HTTPS endpoint URL' },
@@ -47,31 +47,30 @@ export async function prepareWebhookInput({ ctx, flags }: CommandInvocation) {
   return input
 }
 
-export function webhookRunner<Output, Input = never>(route: {
-  readonly method: HttpMethod
-  readonly path: string
-}) {
+export function webhookRunner(
+  call: (request: {
+    readonly client: BrewClient
+    readonly args: CommandInvocation['args']
+    readonly input: Readonly<Record<string, unknown>>
+    readonly page: {
+      readonly limit: number | undefined
+      readonly cursor: string | undefined
+    }
+    readonly options: ReturnType<typeof requestOptions>
+  }) => Promise<unknown>
+) {
   return async (invocation: CommandInvocation) => {
     const { ctx, args, flags } = invocation
-    const path = route.path.replace(
-      /\{(\w+)\}/g,
-      (_match: string, key: string) => encodeURIComponent(args[key] ?? '')
-    )
     const input = invocation.input ?? (await prepareWebhookInput(invocation))
-    const isBody = route.method === 'POST' || route.method === 'PATCH'
-    const data = await rawRequest<Output>(ctx, {
-      method: route.method,
-      path,
-      ...(isBody ? { body: asSdkInput<Input>(input) } : {}),
-      ...(route.method === 'GET'
-        ? {
-            query: {
-              limit: flagString(flags.limit),
-              cursor: flagString(flags.cursor),
-            },
-          }
-        : {}),
-      ...requestOptions(flags),
+    const data = await call({
+      client: ctx.client(),
+      args,
+      input,
+      page: {
+        limit: flagInt(flags.limit, '--limit'),
+        cursor: flagString(flags.cursor),
+      },
+      options: requestOptions(flags),
     })
     return { data }
   }

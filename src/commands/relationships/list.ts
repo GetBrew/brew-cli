@@ -1,23 +1,19 @@
-import type { operations } from '../../generated/openapi-types'
+import type { ListRelationshipsInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { flagInt, flagString } from '../../lib/input'
+import { asSdkInput, flagInt, flagString } from '../../lib/input'
 import {
   ALL_FLAG,
   CURSOR_FLAG,
   collectAll,
   LIMIT_FLAG,
 } from '../../lib/paginate'
-import { rawRequest } from '../../lib/raw-request'
 
 const route = { method: 'GET', path: '/v1/relationships' } as const
-type Output =
-  operations['listCdpRelationships']['responses'][200]['content']['application/json']
 
 export const relationshipsListCommand = defineCommand({
   path: ['relationships', 'list'],
   summary: 'List relationship edges between contacts and custom objects',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'relationships.list',
   route,
   commandClass: 'read',
   args: [],
@@ -36,25 +32,21 @@ export const relationshipsListCommand = defineCommand({
     'brew-cli relationships list --from-type contact --from-id a9546d0a-1f90-41f4-9290-760f5986b5f6 --all',
   ],
   run: async ({ ctx, flags }) => {
-    const limit = flagInt(flags.limit, '--limit')
     const cursor = flagString(flags.cursor)
-    const baseQuery = {
+    const base = {
       relationship: flagString(flags.relationship),
       fromType: flagString(flags.fromType),
       fromId: flagString(flags.fromId),
       toType: flagString(flags.toType),
       toId: flagString(flags.toId),
-      limit: limit === undefined ? undefined : String(limit),
+      limit: flagInt(flags.limit, '--limit'),
     }
     const fetchPage = (pageCursor: string | undefined) =>
-      rawRequest<Output>(ctx, {
-        method: route.method,
-        path: route.path,
-        query: {
-          ...baseQuery,
-          cursor: pageCursor,
-        },
-      })
+      ctx
+        .client()
+        .relationships.list(
+          asSdkInput<ListRelationshipsInput>({ ...base, cursor: pageCursor })
+        )
     if (flags.all === true) {
       const rows = await collectAll(ctx, fetchPage, { cursor })
       return {

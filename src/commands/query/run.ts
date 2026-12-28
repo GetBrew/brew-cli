@@ -1,13 +1,9 @@
-import type { operations } from '../../generated/openapi-types'
+import type { QueryDataInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/query' } as const
-type Output =
-  operations['queryCdpData']['responses'][200]['content']['application/json']
-type Input =
-  operations['queryCdpData']['requestBody']['content']['application/json']
 
 const inputOptions = {
   boolKeys: ['explain', 'dryRun'],
@@ -16,8 +12,7 @@ const inputOptions = {
 export const queryRunCommand = defineCommand({
   path: ['query', 'run'],
   summary: 'Execute a structured CDP query',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'query.run',
   route,
   commandClass: 'read',
   args: [],
@@ -30,9 +25,9 @@ export const queryRunCommand = defineCommand({
     'brew-cli query run --input \'{"query":{"op":"count","target":"person"}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({
-    route,
+  run: cdpJsonRunner({
     inputOptions,
-    idempotency: 'none',
+    call: ({ client, input, options }) =>
+      client.query.run(asSdkInput<QueryDataInput>(input), options),
   }),
 })

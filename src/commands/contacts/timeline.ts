@@ -1,18 +1,13 @@
-import type { operations } from '../../generated/openapi-types'
+import type { GetContactTimelineInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { flagInt, flagString } from '../../lib/input'
-import { rawRequest } from '../../lib/raw-request'
-import { resolveRoutePath } from '../cdp/request'
+import { asSdkInput, flagInt, flagString } from '../../lib/input'
 
 const route = { method: 'GET', path: '/v1/contacts/{email}/timeline' } as const
-type Output =
-  operations['getCdpContactTimeline']['responses'][200]['content']['application/json']
 
 export const contactsTimelineCommand = defineCommand({
   path: ['contacts', 'timeline'],
   summary: 'Read a contact profile with chronological CDP events and recency',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'contacts.timeline',
   route,
   commandClass: 'read',
   args: [
@@ -52,20 +47,17 @@ export const contactsTimelineCommand = defineCommand({
     'brew-cli contacts timeline jane@example.com',
     'brew-cli contacts timeline jane@example.com --event-kinds purchase,email_opened --limit 25',
   ],
-  run: async ({ ctx, args, flags }) => {
-    const limit = flagInt(flags.limit, '--limit')
-    const data = await rawRequest<Output>(ctx, {
-      method: route.method,
-      path: resolveRoutePath(route.path, args),
-      query: {
+  run: async ({ ctx, args, flags }) => ({
+    data: await ctx.client().contacts.timeline(
+      asSdkInput<GetContactTimelineInput>({
+        email: args.email,
         eventKinds: flagString(flags.eventKinds),
         engagement: flagString(flags.engagement),
         includeRecencyFor: flagString(flags.includeRecencyFor),
         from: flagString(flags.from),
         to: flagString(flags.to),
-        limit: limit === undefined ? undefined : String(limit),
-      },
-    })
-    return { data }
-  },
+        limit: flagInt(flags.limit, '--limit'),
+      })
+    ),
+  }),
 })

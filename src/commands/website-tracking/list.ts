@@ -1,17 +1,15 @@
-import type { operations } from '../../generated/openapi-types'
+import type { ListWebsiteTrackingRunsInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
+import { asSdkInput } from '../../lib/input'
 import { ALL_FLAG, CURSOR_FLAG, LIMIT_FLAG } from '../../lib/paginate'
 import { trackingListRunner } from './request'
 
 const route = { method: 'GET', path: '/v1/website-tracking/runs' } as const
-type Output =
-  operations['listWebsiteTrackingRuns']['responses'][200]['content']['application/json']
 
 export const websiteTrackingListCommand = defineCommand({
   path: ['website-tracking', 'list'],
   summary: 'List website tracking runs, newest first',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'websiteTracking.listRuns',
   route,
   commandClass: 'read',
   args: [],
@@ -34,8 +32,11 @@ export const websiteTrackingListCommand = defineCommand({
     ALL_FLAG,
   ],
   examples: ['brew-cli website-tracking list --outcome failed --limit 20'],
-  run: trackingListRunner<'runs', Output>({
-    route,
+  run: trackingListRunner({
+    call: (client, input) =>
+      client.websiteTracking.listRuns(
+        asSdkInput<ListWebsiteTrackingRunsInput>(input)
+      ),
     rowsKey: 'runs',
     filters: ['preset', 'outcome', 'collectionState', 'domain'],
   }),

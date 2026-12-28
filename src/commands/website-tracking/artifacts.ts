@@ -1,5 +1,6 @@
-import type { operations } from '../../generated/openapi-types'
+import type { ListWebsiteTrackingArtifactsInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
+import { asSdkInput } from '../../lib/input'
 import { ALL_FLAG, CURSOR_FLAG, LIMIT_FLAG } from '../../lib/paginate'
 import { RUN_ID_ARG, trackingListRunner } from './request'
 
@@ -7,14 +8,11 @@ const route = {
   method: 'GET',
   path: '/v1/website-tracking/runs/{runId}/artifacts',
 } as const
-type Output =
-  operations['listWebsiteTrackingArtifacts']['responses'][200]['content']['application/json']
 
 export const websiteTrackingArtifactsCommand = defineCommand({
   path: ['website-tracking', 'artifacts'],
   summary: 'List screenshots, recordings and DOM snapshots from a run',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'websiteTracking.listArtifacts',
   route,
   commandClass: 'read',
   args: [RUN_ID_ARG],
@@ -30,8 +28,11 @@ export const websiteTrackingArtifactsCommand = defineCommand({
     ALL_FLAG,
   ],
   examples: ['brew-cli website-tracking artifacts wtr_123 --kind screenshot'],
-  run: trackingListRunner<'artifacts', Output>({
-    route,
+  run: trackingListRunner({
+    call: (client, input) =>
+      client.websiteTracking.listArtifacts(
+        asSdkInput<ListWebsiteTrackingArtifactsInput>(input)
+      ),
     rowsKey: 'artifacts',
     filters: ['stage', 'kind'],
   }),

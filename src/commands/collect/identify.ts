@@ -1,13 +1,9 @@
-import type { operations } from '../../generated/openapi-types'
+import type { CollectIdentifyInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/collect/identify' } as const
-type Output =
-  operations['collectIdentify']['responses'][200]['content']['application/json']
-type Input =
-  operations['collectIdentify']['requestBody']['content']['application/json']
 
 const inputOptions = {
   stringKeys: ['email', 'userId', 'anonymousId'],
@@ -16,8 +12,7 @@ const inputOptions = {
 export const collectIdentifyCommand = defineCommand({
   path: ['collect', 'identify'],
   summary: 'Identify a contact and update their profile traits',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'collect.identify',
   route,
   commandClass: 'write',
   args: [],
@@ -33,5 +28,9 @@ export const collectIdentifyCommand = defineCommand({
     'brew-cli collect identify --input \'{"email":"jane@example.com","traits":{"plan":"pro"}}\'',
   ],
   prepareInput: (invocation) => prepareCdpJsonInput(invocation, inputOptions),
-  run: cdpJsonRunner<Output, Input>({ route, inputOptions }),
+  run: cdpJsonRunner({
+    inputOptions,
+    call: ({ client, input, options }) =>
+      client.collect.identify(asSdkInput<CollectIdentifyInput>(input), options),
+  }),
 })

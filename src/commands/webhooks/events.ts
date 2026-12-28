@@ -1,5 +1,6 @@
-import type { operations } from '../../generated/openapi-types'
+import type { WebhookEventsInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
+import { asSdkInput } from '../../lib/input'
 import { CURSOR_FLAG, LIMIT_FLAG } from '../../lib/paginate'
 import { webhookRunner } from './request'
 
@@ -7,14 +8,11 @@ const route = {
   method: 'GET',
   path: '/v1/webhooks/{webhookId}/events',
 } as const
-type Output =
-  operations['listWebhookEvents']['responses'][200]['content']['application/json']
 
 export const webhooksEventsCommand = defineCommand({
   path: ['webhooks', 'events'],
   summary: 'List delivery history and payloads for a webhook endpoint',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'webhooks.events',
   route,
   commandClass: 'read',
   args: [
@@ -22,5 +20,9 @@ export const webhooksEventsCommand = defineCommand({
   ],
   flags: [LIMIT_FLAG, CURSOR_FLAG],
   examples: ['brew-cli webhooks events ep_example'],
-  run: webhookRunner<Output>(route),
+  run: webhookRunner(({ client, args, page }) =>
+    client.webhooks.events(
+      asSdkInput<WebhookEventsInput>({ ...page, webhookId: args.webhookId })
+    )
+  ),
 })

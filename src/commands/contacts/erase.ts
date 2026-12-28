@@ -1,18 +1,12 @@
-import type { operations } from '../../generated/openapi-types'
 import { defineCommand } from '../../lib/define-command'
 import { IDEMPOTENCY_FLAG, requestOptions } from '../../lib/input'
-import { rawRequest } from '../../lib/raw-request'
-import { resolveRoutePath } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/contacts/{email}/erase' } as const
-type Output =
-  operations['eraseCdpContact']['responses'][200]['content']['application/json']
 
 export const contactsEraseCommand = defineCommand({
   path: ['contacts', 'erase'],
   summary: 'Permanently erase a contact and redact their CDP history',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'contacts.erase',
   route,
   commandClass: 'destructive',
   args: [
@@ -27,10 +21,8 @@ export const contactsEraseCommand = defineCommand({
   confirmSummary: ({ args }) =>
     `Permanently erase contact ${args.email ?? ''} and redact their CDP events. This cannot be undone.`,
   run: async ({ ctx, args, flags }) => ({
-    data: await rawRequest<Output>(ctx, {
-      method: route.method,
-      path: resolveRoutePath(route.path, args),
-      ...requestOptions(flags),
-    }),
+    data: await ctx
+      .client()
+      .contacts.erase({ email: args.email ?? '' }, requestOptions(flags)),
   }),
 })

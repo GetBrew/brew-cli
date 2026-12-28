@@ -1,19 +1,14 @@
-import type { operations } from '../../generated/openapi-types'
+import type { MergeContactsInput } from '@brew.new/sdk'
 import { defineCommand } from '../../lib/define-command'
-import { IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
+import { asSdkInput, IDEMPOTENCY_FLAG, INPUT_FLAG } from '../../lib/input'
 import { cdpJsonRunner, prepareCdpJsonInput } from '../cdp/request'
 
 const route = { method: 'POST', path: '/v1/contacts/merge' } as const
-type Output =
-  operations['mergeCdpContacts']['responses'][200]['content']['application/json']
-type Input =
-  operations['mergeCdpContacts']['requestBody']['content']['application/json']
 
 export const contactsMergeCommand = defineCommand({
   path: ['contacts', 'merge'],
   summary: 'Merge a source contact into a target contact',
-  sdkMethod: null,
-  isRawTransport: true,
+  sdkMethod: 'contacts.merge',
   route,
   commandClass: 'destructive',
   args: [],
@@ -24,5 +19,8 @@ export const contactsMergeCommand = defineCommand({
   prepareInput: (invocation) => prepareCdpJsonInput(invocation),
   confirmSummary: () =>
     'Merge the source contact into the target contact. This permanently absorbs the source identity.',
-  run: cdpJsonRunner<Output, Input>({ route }),
+  run: cdpJsonRunner({
+    call: ({ client, input, options }) =>
+      client.contacts.merge(asSdkInput<MergeContactsInput>(input), options),
+  }),
 })
