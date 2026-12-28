@@ -10,21 +10,22 @@ import {
   readJsonFlag,
 } from '../../lib/input'
 import { renderTable } from '../../lib/output'
+import { rawRequest } from '../../lib/raw-request'
 
 const REFUSED_KEYS: Readonly<Record<string, string>> = {
   cursor: 'A grouped count is not paged; drop `cursor`.',
   automationRunId:
     '`groupBy` and `bucket` count email events and do not combine with `automationRunId`.',
-  timeZone:
-    'This CLI version counts periods in UTC only; drop `timeZone`, or send it to `GET /v1/analytics/events` directly.',
 }
+
+const route = { method: 'GET', path: '/v1/analytics/events' } as const
 
 export const analyticsEventCountsCommand = defineCommand({
   path: ['analytics', 'event-counts'],
   summary:
     'Count email events per field and/or period (clicks per link, events per day, unsubscribe reasons)',
   sdkMethod: 'analytics.eventCounts',
-  route: { method: 'GET', path: '/v1/analytics/events' },
+  route,
   commandClass: 'read',
   flags: [
     {
@@ -33,7 +34,13 @@ export const analyticsEventCountsCommand = defineCommand({
     },
     {
       flag: '--bucket <period>',
-      summary: 'Count per UTC day, week (Monday start) or month',
+      summary:
+        'Count per day, week (Monday start) or month, in UTC unless --time-zone is set',
+    },
+    {
+      flag: '--time-zone <tz>',
+      summary:
+        'IANA time zone the --bucket periods start in, e.g. America/New_York',
     },
     {
       flag: '--since <datetime>',
@@ -58,6 +65,7 @@ export const analyticsEventCountsCommand = defineCommand({
   examples: [
     'brew-cli analytics event-counts --send-id snd_123 --event-type clicked --group-by link',
     'brew-cli analytics event-counts --group-by eventType --bucket day',
+    'brew-cli analytics event-counts --bucket day --time-zone America/New_York',
     'brew-cli analytics event-counts --group-by unsubscribeReason --json',
   ],
   run: async ({ ctx, flags }) => {
@@ -65,6 +73,7 @@ export const analyticsEventCountsCommand = defineCommand({
     const input = mergeInput(base, {
       groupBy: flagString(flags.groupBy),
       bucket: flagString(flags.bucket),
+      timeZone: flagString(flags.timeZone),
       from: flagString(flags.since),
       to: flagString(flags.until),
       eventType: flagString(flags.eventType),
@@ -77,20 +86,32 @@ export const analyticsEventCountsCommand = defineCommand({
         'Pass --group-by, --bucket, or both (`analytics events` lists the rows).'
       )
     }
+    if (input.timeZone !== undefined && input.bucket === undefined) {
+      throw new CliUsageError(
+        '`--time-zone` sets where each `--bucket` period starts; pass --bucket day, week or month with it.'
+      )
+    }
     for (const [key, reason] of Object.entries(REFUSED_KEYS)) {
       if (input[key] !== undefined) {
         throw new CliUsageError(reason)
       }
     }
     const { limit: _pageSize, ...counted } = input
-    const body: EventCounts = await ctx.client().analytics.eventCounts(
-      asSdkInput<EventCountsInput>({
-        ...counted,
-        ...(counted.groupBy === undefined
-          ? {}
-          : { groupBy: toFieldList(counted.groupBy) }),
-      })
-    )
+    const query = {
+      ...counted,
+      ...(counted.groupBy === undefined
+        ? {}
+        : { groupBy: toFieldList(counted.groupBy) }),
+    }
+    const body: EventCounts =
+      input.timeZone === undefined
+        ? await ctx
+            .client()
+            .analytics.eventCounts(asSdkInput<EventCountsInput>(query))
+        : await rawRequest<EventCounts>(ctx, {
+            ...route,
+            query: toQueryStrings(query),
+          })
     return { data: body, human: renderCounts(body) }
   },
 })
@@ -103,6 +124,17 @@ function toFieldList(value: unknown): unknown {
     .split(',')
     .map((field) => field.trim())
     .filter((field) => field !== '')
+}
+
+function toQueryStrings(
+  input: Readonly<Record<string, unknown>>
+): Readonly<Record<string, string | undefined>> {
+  return Object.fromEntries(
+    Object.entries(input).map(([key, value]) => [
+      key,
+      value === undefined ? undefined : String(value),
+    ])
+  )
 }
 
 type EventCounts = components['schemas']['EventsBreakdownResponse']

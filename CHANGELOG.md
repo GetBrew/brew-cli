@@ -12,6 +12,11 @@ before publishing the CLI.
   `get`, `artifacts`, `insights`, `emails`, `retry`, `cancel`,
   `set-collection` and `refresh-insights`. `create` costs 15 credits per new
   target and `refresh-insights` 5. `cancel`, and ending collection, ask first.
+- `analytics event-counts --bucket` accepts `--time-zone`, an IANA name such
+  as `America/New_York`, so each period starts at local midnight instead of
+  UTC (GetBrew/brew-v2#3899).
+- `emails import` can report a `non_responsive_layout` asset warning: the HTML
+  has fixed pixel widths and no `@media` rules (GetBrew/brew-v2#4054).
 - `contacts list --all --ndjson` streams one contact per line. Omit `--json`
   and check the exit status before using the output. On failure,
   `error.progress` on stderr distinguishes fetched pages and rows from

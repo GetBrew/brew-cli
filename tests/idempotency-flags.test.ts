@@ -50,8 +50,9 @@ function routesOf(command: Command): Array<string> {
 }
 
 describe('--idempotency-key flags', () => {
+  const policies = publishedIdempotency()
+
   it('promise a safe retry only on commands whose route replays a keyed request', () => {
-    const policies = publishedIdempotency()
     const offered = ALL_COMMANDS.filter(
       (command) =>
         command.flags?.some((flag) => flag === IDEMPOTENCY_FLAG) &&
@@ -77,7 +78,6 @@ describe('--idempotency-key flags', () => {
   })
 
   it('say a retry runs again on commands whose route never replays', () => {
-    const policies = publishedIdempotency()
     const unsafe = ALL_COMMANDS.filter((command) => {
       const routes = routesOf(command)
       return (

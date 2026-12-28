@@ -52,8 +52,9 @@ function namedTokens(summary: string): Array<string> {
 const byName = (a: string, b: string) => a.localeCompare(b)
 
 describe('--include flags', () => {
+  const published = publishedIncludeTokens()
+
   it('name exactly the tokens the spec publishes for their route', () => {
-    const published = publishedIncludeTokens()
     const checked: Array<string> = []
     const drift: Array<string> = []
     for (const command of ALL_COMMANDS) {
